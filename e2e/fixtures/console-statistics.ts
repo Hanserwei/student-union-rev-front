@@ -1,0 +1,71 @@
+import type { components } from "../../packages/api-client/src/generated/schema";
+
+type S = components["schemas"];
+export const dashboardStats = {
+  regions: {
+    totalCities: 3,
+    enabledCities: 2,
+    totalDistricts: 12,
+    enabledDistricts: 10,
+  } satisfies S["AdminRegionStats"],
+  listings: {
+    totalListings: 15,
+    publishedListings: 9,
+    draftListings: 4,
+    unpublishedListings: 2,
+    pendingComplianceListings: 2,
+    revokedListings: 1,
+    openAvailabilityListings: 7,
+    publishedCollections: 3,
+  } satisfies S["AdminListingStats"],
+  content: {
+    activeNotices: 1,
+    draftAnnouncements: 2,
+    publishedAnnouncements: 6,
+    publishedEntertainments: 4,
+    publishedFaqs: 3,
+  } satisfies S["AdminContentStats"],
+  users: {
+    activeUsers: 20,
+    adminCount: 2,
+    newUsersLast24h: 1,
+    pendingReferrals: 0,
+    qualifiedReferrals: 8,
+    reviewerCount: 3,
+    suspendedUsers: 1,
+    telegramBoundUsers: 12,
+    totalUsers: 21,
+  } satisfies S["AdminUserStats"],
+  incentives: {
+    activeActivities: 2,
+    enabledTasks: 3,
+    totalAccounts: 8,
+    totalAvailablePoints: 900,
+    totalFrozenPoints: 350,
+    unsettledSpeechDays: 2,
+    latestSettledSpeechDate: "2026-12-01",
+  } satisfies S["AdminIncentiveStats"],
+  auctions: {
+    activeOpenCount: 1,
+    cancelledCount: 0,
+    duePendingSettlementCount: 2,
+    scheduledCount: 3,
+    settledCount: 5,
+    totalHeldPoints: 350,
+  } satisfies S["AdminAuctionStats"],
+  media: {
+    pendingJobCount: 4,
+    processingJobCount: 1,
+    failedJobCount: 2,
+    expiredPendingPurgeCount: 7,
+    orphanPendingPurgeCount: 3,
+    deniedAccessLast24hCount: 2,
+  } satisfies S["MediaOpsStats"],
+  "system/events": {
+    completedLast24hCount: 17,
+    failedCount: 1,
+    incompleteCount: 4,
+    processingCount: 1,
+    stalePublishedCount: 2,
+  } satisfies S["PublicationStats"],
+};

@@ -6,9 +6,10 @@ import { ProtectedMediaPreview } from "../../../lib/protected-media-preview";
 interface EvidenceProps {
   city: string;
   reportId: string;
+  cityPath: boolean;
   items: readonly components["schemas"]["ReviewEvidenceSummary"][];
 }
-export function ReportEvidences({ city, reportId, items }: EvidenceProps): ReactElement {
+export function ReportEvidences({ city, cityPath, reportId, items }: EvidenceProps): ReactElement {
   const [selected, setSelected] = useState<string>();
   const active = items.find(
     (asset) => asset.assetId === selected && asset.processingStatus === "READY",
@@ -39,6 +40,7 @@ export function ReportEvidences({ city, reportId, items }: EvidenceProps): React
         <>
           <ProtectedMediaPreview
             city={city}
+            cityPath={cityPath}
             source={{ kind: "evidence", reportId, assetId: active.assetId }}
             title="私有凭证 PNG 预览"
           />

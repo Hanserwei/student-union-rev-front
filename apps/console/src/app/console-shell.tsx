@@ -1,56 +1,12 @@
 import { Button } from "@student-union/ui";
 import { Link, useRouterState, useSearch } from "@tanstack/react-router";
-import {
-  Bell,
-  BookOpen,
-  Building2,
-  CircleHelp,
-  ClipboardCheck,
-  Files,
-  FolderOpen,
-  History,
-  Layers2,
-  Link2,
-  MapPinned,
-  Moon,
-  Newspaper,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Pin,
-  ShieldCheck,
-  Sun,
-  Tags,
-  Users,
-} from "lucide-react";
+import { Building2, Layers2, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { LogoutButton } from "../features/identity";
 import { useAppearance } from "../lib/appearance";
 import type { ConsoleAccount } from "../lib/session";
 import { useSidebar } from "../lib/sidebar";
-
-const reviewItems = [
-  { to: "/review/listings", label: "档案审核", icon: ShieldCheck },
-  { to: "/review/reports", label: "报告审核", icon: ClipboardCheck },
-] as const;
-const adminItems = [
-  { to: "/admin/regions", label: "地区站点", icon: MapPinned },
-  { to: "/admin/listings", label: "车库档案", icon: Files },
-  { to: "/admin/tags", label: "标签字典", icon: Tags },
-  { to: "/admin/collections", label: "专区管理", icon: FolderOpen },
-  { to: "/admin/reports", label: "全站报告置顶", icon: Pin },
-] as const;
-
-const contentItems = [
-  { to: "/admin/content/notices", label: "通知条", icon: Bell },
-  { to: "/admin/content/announcements", label: "公告管理", icon: Newspaper },
-  { to: "/admin/content/entertainments", label: "娱乐文章", icon: BookOpen },
-  { to: "/admin/content/faqs", label: "FAQ 管理", icon: CircleHelp },
-] as const;
-const governanceItems = [
-  { to: "/admin/users", label: "会员治理", icon: Users },
-  { to: "/admin/referrals", label: "邀请台账", icon: Link2 },
-  { to: "/admin/audit-logs", label: "操作审计", icon: History },
-] as const;
+import { adminGroups, reviewGroup } from "./console-navigation";
 
 export function ConsoleShell({
   session,
@@ -62,19 +18,17 @@ export function ConsoleShell({
   const { collapsed, toggle } = useSidebar();
   const { theme, toggle: toggleTheme } = useAppearance();
   const admin = session.roles?.includes("ADMIN");
-  const groups = admin
-    ? [
-        { title: "审核工作台", items: reviewItems },
-        { title: "运营管理", items: adminItems },
-        { title: "内容管理", items: contentItems },
-        { title: "会员与安全", items: governanceItems },
-      ]
-    : [{ title: "审核工作台", items: reviewItems }];
+  const groups = admin ? adminGroups : [reviewGroup];
   const path = useRouterState({ select: (s) => s.location.pathname });
   const search = useSearch({ strict: false });
-  const title = [...reviewItems, ...adminItems, ...contentItems, ...governanceItems].find((item) =>
-    path.startsWith(item.to),
-  )?.label;
+  const accountPage = path.startsWith("/admin/incentives/accounts/");
+  const currentItem = groups
+    .flatMap((group) => [...group.items])
+    .filter((item) =>
+      accountPage ? item.to === "/admin/users" : path === item.to || path.startsWith(`${item.to}/`),
+    )
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  const title = accountPage ? "会员双账本" : currentItem?.label;
   return (
     <div className="min-h-dvh md:flex">
       <aside
@@ -96,11 +50,13 @@ export function ConsoleShell({
         >
           {groups.map(({ title, items }) => (
             <div key={title}>
-              <h2
-                className={`mb-2 hidden px-2 text-xs font-medium text-muted-foreground ${collapsed ? "" : "md:block"}`}
-              >
-                {title}
-              </h2>
+              {title && (
+                <h2
+                  className={`mb-2 hidden px-2 text-xs font-medium text-muted-foreground ${collapsed ? "" : "md:block"}`}
+                >
+                  {title}
+                </h2>
+              )}
               <div className="flex md:grid md:gap-1">
                 {items.map(({ to, label, icon: Icon }) => (
                   <Link
@@ -111,9 +67,13 @@ export function ConsoleShell({
                         ? { reviewCity: search.reviewCity }
                         : {}
                     }
+                    activeOptions={{ exact: currentItem?.to !== to, includeSearch: false }}
+                    inactiveProps={
+                      accountPage && to === "/admin/users" ? { "aria-current": "location" } : {}
+                    }
                     aria-label={label}
                     title={label}
-                    className="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm text-muted-foreground hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground md:min-h-9"
+                    className="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm text-muted-foreground hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground aria-[current=location]:bg-accent aria-[current=location]:font-semibold md:min-h-9"
                   >
                     <Icon size={17} aria-hidden="true" />
                     <span className={collapsed ? "md:hidden" : ""}>{label}</span>

@@ -61,7 +61,13 @@ export function ReportDetailPage(): ReactElement {
         >
           <div className="grid min-w-0 gap-3">
             <Card>
-              <ReportEvidences city={city} reportId={reportId} items={report.evidences ?? []} />
+              {/* 显式选站的审核链接将已授权城市绑定在预览路径上；默认站点沿用当前审核请求头。 */}
+              <ReportEvidences
+                city={city}
+                cityPath={Boolean(search.reviewCity)}
+                reportId={reportId}
+                items={report.evidences ?? []}
+              />
             </Card>
             <ReportRecord report={report} />
             <ReportTimeline city={city} id={reportId} />

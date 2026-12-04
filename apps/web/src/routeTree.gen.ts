@@ -14,7 +14,6 @@ import { Route as AuctionsIndexRouteImport } from './routes/auctions.index'
 import { Route as AuctionsAuctionIdRouteImport } from './routes/auctions.$auctionId'
 import { Route as CollectionsIndexRouteImport } from './routes/collections.index'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
-import { Route as DebugConnectivityRouteImport } from './routes/debug.connectivity'
 import { Route as EntertainmentsIdRouteImport } from './routes/entertainments.$id'
 import { Route as ListingsDisplayCodeRouteImport } from './routes/listings.$displayCode'
 import { Route as MeAuctionsRouteImport } from './routes/me_.auctions'
@@ -85,11 +84,6 @@ const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
 const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
   id: '/collections/$slug',
   path: '/collections/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DebugConnectivityRoute = DebugConnectivityRouteImport.update({
-  id: '/debug/connectivity',
-  path: '/debug/connectivity',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EntertainmentsIdRoute = EntertainmentsIdRouteImport.update({
@@ -185,7 +179,6 @@ export interface FileRoutesByFullPath {
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/auctions/$auctionId': typeof AuctionsAuctionIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
-  '/debug/connectivity': typeof DebugConnectivityRoute
   '/entertainments/$id': typeof EntertainmentsIdRoute
   '/listings/$displayCode': typeof ListingsDisplayCodeRoute
   '/me/auctions': typeof MeAuctionsRoute
@@ -215,7 +208,6 @@ export interface FileRoutesByTo {
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/auctions/$auctionId': typeof AuctionsAuctionIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
-  '/debug/connectivity': typeof DebugConnectivityRoute
   '/entertainments/$id': typeof EntertainmentsIdRoute
   '/listings/$displayCode': typeof ListingsDisplayCodeRoute
   '/me/auctions': typeof MeAuctionsRoute
@@ -246,7 +238,6 @@ export interface FileRoutesById {
   '/announcements/$id': typeof AnnouncementsIdRoute
   '/auctions/$auctionId': typeof AuctionsAuctionIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
-  '/debug/connectivity': typeof DebugConnectivityRoute
   '/entertainments/$id': typeof EntertainmentsIdRoute
   '/listings/$displayCode': typeof ListingsDisplayCodeRoute
   '/me_/auctions': typeof MeAuctionsRoute
@@ -278,7 +269,6 @@ export interface FileRouteTypes {
     | '/announcements/$id'
     | '/auctions/$auctionId'
     | '/collections/$slug'
-    | '/debug/connectivity'
     | '/entertainments/$id'
     | '/listings/$displayCode'
     | '/me/auctions'
@@ -308,7 +298,6 @@ export interface FileRouteTypes {
     | '/announcements/$id'
     | '/auctions/$auctionId'
     | '/collections/$slug'
-    | '/debug/connectivity'
     | '/entertainments/$id'
     | '/listings/$displayCode'
     | '/me/auctions'
@@ -338,7 +327,6 @@ export interface FileRouteTypes {
     | '/announcements/$id'
     | '/auctions/$auctionId'
     | '/collections/$slug'
-    | '/debug/connectivity'
     | '/entertainments/$id'
     | '/listings/$displayCode'
     | '/me_/auctions'
@@ -369,7 +357,6 @@ export interface RootRouteChildren {
   AnnouncementsIdRoute: typeof AnnouncementsIdRoute
   AuctionsAuctionIdRoute: typeof AuctionsAuctionIdRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
-  DebugConnectivityRoute: typeof DebugConnectivityRoute
   EntertainmentsIdRoute: typeof EntertainmentsIdRoute
   ListingsDisplayCodeRoute: typeof ListingsDisplayCodeRoute
   MeAuctionsRoute: typeof MeAuctionsRoute
@@ -467,13 +454,6 @@ declare module '@tanstack/react-router' {
       path: '/collections/$slug'
       fullPath: '/collections/$slug'
       preLoaderRoute: typeof CollectionsSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/debug/connectivity': {
-      id: '/debug/connectivity'
-      path: '/debug/connectivity'
-      fullPath: '/debug/connectivity'
-      preLoaderRoute: typeof DebugConnectivityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/entertainments/$id': {
@@ -601,7 +581,6 @@ const rootRouteChildren: RootRouteChildren = {
   AnnouncementsIdRoute: AnnouncementsIdRoute,
   AuctionsAuctionIdRoute: AuctionsAuctionIdRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
-  DebugConnectivityRoute: DebugConnectivityRoute,
   EntertainmentsIdRoute: EntertainmentsIdRoute,
   ListingsDisplayCodeRoute: ListingsDisplayCodeRoute,
   MeAuctionsRoute: MeAuctionsRoute,

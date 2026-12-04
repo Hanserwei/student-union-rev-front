@@ -8,7 +8,7 @@ import { z } from "zod";
 import { publicClient } from "../../lib/clients";
 import { errorText, remoteFieldErrors } from "../../lib/forms/field-errors";
 import { ProblemNotice } from "../../lib/problem-notice";
-import { hasConsoleAccess, readSession, sessionChanged } from "../../lib/session";
+import { consoleHome, readSession, sessionChanged } from "../../lib/session";
 
 const schema = z.object({
   username: z.string().trim().min(1, "请填写用户名"),
@@ -30,7 +30,7 @@ export function LoginPage(): ReactElement {
         const session = await readSession(client);
         if (!session) throw new Error("登录会话已失效，请重新登录。");
         await router.navigate({
-          to: hasConsoleAccess(session) ? "/review/listings" : "/forbidden",
+          to: consoleHome(session),
           replace: true,
         });
       } catch (failure) {

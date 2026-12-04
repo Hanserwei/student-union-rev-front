@@ -1,0 +1,72 @@
+import { Button } from "@student-union/ui";
+import type { ReactElement } from "react";
+import { z } from "zod";
+import { useEditorForm } from "../../../lib/forms/editor-form";
+import { type QualificationSearch, qualificationSearch } from "../schemas/search";
+
+const fields = [
+  ["userId", "会员 UUID"],
+  ["auctionId", "场次 UUID"],
+  ["qualificationCode", "资格编码"],
+] as const;
+const id = z
+  .string()
+  .trim()
+  .pipe(z.guid("请输入有效的 UUID").or(z.literal("")));
+export function QualificationFilters({
+  search,
+  onChange,
+}: {
+  search: QualificationSearch;
+  onChange: (next: QualificationSearch) => void;
+}): ReactElement {
+  const form = useEditorForm({
+    defaultValues: {
+      userId: search.userId ?? "",
+      auctionId: search.auctionId ?? "",
+      qualificationCode: search.qualificationCode ?? "",
+    },
+    validators: {
+      onSubmit: z.object({ userId: id, auctionId: id, qualificationCode: z.string() }),
+    },
+    onSubmit: ({ value }) =>
+      onChange(
+        qualificationSearch.parse({
+          ...value,
+          userId: value.userId.trim(),
+          auctionId: value.auctionId.trim(),
+          page: 0,
+          size: search.size,
+        }),
+      ),
+  });
+  return (
+    <form
+      aria-label="筛选中标资格"
+      className="grid gap-3 rounded-xl border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void form.handleSubmit();
+      }}
+    >
+      {fields.map(([name, label]) => (
+        <form.AppField key={name} name={name}>
+          {(f) => <f.TextControl label={label} />}
+        </form.AppField>
+      ))}
+      <div className="flex items-end gap-2">
+        <Button type="submit">筛选</Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            form.reset({ auctionId: "", userId: "", qualificationCode: "" });
+            onChange(qualificationSearch.parse({}));
+          }}
+        >
+          清空筛选
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -11,6 +11,13 @@ export function hasConsoleAccess(account: ConsoleAccount): boolean {
   return account.roles?.some((role) => role === "ADMIN" || role === "REVIEWER") ?? false;
 }
 
+export function consoleHome(
+  account: ConsoleAccount,
+): "/admin/dashboard" | "/review/listings" | "/forbidden" {
+  if (account.roles?.includes("ADMIN")) return "/admin/dashboard";
+  return hasConsoleAccess(account) ? "/review/listings" : "/forbidden";
+}
+
 const sessionQuery = queryOptions({
   queryKey: [...privateKey, "session"],
   queryFn: async ({ signal }): Promise<ConsoleAccount | null> => {

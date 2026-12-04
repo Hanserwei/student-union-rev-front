@@ -24,6 +24,8 @@ test("管理员登录后切换授权城市并完成双审核，管理列表仅�
   await page.getByLabel("用户名").fill("operator");
   await page.getByLabel("密码").fill("test-password");
   await page.getByRole("button", { name: "登录", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/dashboard/);
+  await page.getByRole("link", { name: "档案审核", exact: true }).click();
   const city = page.getByRole("combobox", { name: "工作城市" });
   await expect(city).toHaveValue("cd");
   await city.selectOption("cq");
@@ -57,7 +59,7 @@ test("双标签页共享会话，登出后另一页应立即离开私有工作�
   await page.getByLabel("用户名").fill("operator");
   await page.getByLabel("密码").fill("test-password");
   await page.getByRole("button", { name: "登录", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "档案审核" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "工作台总览" })).toBeVisible();
   const other = await context.newPage();
   await other.goto("/admin/regions");
   await expect(other.getByRole("heading", { name: "地区站点" })).toBeVisible();

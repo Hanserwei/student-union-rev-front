@@ -1,8 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { requireConsoleUser } from "../lib/admin-guard";
+import { consoleHome } from "../lib/session";
 export const Route = createFileRoute("/")({
   beforeLoad: async ({ context }) => {
-    await requireConsoleUser(context.queryClient);
-    throw redirect({ to: "/review/listings" });
+    const { session } = await requireConsoleUser(context.queryClient);
+    throw redirect({ to: consoleHome(session) });
   },
 });

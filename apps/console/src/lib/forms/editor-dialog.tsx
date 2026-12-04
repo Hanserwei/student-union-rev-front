@@ -5,6 +5,8 @@ import { ProblemNotice } from "../problem-notice";
 
 interface EditorDialogProps {
   title: string;
+  confirmLabel?: string;
+  destructive?: boolean;
   children: ReactNode;
   onClose: () => void;
   onRefresh?: (() => Promise<void>) | undefined;
@@ -14,6 +16,8 @@ interface EditorDialogProps {
 }
 export function EditorDialog({
   title,
+  confirmLabel = "保存",
+  destructive,
   children,
   onClose,
   onRefresh,
@@ -47,8 +51,12 @@ export function EditorDialog({
             <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
               取消
             </Button>
-            <Button type="submit" disabled={busy || stale}>
-              {busy ? "保存中…" : "保存"}
+            <Button
+              type="submit"
+              variant={destructive ? "destructive" : "default"}
+              disabled={busy || stale}
+            >
+              {busy ? "提交中…" : confirmLabel}
             </Button>
           </div>
         </form>

@@ -5,10 +5,15 @@ import { TraceId } from "./trace-id";
 
 interface ProblemNoticeProps {
   error: unknown;
+  conflictMessage?: string | undefined;
   onRetry?: (() => void) | undefined;
 }
 
-export function ProblemNotice({ error, onRetry }: ProblemNoticeProps): ReactElement | null {
+export function ProblemNotice({
+  error,
+  onRetry,
+  conflictMessage,
+}: ProblemNoticeProps): ReactElement | null {
   if (!error) return null;
   const conflict = isConflictError(error) && Boolean(onRetry);
   const reviewRequest =
@@ -23,7 +28,7 @@ export function ProblemNotice({ error, onRetry }: ProblemNoticeProps): ReactElem
   const message =
     scopeMessage ??
     (conflict
-      ? "数据版本已过期，已被他人修改"
+      ? (conflictMessage ?? "数据版本已过期，已被他人修改")
       : error instanceof Error
         ? error.message
         : "请求失败，请稍后重试。");
@@ -49,7 +54,7 @@ export function ProblemNotice({ error, onRetry }: ProblemNoticeProps): ReactElem
       )}
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          {conflict ? "重新加载最新版本" : "重试"}
+          {conflict ? (conflictMessage ? "刷新状态" : "重新加载最新版本") : "重试"}
         </Button>
       )}
     </div>

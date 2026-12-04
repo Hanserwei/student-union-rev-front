@@ -22,6 +22,9 @@ export function UserDetailPage(): ReactElement {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold tracking-tight">会员治理详情</h1>
         <div className="flex items-center gap-3">
+          <Link className={linkStyle} to="/admin/incentives/accounts/$userId" params={{ userId }}>
+            查看双账本与人工调账
+          </Link>
           <Link className={linkStyle} to="/admin/users">
             会员列表
           </Link>

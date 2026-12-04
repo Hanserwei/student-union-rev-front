@@ -29,6 +29,10 @@ it.each(["ADMIN", "REVIEWER"])("%s 可进入审核工作台并查看城市授权
 });
 
 it.each([
+  "/admin/dashboard",
+  "/admin/incentives/accounts/d8bc1704-d352-41ff-93d7-e71a87a09354",
+  "/admin/auctions/qualifications",
+  "/admin/ops/events",
   "/admin/regions",
   "/admin/content/notices/new",
   "/admin/content/announcements/59067f33-4721-4265-975f-66d5742ab085",

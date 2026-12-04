@@ -17,6 +17,7 @@ import { ProblemNotice } from "./problem-notice";
 interface ReasonDialogProps {
   title: string;
   description?: string;
+  conflictMessage?: string;
   onConfirm: (reason: string) => Promise<void>;
   onRefresh?: () => void;
   disabled?: boolean;
@@ -30,6 +31,7 @@ export function ReasonDialog({
   description,
   onConfirm,
   onRefresh,
+  conflictMessage,
   disabled,
 }: ReasonDialogProps): ReactElement {
   const id = useId();
@@ -41,7 +43,7 @@ export function ReasonDialog({
     defaultValues: { reason: "" },
     validators: { onSubmit: schema },
     onSubmit: async ({ value, formApi }) => {
-      if (isConflictError(error)) return;
+      if (disabled || isConflictError(error)) return;
       setError(undefined);
       try {
         await pending.current(value.reason.trim());
@@ -107,6 +109,7 @@ export function ReasonDialog({
           </form.Field>
           <ProblemNotice
             error={error}
+            conflictMessage={conflictMessage}
             onRetry={
               isConflictError(error) && onRefresh
                 ? () => {
@@ -130,7 +133,12 @@ export function ReasonDialog({
                 <Button
                   type="submit"
                   variant="destructive"
-                  disabled={busy || isConflictError(error) || !schema.safeParse({ reason }).success}
+                  disabled={
+                    disabled ||
+                    busy ||
+                    isConflictError(error) ||
+                    !schema.safeParse({ reason }).success
+                  }
                 >
                   确认{title}
                 </Button>

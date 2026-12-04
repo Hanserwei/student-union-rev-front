@@ -1,5 +1,7 @@
 import { type BrowserContext, expect } from "@playwright/test";
 
+import { dashboardStats } from "./console-statistics";
+
 const listingId = "b70f9bf2-8190-4ae2-848e-6a9d26fd9d50";
 const reportId = "a45fce44-6ef4-4bd9-9658-f70d3a5be9c6";
 const cities = [
@@ -134,23 +136,9 @@ export async function consoleSession(context: BrowserContext): Promise<string[]>
     }
     if (path === "/admin/listings")
       return route.fulfill({ json: { items: [listing], totalElements: 1 } });
-    if (path === "/admin/listings/stats")
-      return route.fulfill({
-        json: {
-          totalListings: 1,
-          publishedListings: 0,
-          pendingComplianceListings: 0,
-          openAvailabilityListings: 1,
-          draftListings: 1,
-          revokedListings: 0,
-          unpublishedListings: 0,
-          publishedCollections: 0,
-        },
-      });
-    if (path === "/admin/regions/stats")
-      return route.fulfill({
-        json: { enabledCities: 2, totalCities: 2, enabledDistricts: 0, totalDistricts: 0 },
-      });
+    for (const [scope, stats] of Object.entries(dashboardStats)) {
+      if (path === `/admin/${scope}/stats`) return route.fulfill({ json: stats });
+    }
     if (path === "/admin/regions/cities")
       return route.fulfill({
         json: cities

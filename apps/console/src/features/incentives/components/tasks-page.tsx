@@ -1,0 +1,122 @@
+import { Button } from "@student-union/ui";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ReactElement, useState } from "react";
+import { DataTable } from "../../../lib/data-table";
+import { configKey, setTaskStatus, type Task, tasksOptions } from "../api/config";
+import { ConfirmAction } from "./confirm-action";
+import { TaskDetailDialog } from "./task-detail-dialog";
+import { TaskEditor } from "./task-editor";
+import { TaskProgressDialog } from "./task-progress-dialog";
+
+type Selection = { kind: "new" } | { kind: "edit" | "status" | "progress"; id: string; task: Task };
+export function TasksPage(): ReactElement {
+  const list = useQuery(tasksOptions),
+    client = useQueryClient();
+  const [selection, setSelection] = useState<Selection>(),
+    [receipt, setReceipt] = useState("");
+  const close = () => setSelection(undefined);
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: configKey });
+    close();
+  };
+  const select = (kind: "edit" | "status" | "progress", task: Task) => {
+    if (task.id) setSelection({ kind, id: task.id, task });
+  };
+  return (
+    <section className="grid min-w-0 gap-4 tabular-nums">
+      <header className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">任务规则</h1>
+        <Button onClick={() => setSelection({ kind: "new" })}>新建任务</Button>
+      </header>
+      {receipt && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {receipt}
+        </p>
+      )}
+      <DataTable
+        rows={list.data ?? []}
+        rowKey={(r) => r.id ?? r.code ?? r.sortOrder}
+        loading={list.isPending}
+        error={list.error}
+        onRetry={() => void list.refetch()}
+        emptyText="尚未配置任务规则"
+        columns={[
+          {
+            header: "任务",
+            cell: (r) => (
+              <div className="grid">
+                <strong>{r.title}</strong>
+                <span className="font-mono text-xs text-muted-foreground">{r.code}</span>
+              </div>
+            ),
+          },
+          { header: "目标值", cell: (r) => r.targetValue },
+          { header: "积分奖励", cell: (r) => r.rewardPoints },
+          { header: "信誉奖励", cell: (r) => r.rewardReputation },
+          { header: "已领取人数", cell: (r) => r.claimedCount },
+          { header: "状态", cell: (r) => (r.enabled ? "已启用" : "已停用") },
+          { header: "版本", cell: (r) => r.version },
+          {
+            header: "操作",
+            cell: (r) => (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!r.id}
+                  onClick={() => select("edit", r)}
+                >
+                  编辑
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!r.id}
+                  onClick={() => select("status", r)}
+                >
+                  {r.enabled ? "停用" : "启用"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!r.id}
+                  onClick={() => select("progress", r)}
+                >
+                  同步会员任务进度
+                </Button>
+              </div>
+            ),
+          },
+        ]}
+      />
+      {selection?.kind === "new" && <TaskEditor onClose={close} onSaved={refresh} />}
+      {selection?.kind === "edit" && (
+        <TaskDetailDialog id={selection.id} onClose={close} onSaved={refresh} />
+      )}
+      {selection?.kind === "progress" && (
+        <TaskProgressDialog
+          taskId={selection.id}
+          title={selection.task.title ?? selection.id}
+          onClose={close}
+          onSaved={() => {
+            setReceipt(`已提交「${selection.task.title ?? selection.id}」会员累计进度。`);
+            close();
+          }}
+        />
+      )}
+      {selection?.kind === "status" && (
+        <ConfirmAction
+          title={selection.task.enabled ? "停用任务" : "启用任务"}
+          confirm={selection.task.enabled ? "确认停用" : "确认启用"}
+          description={`《${selection.task.title ?? selection.id}》 · 版本 ${selection.task.version}。${selection.task.enabled ? "停用后会员将无法继续领取。" : "启用后会员可按规则领取奖励。"}`}
+          onClose={close}
+          onRefresh={refresh}
+          onConfirm={async () => {
+            await setTaskStatus(selection.id, selection.task.version, !selection.task.enabled);
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+        />
+      )}
+    </section>
+  );
+}

@@ -1,16 +1,16 @@
 # Student Union 前端
 
-C 端提供移动优先的公开浏览体验。控制台提供分城审核工作台与基础运营管理。
+C 端提供移动优先的公开浏览与会员服务。控制台提供工作台总览、分城审核和运营管理。
 
 | 目录 | 用途 |
 | --- | --- |
-| `apps/web` | 公开车库、搜索、档案与报告、专区、公告、娱乐和 FAQ |
-| `apps/console` | 档案与报告审核、地区站点、标签字典、车库档案、专区及全站报告置顶 |
+| `apps/web` | 公开浏览与内容、会员账户、报告投稿、激励与竞拍 |
+| `apps/console` | 工作台总览、审核、运营管理、内容管理、会员与激励、竞拍、系统与运维 |
 | `packages/api-client` | OpenAPI 类型生成、分端客户端、CSRF 与 RFC 9457 错误处理 |
 | `packages/ui` | Tailwind v4 语义 Token 和基于 Base UI 的共享组件 |
 | `packages/domain` | UTC 与本地时间、状态标签、安全 CommonMark 渲染 |
 | `specs/openapi-v1.json` | 由后端导出的 OpenAPI 3.1 契约快照 |
-| `e2e` | Chromium 通过开发代理访问真实后端的验收测试 |
+| `e2e` | Chromium 桌面与移动端验收，公开浏览连接种子后端，会员与控制台场景使用接口夹具 |
 
 ## 本地联调
 
@@ -26,7 +26,7 @@ pnpm dev
 | C 端 | http://localhost:5173 | `pnpm --filter @student-union/web dev` |
 | 工作台 | http://localhost:5174 | `pnpm --filter @student-union/console dev` |
 
-两个 Vite 开发服务均代理 `/api` 到 `http://localhost:8080`。C 端首页是车库。默认城市由后端按 Host 解析，手动选择会保存在当前浏览器。隐藏路由 `/debug/connectivity` 可核对当前城市的请求标识。控制台从 `/login` 登录。审核员和管理员可进入 `/review/listings` 与 `/review/reports`，工作城市在审核区内选择。管理员可进入 `/admin/*` 运营页面，通过页面参数指定城市。部署时为两个 SPA 分别配置 HTML history 回退和同源 `/api` 反向代理。
+两个 Vite 开发服务均代理 `/api` 到 `http://localhost:8080`。C 端首页是车库。默认城市由后端按 Host 解析，手动选择会保存在当前浏览器。控制台从 `/login` 登录，管理员默认进入 `/admin/dashboard`，审核员默认进入 `/review/listings`。审核员和管理员可进入 `/review/listings` 与 `/review/reports`，工作城市在审核区内选择。管理员可进入 `/admin/*` 运营页面，通过页面参数指定城市。部署时为两个 SPA 分别配置 HTML history 回退和同源 `/api` 反向代理。
 
 ## 契约更新
 
@@ -54,4 +54,4 @@ pnpm test
 pnpm build
 ```
 
-`pnpm test` 运行传输、领域、组件和路由测试，使用 MSW 拦截测试请求。启动带种子数据的后端后，运行 `pnpm test:e2e` 验证桌面、390px 与 375px 手机视口下的公开浏览、外观持久化与控制台双审核流程。控制台 E2E 使用隔离的接口夹具验证角色、CSRF、审核决策及城市头边界。Playwright 自动启动两个开发服务，或在本机复用已运行的实例。两个 SPA 的生产构建分别位于 `apps/web/dist` 和 `apps/console/dist`。
+`pnpm test` 运行传输、领域、组件和路由测试，使用 MSW 拦截测试请求。启动带种子数据的后端后，运行 `pnpm test:e2e` 验证桌面、390px 与 375px 手机视口下的公开浏览、外观持久化与控制台双审核流程。控制台 E2E 使用隔离的接口夹具验证角色、CSRF、双审核与城市头边界，并从总览串联调账断线重试、竞拍持仓、媒体任务与事件筛选。Playwright 自动启动两个开发服务，或在本机复用已运行的实例。两个 SPA 的生产构建分别位于 `apps/web/dist` 和 `apps/console/dist`。
