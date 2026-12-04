@@ -5,7 +5,7 @@ import { errorText } from "./field-errors";
 
 interface TextControlProps {
   label: string;
-  type?: "text" | "url" | "number" | "date" | "datetime-local";
+  type?: "text" | "url" | "number";
   step?: number | "any";
   readOnly?: boolean;
   multiline?: boolean;
@@ -42,7 +42,7 @@ export function TextControl({
           {...props}
           className="min-h-11 md:min-h-8"
           type={type}
-          step={step ?? (type === "datetime-local" ? "any" : undefined)}
+          step={step}
           min={type === "number" ? 0 : undefined}
           onChange={(e) => field.handleChange(e.target.value)}
         />

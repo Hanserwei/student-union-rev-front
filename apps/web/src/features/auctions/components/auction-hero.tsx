@@ -32,7 +32,7 @@ export function AuctionHero({
     seconds <= rules.antiSnipingWindowSeconds &&
     detail.remainingExtensionSeconds > 0;
   return (
-    <header className="grid min-w-0 gap-3 overflow-hidden rounded-xl border border-border bg-card">
+    <header className="grid min-w-0 gap-3 overflow-hidden rounded-xl border border-border/80 bg-card shadow-xs">
       <CoverImage src={session.coverUrl} className="aspect-[3/1] w-full" />
       <div className="grid gap-3 px-4 pb-4">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -44,7 +44,7 @@ export function AuctionHero({
         <h1 className="font-semibold leading-snug wrap-anywhere md:text-xl">
           {session.title ?? "竞拍场次"}
         </h1>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 tabular-nums">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-3 rounded-lg bg-surface-subtle p-3 tabular-nums">
           <div>
             <p className="text-xs text-muted-foreground">
               {session.highestBidAmount == null ? "起拍价" : "当前最高价"}
@@ -56,7 +56,7 @@ export function AuctionHero({
             <p className="font-semibold">{session.bidCount} 次</p>
           </div>
           {seconds != null && (
-            <div className={inWindow ? "text-warning" : ""}>
+            <div className={inWindow ? "text-warning-soft-foreground" : undefined}>
               <p className="flex items-center gap-1 text-xs">
                 <Clock3 size={13} />
                 剩余时间
@@ -71,7 +71,7 @@ export function AuctionHero({
           </p>
         )}
         {inWindow && (
-          <p className="rounded-lg bg-warning/10 p-3 text-sm text-warning tabular-nums">
+          <p className="rounded-lg border border-warning/20 bg-warning-soft px-3 py-2.5 text-sm leading-relaxed tabular-nums text-warning-soft-foreground">
             最后 {rules.antiSnipingWindowSeconds} 秒出价延长 {rules.extensionStepSeconds} 秒，已延{" "}
             {detail.totalExtendedSeconds} 秒 / 还可延 {detail.remainingExtensionSeconds} 秒
           </p>

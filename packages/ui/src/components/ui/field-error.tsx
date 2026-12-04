@@ -14,7 +14,7 @@ export function FieldError({
       {...props}
       data-slot="field-error"
       role="alert"
-      className={cn("text-sm text-destructive wrap-anywhere", className)}
+      className={cn("text-sm leading-snug text-destructive wrap-anywhere", className)}
     >
       {children}
     </p>

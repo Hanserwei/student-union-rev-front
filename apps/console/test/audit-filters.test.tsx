@@ -26,7 +26,7 @@ it("从审计深链进入时应还原全部条件和页码，并显式按城市�
   await renderRoute(`/admin/audit-logs?${new URLSearchParams(criteria)}`);
 
   await screen.findByText("第 2 / 3 页");
-  expect(await screen.findByDisplayValue("成都")).toBeDefined();
+  expect((await screen.findByRole("combobox", { name: "城市筛选" })).textContent).toBe("成都");
   for (const [label, value] of [
     ["操作者 ID", criteria.actorUserId],
     ["模块", criteria.module],
@@ -41,7 +41,7 @@ it("从审计深链进入时应还原全部条件和页码，并显式按城市�
     ["结束时间（本地，不含）", criteria.to],
   ] as const) {
     expect(screen.getByLabelText<HTMLInputElement>(label).value).toBe(
-      formatLocal(value, undefined, "yyyy-MM-dd'T'HH:mm"),
+      formatLocal(value, undefined, "yyyy-MM-dd'T'HH:mm:ss.SSS"),
     );
   }
   expect(Object.fromEntries(requests[0]?.searchParams ?? [])).toEqual(criteria);

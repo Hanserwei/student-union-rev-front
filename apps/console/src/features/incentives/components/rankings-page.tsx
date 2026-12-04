@@ -1,13 +1,13 @@
 import type { components } from "@student-union/api-client";
 import { formatUtc } from "@student-union/domain";
-import { Button, Input } from "@student-union/ui";
+import { Badge, Button, DatePicker } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
-import { type RankingSearch, rankingSearch } from "../schemas/search";
+import { previousUtcDay, type RankingSearch, rankingSearch } from "../schemas/search";
 import { ConfirmAction } from "./confirm-action";
 import { SpeechSampleDialog } from "./speech-sample-dialog";
 
@@ -33,27 +33,28 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
         </Button>
       </header>
       <div className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4">
-        <label htmlFor="ranking-stat-date" className="grid gap-1 text-sm font-medium">
-          统计日期（UTC 自然日）
-          <Input
+        <div className="grid gap-1 text-sm font-medium">
+          <label htmlFor="ranking-stat-date">统计日期（UTC 自然日）</label>
+          <DatePicker
             id="ranking-stat-date"
-            type="date"
+            commitOnBlur
+            timeZone="UTC"
             value={search.statDate}
-            onChange={(e) => {
-              if (e.target.value) {
-                close();
-                onSearch({ ...search, statDate: e.target.value, page: 0 });
-              }
+            onValueChange={(value) => {
+              close();
+              onSearch({ ...search, statDate: value || previousUtcDay(), page: 0 });
             }}
           />
-        </label>
+        </div>
         {query.data && !query.error && (
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <span>
               参榜人数 <strong>{query.data.participantCount}</strong>
             </span>
             <span>
-              {query.data.settled ? "已结算" : "未结算"}
+              <Badge variant={query.data.settled ? "success" : "warning"}>
+                {query.data.settled ? "已结算" : "未结算"}
+              </Badge>
               {query.data.settledAt && ` · ${formatUtc(query.data.settledAt)} UTC`}
             </span>
             {eligible && <Button onClick={() => setDialog("settle")}>手动补结</Button>}

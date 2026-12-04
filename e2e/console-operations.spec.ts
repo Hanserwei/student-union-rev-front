@@ -44,8 +44,10 @@ test("管理员从总览完成幂等调账，核对竞拍持仓并按条件定�
   await expect(nav.getByRole("link", { name: "竞拍场次" })).toHaveAttribute("aria-current", "page");
 
   await nav.getByRole("link", { name: "私有凭证运维" }).click();
-  await main.getByLabel("任务状态").selectOption("FAILED");
-  await main.getByLabel("城市筛选").selectOption("cd");
+  await main.getByRole("combobox", { name: "任务状态" }).click();
+  await page.getByRole("option", { name: "FAILED", exact: true }).click();
+  await main.getByRole("combobox", { name: "城市筛选" }).click();
+  await page.getByRole("option", { name: /成都/ }).click();
   await main.getByRole("button", { name: "筛选", exact: true }).click();
   await expect(main.getByRole("cell", { name: "校验失败" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "私有凭证运维" })).toHaveAttribute(
@@ -53,7 +55,8 @@ test("管理员从总览完成幂等调账，核对竞拍持仓并按条件定�
     "page",
   );
   await nav.getByRole("link", { name: "事件投递运维" }).click();
-  await main.getByLabel("投递状态").selectOption("FAILED");
+  await main.getByRole("combobox", { name: "投递状态" }).click();
+  await page.getByRole("option", { name: "FAILED", exact: true }).click();
   await main.getByLabel("事件类型").fill("SpeechSampled");
   await main.getByRole("button", { name: "筛选", exact: true }).click();
   await expect(main.getByRole("cell", { name: "rankingListener" })).toBeVisible();

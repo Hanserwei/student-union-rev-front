@@ -1,11 +1,12 @@
 import type { components } from "@student-union/api-client";
+import { Badge } from "@student-union/ui";
 import type { ReactElement } from "react";
 import { availabilityLabels } from "../schemas/browse";
 
-const dotColors = {
-  OPEN: "bg-success",
-  RESTING: "bg-warning",
-  UNKNOWN: "bg-muted-foreground",
+const variants = {
+  OPEN: "success",
+  RESTING: "warning",
+  UNKNOWN: "secondary",
 } as const;
 
 export function AvailabilityBadge({
@@ -14,9 +15,9 @@ export function AvailabilityBadge({
   status: components["schemas"]["ListingCardResponse"]["availabilityStatus"];
 }): ReactElement {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-card/95 px-2 py-1 text-[11px] leading-none text-card-foreground">
-      <span className={`size-1.5 rounded-full ${dotColors[status]}`} />
+    <Badge variant={variants[status]} className="shrink-0 whitespace-nowrap">
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {availabilityLabels[status]}
-    </span>
+    </Badge>
   );
 }

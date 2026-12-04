@@ -65,9 +65,10 @@ export async function completeRequiredFields(): Promise<void> {
   fireEvent.change(await screen.findByRole("textbox", { name: "体验正文" }), {
     target: { value: "按预约时间到达现场。" },
   });
-  fireEvent.change(screen.getByRole("combobox", { name: "成年年龄区间" }), {
-    target: { value: "服务端成年组" },
-  });
+  fireEvent.click(screen.getByRole("combobox", { name: "成年年龄区间" }));
+  const option = await screen.findByRole("option", { name: "服务端成年组" });
+  fireEvent.pointerDown(option, { pointerType: "touch" });
+  fireEvent.click(option);
   fireEvent.click(
     within(screen.getByRole("group", { name: "性价比评分" })).getByRole("button", {
       name: "2 分 · 满意",

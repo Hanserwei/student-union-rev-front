@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
 import { catalogServer, collectionFixture, listingFixture } from "./catalog-fixtures";
+import { chooseOption } from "./choose-option";
 import { renderRoute } from "./render-route";
 
 const server = catalogServer();
@@ -16,7 +17,7 @@ it("专区列表应从 URL 还原城市和发布状态", async () => {
   );
   await renderRoute("/admin/collections?cityCode=cd&publishStatus=DRAFT");
   expect(await screen.findByRole("link", { name: "本周精选" })).toBeDefined();
-  expect(screen.getByLabelText("发布状态")).toHaveProperty("value", "DRAFT");
+  expect(screen.getByRole("combobox", { name: "发布状态" }).textContent).toBe("草稿");
   expect(read).toHaveBeenCalledWith("cd", "DRAFT", null);
 });
 it("手工专区创建时应按用户调整后的顺序保存同城档案", async () => {
@@ -40,7 +41,7 @@ it("手工专区创建时应按用户调整后的顺序保存同城档案", asyn
   await renderRoute("/admin/collections/new?cityCode=cd");
   fireEvent.change(await screen.findByLabelText("专区名称"), { target: { value: "本周精选" } });
   fireEvent.change(screen.getByLabelText("专区路径"), { target: { value: "weekly" } });
-  fireEvent.change(screen.getByLabelText("选档方式"), { target: { value: "MANUAL" } });
+  await chooseOption("选档方式", "手工专区");
   const buttons = await screen.findAllByRole("button", { name: "选入" });
   for (const b of buttons) fireEvent.click(b);
   const moves = screen.getAllByRole("button", { name: "上移" });

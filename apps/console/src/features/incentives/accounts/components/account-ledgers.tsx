@@ -47,8 +47,7 @@ export function AccountLedgers(): ReactElement {
     ),
     onChange: (page: number, size: number) => void navigate({ search: { tab, page, size } }),
   };
-  const tabClass =
-    "min-h-11 border-b-2 border-transparent px-3 text-sm text-muted-foreground aria-selected:border-primary aria-selected:font-medium aria-selected:text-primary md:min-h-9";
+
   return (
     <Tabs
       value={tab}
@@ -58,13 +57,9 @@ export function AccountLedgers(): ReactElement {
         })
       }
     >
-      <TabsList aria-label="会员账本" className="mb-3 flex border-b">
-        <TabsTab className={tabClass} value="points">
-          积分流水
-        </TabsTab>
-        <TabsTab className={tabClass} value="reputation">
-          信誉事件流水
-        </TabsTab>
+      <TabsList aria-label="会员账本" className="mb-3">
+        <TabsTab value="points">积分流水</TabsTab>
+        <TabsTab value="reputation">信誉事件流水</TabsTab>
       </TabsList>
       <TabsPanel value="points">
         <DataTable

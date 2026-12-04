@@ -45,7 +45,8 @@ for (const dark of [false, true]) {
     await page
       .getByRole("textbox", { name: "体验正文" })
       .fill("本次到访的预约顺利，现场体验与事先介绍一致。");
-    await page.getByRole("combobox", { name: "成年年龄区间" }).selectOption({ index: 1 });
+    await page.getByRole("combobox", { name: "成年年龄区间" }).click();
+    await page.getByRole("option", { name: "25–34", exact: true }).click();
     await page
       .getByRole("group", { name: "性价比评分", exact: true })
       .getByRole("button", { name: /^4 分/ })

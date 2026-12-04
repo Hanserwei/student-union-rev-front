@@ -7,11 +7,11 @@ import { setCityCode } from "../../../lib/city";
 import { CoverImage } from "../../../lib/cover-image";
 import { ReportRatings } from "../components/report-ratings";
 
-const reviewStyles = {
-  PENDING_REVIEW: "bg-warning text-warning-foreground",
-  APPROVED: "bg-success/15 text-success",
-  REJECTED: "bg-destructive/10 text-destructive",
-};
+const reviewVariants = {
+  PENDING_REVIEW: "warning",
+  APPROVED: "success",
+  REJECTED: "destructive",
+} as const;
 
 export function PersonalReportCard({
   report,
@@ -26,7 +26,7 @@ export function PersonalReportCard({
     <Card className="grid gap-3 rounded-xl p-4 wrap-anywhere">
       <div className="flex flex-wrap items-center gap-2">
         {report.reviewStatus && (
-          <Badge className={reviewStyles[report.reviewStatus]}>
+          <Badge variant={reviewVariants[report.reviewStatus]}>
             {reportReviewLabels[report.reviewStatus]}
           </Badge>
         )}
@@ -59,7 +59,7 @@ export function PersonalReportCard({
         recommendationRating={report.recommendationRating}
       />
       {report.reviewStatus === "REJECTED" && report.rejectionReason && (
-        <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p className="rounded-lg bg-destructive-soft p-3 text-sm text-destructive-soft-foreground">
           <strong>驳回原因</strong>　{report.rejectionReason}
         </p>
       )}

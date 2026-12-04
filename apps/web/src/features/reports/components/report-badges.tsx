@@ -13,13 +13,13 @@ export function ReportBadges({ pinned, verifiedEvidence }: ReportBadgesProps): R
   return (
     <div className="flex flex-wrap items-center gap-2">
       {pinned && (
-        <Badge variant="secondary" className="bg-warning/15 text-warning">
+        <Badge variant="warning">
           <Pin className="size-3" />
           置顶
         </Badge>
       )}
       {verifiedEvidence && (
-        <Badge variant="secondary" className="bg-success/10 text-success">
+        <Badge variant="success">
           <ShieldCheck className="size-3" />
           凭证已核验
         </Badge>

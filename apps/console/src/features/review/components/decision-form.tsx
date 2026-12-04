@@ -1,11 +1,12 @@
 import { isConflictError } from "@student-union/api-client";
-import { Button, FieldError, Input, Textarea } from "@student-union/ui";
+import { Button, DateTimePicker, FieldError, Input, Textarea } from "@student-union/ui";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { z } from "zod";
 import { errorText, remoteFieldErrors } from "../../../lib/forms/field-errors";
 import { ProblemNotice } from "../../../lib/problem-notice";
+import { localInput } from "../../../lib/utc-input";
 import { refreshAfterReview } from "../api/invalidate";
 import { reviewClient } from "../api/review-client";
 import { CheckField } from "./check-field";
@@ -30,8 +31,8 @@ const decisionSchema = z.object({
   publicSignatureAuthorized: z.boolean(),
   note: z.string(),
   publicVerifierLabel: z.string().trim().max(80, "公开署名最多 80 个字符"),
-  verifiedAt: z
-    .string()
+  verifiedAt: localInput
+    .or(z.literal(""))
     .refine((v) => !v || new Date(v).getTime() <= Date.now(), "核验时间须为当前或更早的时间"),
 });
 interface DecisionProps {
@@ -169,16 +170,19 @@ export function DecisionForm({
           </form.Subscribe>
           <form.Field name="verifiedAt">
             {(f) => (
-              <label htmlFor="verifiedAt" className="grid gap-1 text-sm">
-                核验时间（本地时间，可选）
-                <Input
+              <div className="grid min-w-0 gap-1 text-sm">
+                <label htmlFor="verifiedAt">核验时间（本地时间，可选）</label>
+                <DateTimePicker
                   id="verifiedAt"
-                  type="datetime-local"
+                  timeZone="local"
                   value={f.state.value}
-                  onChange={(e) => f.handleChange(e.target.value)}
+                  onValueChange={f.handleChange}
+                  onBlur={f.handleBlur}
+                  aria-invalid={Boolean(f.state.meta.errors.length)}
+                  aria-describedby="verifiedAt-error"
                 />
-                <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-              </label>
+                <FieldError id="verifiedAt-error">{errorText(f.state.meta.errors)}</FieldError>
+              </div>
             )}
           </form.Field>
         </>

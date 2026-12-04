@@ -45,6 +45,6 @@ it("从分享地址恢复创建时间半开区间和状态时标明到期待交�
   await renderRoute(`/admin/auctions?${params}`);
 
   expect(await screen.findByRole("row", { name: /待结资格 到期待交割/ })).toBeDefined();
-  expect(screen.getByLabelText("场次状态")).toHaveProperty("value", "ACTIVE");
+  expect(screen.getByRole("combobox", { name: "场次状态" }).textContent).toBe("已上架");
   expect(filters).toEqual(Object.fromEntries(params));
 });

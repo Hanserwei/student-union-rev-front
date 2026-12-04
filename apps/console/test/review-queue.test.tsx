@@ -1,7 +1,8 @@
 import type { components } from "@student-union/api-client";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
+import { chooseOption } from "./choose-option";
 import { renderRoute } from "./render-route";
 import { listingId, reportId, reviewServer } from "./review-fixture";
 
@@ -53,9 +54,7 @@ it("分享的报告筛选应按显式城市、状态、档案与布尔条件还�
     size: "10",
   });
 
-  fireEvent.change(screen.getByRole("combobox", { name: "审核状态" }), {
-    target: { value: "REJECTED" },
-  });
+  await chooseOption("审核状态", "已驳回");
 
   await waitFor(() =>
     expect(router.state.location.search).toMatchObject({

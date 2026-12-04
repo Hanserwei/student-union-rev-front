@@ -34,7 +34,7 @@ it("打开拒绝访问深链时应显式传递布尔筛选与 UTC 半开区间�
   await renderRoute(`/admin/ops/media?tab=audit&${new URLSearchParams(criteria)}`);
 
   await screen.findByRole("cell", { name: "拒绝访问" });
-  expect(screen.getByLabelText("访问结果")).toHaveProperty("value", "false");
+  expect(screen.getByRole("combobox", { name: "访问结果" }).textContent).toBe("拒绝");
   expect(screen.getByRole("button", { name: "复制追踪编号" })).toBeDefined();
   expect(screen.getByText("第 2 / 2 页")).toBeDefined();
   expect(Object.fromEntries(requests[0]?.searchParams ?? [])).toEqual(criteria);

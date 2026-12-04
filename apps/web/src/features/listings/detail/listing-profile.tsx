@@ -33,7 +33,7 @@ export function ListingProfile({
             {listing.displayCode ?? displayCode}
           </span>
           {listing.verifiedBadge && (
-            <Badge variant="secondary" className="bg-success/10 text-success">
+            <Badge variant="success">
               <BadgeCheck className="size-3.5" />
               已认证
             </Badge>

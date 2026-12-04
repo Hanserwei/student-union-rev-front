@@ -11,8 +11,13 @@ it("表单应采用字典的成年选项和预设标签，并允许补充自定�
   await renderRoute(reportPath);
 
   const age = await screen.findByRole("combobox", { name: "成年年龄区间" });
-  expect(within(age).getAllByRole("option")).toHaveLength(2);
-  expect(within(age).getByRole("option", { name: "服务端成年组" })).toBeDefined();
+  fireEvent.click(age);
+  const options = await screen.findByRole("listbox");
+  expect(within(options).getAllByRole("option")).toHaveLength(2);
+  const option = within(options).getByRole("option", { name: "服务端成年组" });
+  fireEvent.pointerDown(option, { pointerType: "touch" });
+  fireEvent.click(option);
+  expect(age.textContent).toContain("服务端成年组");
   fireEvent.click(screen.getByRole("button", { name: "档案身高选项" }));
   expect(screen.getByRole<HTMLInputElement>("textbox", { name: "身高" }).value).toBe(
     "档案身高选项",

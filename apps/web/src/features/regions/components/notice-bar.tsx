@@ -22,7 +22,7 @@ export function NoticeBar({ notice, storageKey }: NoticeBarProps): ReactElement 
   const contentId = useId();
   if (dismissed) return null;
   return (
-    <aside className="min-w-0 rounded-xl border border-primary/15 bg-accent/50 px-2">
+    <aside className="min-w-0 rounded-xl border border-primary/15 bg-primary-soft/65 px-2">
       <div className="flex items-center gap-2">
         <button
           type="button"

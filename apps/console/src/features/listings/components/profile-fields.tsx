@@ -59,19 +59,17 @@ export function ProfileFields({
         ] as const
       ).map(([name, label]) => (
         <form.AppField key={name} name={`profile.${name}`}>
-          {(f) => (
-            <f.TextControl
-              label={label}
-              type={
-                name === "publicVerifiedOn"
-                  ? "date"
-                  : name === "age" || name === "heightCm"
-                    ? "number"
-                    : "text"
-              }
-              multiline={name === "profileSummary" || name === "serviceDescription"}
-            />
-          )}
+          {(f) =>
+            name === "publicVerifiedOn" ? (
+              <f.DateControl label={label} dateOnly timeZone="local" />
+            ) : (
+              <f.TextControl
+                label={label}
+                type={name === "age" || name === "heightCm" ? "number" : "text"}
+                multiline={name === "profileSummary" || name === "serviceDescription"}
+              />
+            )
+          }
         </form.AppField>
       ))}
       <form.AppField name="profile.verifiedBadge">

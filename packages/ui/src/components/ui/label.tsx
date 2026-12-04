@@ -9,7 +9,7 @@ export function Label({ className, htmlFor, children, ...props }: LabelProps): R
       {...props}
       htmlFor={htmlFor}
       data-slot="label"
-      className={cn("text-sm font-medium", className)}
+      className={cn("text-sm font-medium leading-snug text-foreground", className)}
     >
       {children}
     </label>

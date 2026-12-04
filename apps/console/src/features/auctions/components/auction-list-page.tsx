@@ -1,10 +1,11 @@
-import { formatLocal } from "@student-union/domain";
-import { Button } from "@student-union/ui";
+import { formatLocal, formatUtc } from "@student-union/domain";
+import { Badge, Button, Tooltip } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
+import { StatusBadge } from "../../../lib/status-badge";
 import { auctionsOptions } from "../api/queries";
 import { useAuctionClock } from "../hooks/use-auction-clock";
 import { auctionSearch, statusLabels } from "../schemas/search";
@@ -69,15 +70,30 @@ export function AuctionListPage(): ReactElement {
             header: "状态",
             cell: (r) =>
               r.status === "ACTIVE" && Date.parse(r.effectiveEndsAt ?? "") <= now ? (
-                <span className="rounded-full bg-warning/15 px-2 py-1 font-medium text-warning">
-                  到期待交割
-                </span>
+                <Badge variant="warning">到期待交割</Badge>
               ) : (
-                r.status && statusLabels[r.status]
+                <StatusBadge labels={statusLabels} value={r.status} />
               ),
           },
           { header: "开始时间", cell: (r) => r.startsAt && formatLocal(r.startsAt) },
-          { header: "实际截止", cell: (r) => r.effectiveEndsAt && formatLocal(r.effectiveEndsAt) },
+          {
+            header: "实际截止",
+            cell: (r) =>
+              r.effectiveEndsAt && (
+                <Tooltip
+                  trigger={
+                    <button
+                      type="button"
+                      className="rounded-sm whitespace-nowrap decoration-dotted underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <time dateTime={r.effectiveEndsAt}>{formatLocal(r.effectiveEndsAt)}</time>
+                    </button>
+                  }
+                >
+                  {formatUtc(r.effectiveEndsAt)} UTC
+                </Tooltip>
+              ),
+          },
           { header: "最高出价", cell: (r) => r.highestBidAmount ?? "尚无出价" },
           { header: "出价次数", cell: (r) => r.bidCount },
           { header: "创建时间", cell: (r) => r.createdAt && formatLocal(r.createdAt) },

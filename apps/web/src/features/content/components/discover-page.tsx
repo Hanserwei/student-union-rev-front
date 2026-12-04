@@ -22,16 +22,9 @@ export function DiscoverPage(): ReactElement {
           if (next.success) void navigate({ search: { tab: next.data } });
         }}
       >
-        <TabsList
-          aria-label="发现频道"
-          className="mb-4 grid grid-cols-3 gap-2 rounded-xl bg-muted p-1 sm:max-w-md"
-        >
+        <TabsList aria-label="发现频道" className="mb-4 grid w-full grid-cols-3 gap-2 sm:max-w-md">
           {discoverTabs.options.map((key) => (
-            <TabsTab
-              key={key}
-              value={key}
-              className="min-h-11 rounded-lg text-sm text-muted-foreground transition-colors data-active:bg-card data-active:font-semibold data-active:text-primary active:bg-accent"
-            >
+            <TabsTab key={key} value={key}>
               {labels[key]}
             </TabsTab>
           ))}

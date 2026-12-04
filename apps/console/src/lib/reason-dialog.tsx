@@ -16,6 +16,8 @@ import { ProblemNotice } from "./problem-notice";
 
 interface ReasonDialogProps {
   title: string;
+  /** 由行菜单挂载的确认框直接打开，关闭时交还给菜单所在页面。 */
+  onDismiss?: () => void;
   description?: string;
   conflictMessage?: string;
   onConfirm: (reason: string) => Promise<void>;
@@ -28,6 +30,7 @@ const schema = z.object({
 
 export function ReasonDialog({
   title,
+  onDismiss,
   description,
   onConfirm,
   onRefresh,
@@ -37,7 +40,11 @@ export function ReasonDialog({
   const id = useId();
   // 确认框打开时固定操作及其读取版本，后台刷新不能替用户接受新版资料。
   const pending = useRef(onConfirm);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(onDismiss));
+  function close(): void {
+    setOpen(false);
+    onDismiss?.();
+  }
   const [error, setError] = useState<unknown>();
   const form = useForm({
     defaultValues: { reason: "" },
@@ -47,7 +54,7 @@ export function ReasonDialog({
       setError(undefined);
       try {
         await pending.current(value.reason.trim());
-        setOpen(false);
+        close();
       } catch (failure) {
         if (failure instanceof ApiProblemError && failure.status < 500) {
           const messages = failure.fieldErrors
@@ -69,13 +76,15 @@ export function ReasonDialog({
           pending.current = onConfirm;
           form.reset();
           setError(undefined);
-        }
-        setOpen(next);
+          setOpen(true);
+        } else close();
       }}
     >
-      <DialogTrigger disabled={disabled} render={<Button variant="outline" />}>
-        {title}
-      </DialogTrigger>
+      {!onDismiss && (
+        <DialogTrigger disabled={disabled} render={<Button variant="outline" />}>
+          {title}
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogTitle className="font-semibold">{title}</DialogTitle>
         <DialogDescription className="text-sm text-muted-foreground">
@@ -113,7 +122,7 @@ export function ReasonDialog({
             onRetry={
               isConflictError(error) && onRefresh
                 ? () => {
-                    setOpen(false);
+                    close();
                     onRefresh();
                   }
                 : undefined
@@ -122,12 +131,7 @@ export function ReasonDialog({
           <form.Subscribe selector={(state) => [state.isSubmitting, state.values.reason] as const}>
             {([busy, reason]) => (
               <div className="flex justify-end gap-2">
-                <Button
-                  variant="ghost"
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setOpen(false)}
-                >
+                <Button variant="ghost" type="button" disabled={busy} onClick={close}>
                   取消
                 </Button>
                 <Button

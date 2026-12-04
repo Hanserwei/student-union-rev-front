@@ -1,10 +1,11 @@
 import { formatLocal } from "@student-union/domain";
-import { Button } from "@student-union/ui";
+import { Badge } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
+import { RowActions } from "../../../lib/row-actions";
 import { actionLabel, type ContentAction } from "../api/publication";
 import { type ContentRow, contentKey, contentListOptions } from "../api/queries";
 import { type ContentKind, contentLabels, editPath, newPath } from "../schemas/kinds";
@@ -83,10 +84,12 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
           {
             header: "状态",
             cell: (r) => (
-              <span>
-                {r.status}
-                {r.pinned && " · 置顶"}
-                {r.featured && " · 精选"}
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <Badge variant={r.published || r.enabled ? "success" : "secondary"}>
+                  {r.status}
+                </Badge>
+                {r.pinned && <Badge variant="warning">置顶</Badge>}
+                {r.featured && <Badge variant="info">精选</Badge>}
               </span>
             ),
           },
@@ -116,21 +119,15 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
                 ]),
           {
             header: "操作",
-            cell: (r) => (
-              <div className="flex flex-wrap gap-2">
-                {actions(kind, r).map((action) => (
-                  <Button
-                    key={action}
-                    size="sm"
-                    variant="outline"
-                    disabled={!r.id}
-                    onClick={() => setSelection({ row: r, action })}
-                  >
-                    {actionLabel(action, r)}
-                  </Button>
-                ))}
-              </div>
-            ),
+            cell: (r) => {
+              const available = actions(kind, r);
+              const items = available.map((action) => ({
+                label: actionLabel(action, r),
+                destructive: action === "unpublish" || (action === "status" && r.enabled),
+                onClick: () => setSelection({ row: r, action }),
+              }));
+              return <RowActions label={r.title} disabled={!r.id} items={items} />;
+            },
           },
         ]}
       />

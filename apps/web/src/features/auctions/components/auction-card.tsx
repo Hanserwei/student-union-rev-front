@@ -42,7 +42,13 @@ export function AuctionCard({
         </span>
         <span>{session.bidCount} 次出价</span>
         {seconds != null && (
-          <span className={seconds <= 60 ? "font-medium text-warning" : ""}>
+          <span
+            className={
+              seconds <= 60
+                ? "rounded-full bg-warning-soft px-2 py-1 font-medium text-warning-soft-foreground"
+                : ""
+            }
+          >
             剩余 {clockLabel(seconds)}
           </span>
         )}
@@ -53,7 +59,8 @@ export function AuctionCard({
       {children}
     </>
   );
-  const style = "grid min-w-0 gap-3 rounded-xl border border-border bg-card p-4 tabular-nums";
+  const style =
+    "grid min-w-0 gap-3 rounded-xl border border-border/80 bg-card p-4 tabular-nums shadow-xs";
   return session.id ? (
     <Link
       to="/auctions/$auctionId"

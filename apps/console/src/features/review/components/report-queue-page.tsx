@@ -5,13 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { DataTable, type TableColumn } from "../../../lib/data-table";
+import { StatusBadge } from "../../../lib/status-badge";
 import { reportQueue, reportStats } from "../api/reports";
 import { complianceLabels, type ReportQueueSearch } from "../schemas/queue";
 import { useReviewCity } from "./city-context";
 import { FilterSelect } from "./queue-filters";
 import { QueueSearchInput } from "./queue-search-input";
 import { QueueStats } from "./queue-stats";
-import { statusLabel } from "./status-label";
 
 const route = getRouteApi("/review/reports");
 export function ReportQueuePage(): ReactElement {
@@ -31,8 +31,14 @@ export function ReportQueuePage(): ReactElement {
       header: "报告摘要",
       cell: (row) => <span className="line-clamp-2 max-w-xs">{row.excerpt ?? "—"}</span>,
     },
-    { header: "审核状态", cell: (row) => statusLabel(reportReviewLabels, row.reviewStatus) },
-    { header: "合规状态", cell: (row) => statusLabel(complianceLabels, row.complianceStatus) },
+    {
+      header: "审核状态",
+      cell: (row) => <StatusBadge labels={reportReviewLabels} value={row.reviewStatus} />,
+    },
+    {
+      header: "合规状态",
+      cell: (row) => <StatusBadge labels={complianceLabels} value={row.complianceStatus} />,
+    },
     { header: "凭证", cell: (row) => row.evidenceCount },
     { header: "置顶", cell: (row) => (row.pinned ? "已置顶" : "—") },
     {

@@ -9,8 +9,7 @@ import { MemberLink } from "../../users";
 import { bidsOptions, holdsOptions } from "../api/queries";
 
 const route = getRouteApi("/admin/auctions/$auctionId");
-const tabClass =
-  "min-h-11 rounded-md px-3 text-sm data-active:bg-accent data-active:font-medium md:min-h-8";
+
 const holdStates: Record<string, string> = {
   HELD: "冻结中",
   SETTLED_WINNER: "中标扣款",
@@ -37,12 +36,8 @@ export function AuctionRecords({ auctionId }: { auctionId: string }): ReactEleme
       }
     >
       <TabsList aria-label="场次流水">
-        <TabsTab value="bids" className={tabClass}>
-          竞价流水
-        </TabsTab>
-        <TabsTab value="holds" className={tabClass}>
-          持仓担保状态
-        </TabsTab>
+        <TabsTab value="bids">竞价流水</TabsTab>
+        <TabsTab value="holds">持仓担保状态</TabsTab>
       </TabsList>
       <TabsPanel value="bids">
         <DataTable

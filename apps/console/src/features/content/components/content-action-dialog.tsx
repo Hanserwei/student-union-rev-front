@@ -74,7 +74,7 @@ export function ContentActionDialog({
         >
           {schedule && (
             <form.AppField name="publishedAt">
-              {(f) => <f.TextControl type="datetime-local" label="预约发布时间（UTC，可选）" />}
+              {(f) => <f.DateControl timeZone="UTC" label="预约发布时间（UTC，可选）" />}
             </form.AppField>
           )}
           {action === "pin" && (

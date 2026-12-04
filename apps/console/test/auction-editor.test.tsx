@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
 import { auctionId, auctionPath, auctionServer, detail, rules, setField } from "./auction-fixtures";
+import { chooseOption } from "./choose-option";
 import { renderRoute } from "./render-route";
 
 const server = auctionServer();
@@ -17,7 +18,7 @@ it("创建并立即上架时采用界面默认规则与指定的 UTC 时间", as
   const router = await renderRoute("/admin/auctions/new");
   await screen.findByLabelText("场次名称");
   setField("场次名称", "夏季资格竞拍");
-  setField("初始状态", "ACTIVE");
+  await chooseOption("初始状态", "立即上架");
   setField("开始时间（UTC）", "2099-01-01T09:00");
   setField("原定截止时间（UTC）", "2099-01-01T12:00");
   fireEvent.click(screen.getByRole("button", { name: "创建场次" }));

@@ -41,7 +41,7 @@ it("展开通知时应展示摘要、格式化正文与安全外链", async () =
 
   fireEvent.click(button);
 
-  expect(screen.getByText("公开日程").tagName).toBe("STRONG");
+  expect((await screen.findByText("公开日程")).tagName).toBe("STRONG");
   expect(screen.getByText("近期开放时段")).toBeDefined();
   expect(screen.getByRole("link", { name: "活动日历" }).getAttribute("rel")).toBe(
     "noopener noreferrer",

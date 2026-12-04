@@ -2,6 +2,7 @@ import type { components } from "@student-union/api-client";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { beforeEach, expect, it } from "vitest";
+import { chooseOption } from "./choose-option";
 import { operationsServer } from "./operations-server";
 import { renderRoute } from "./render-route";
 
@@ -73,7 +74,7 @@ it("按审核状态筛选时应回到首页并保留城市范围", async () => {
     }),
   );
   const router = await renderRoute("/admin/reports?cityCode=cd&page=1");
-  fireEvent.change(await screen.findByLabelText("审核状态"), { target: { value: "REJECTED" } });
+  await chooseOption("审核状态", "已驳回");
   fireEvent.click(screen.getByRole("button", { name: "筛选" }));
   await waitFor(() => expect(gets.at(-1)?.searchParams.get("reviewStatus")).toBe("REJECTED"));
   expect(router.state.location.search).toMatchObject({

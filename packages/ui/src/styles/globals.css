@@ -1,30 +1,51 @@
 @import "tailwindcss";
 @source "../components";
+@source "../lib";
+@custom-variant compact (&:where([data-density="compact"] *));
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
+/*
+ * 语义色板：所有颜色只在本文件以 OKLCH 声明，业务层只消费语义工具类。
+ * *-soft 系列用于状态徽章、轻提示条与表格高亮；其前景色与底色对比度均满足 WCAG AA（≥ 4.5:1）。
+ */
 :root {
   color-scheme: light;
+  /* 封面明暗不可预知，遮罩及文字在两种主题下保持同一色对。 */
+  --media-scrim: oklch(0.19 0.025 254);
+  --media-scrim-foreground: oklch(0.99 0.004 250);
   --background: oklch(0.982 0.004 250);
   --foreground: oklch(0.235 0.025 254);
   --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
+  --scrim: oklch(0.16 0.022 254 / 0.45);
+  --surface-subtle: oklch(0.966 0.006 250);
+  --surface-elevated: oklch(1 0 0);
   --primary: oklch(0.455 0.126 253);
   --primary-foreground: oklch(0.99 0 0);
+  --primary-soft: oklch(0.95 0.028 253);
+  --primary-soft-foreground: oklch(0.415 0.13 254);
   --secondary: oklch(0.949 0.011 249);
   --secondary-foreground: oklch(0.32 0.038 255);
   --muted: oklch(0.955 0.007 250);
   --muted-foreground: oklch(0.475 0.026 253);
-  --accent: oklch(0.925 0.023 252);
+  --accent: oklch(0.935 0.02 252);
   --accent-foreground: oklch(0.334 0.08 251);
   --destructive: oklch(0.5 0.183 26);
   --destructive-foreground: oklch(0.99 0 0);
+  --destructive-soft: oklch(0.956 0.026 22);
+  --destructive-soft-foreground: oklch(0.47 0.17 26);
   --warning: oklch(0.5 0.105 68);
   --warning-foreground: oklch(0.99 0.008 80);
+  --warning-soft: oklch(0.962 0.045 84);
+  --warning-soft-foreground: oklch(0.45 0.1 60);
   --success: oklch(0.447 0.101 164);
-  --border: oklch(0.879 0.014 250);
-  --input: oklch(0.747 0.025 250);
+  --success-foreground: oklch(0.99 0.006 164);
+  --success-soft: oklch(0.956 0.035 166);
+  --success-soft-foreground: oklch(0.405 0.09 164);
+  --border: oklch(0.9 0.011 250);
+  --input: oklch(0.765 0.022 250);
   --ring: oklch(0.54 0.165 254);
   --radius: 0.625rem;
   --control-height: 2.75rem;
@@ -35,13 +56,17 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: oklch(0.235 0.021 250);
   --popover-foreground: var(--foreground);
   --background: oklch(0.18 0.014 250);
   --foreground: oklch(0.95 0.01 250);
   --card: oklch(0.219 0.02 250);
+  --surface-subtle: oklch(0.2 0.017 250);
+  --surface-elevated: oklch(0.255 0.022 250);
   --primary: oklch(0.774 0.105 248);
   --primary-foreground: oklch(0.195 0.039 253);
+  --primary-soft: oklch(0.3 0.055 253);
+  --primary-soft-foreground: oklch(0.86 0.075 248);
   --secondary: oklch(0.285 0.029 250);
   --secondary-foreground: oklch(0.91 0.018 250);
   --muted: oklch(0.273 0.021 250);
@@ -50,17 +75,32 @@
   --accent-foreground: oklch(0.883 0.057 250);
   --destructive: oklch(0.719 0.159 26);
   --destructive-foreground: oklch(0.17 0.024 26);
+  --destructive-soft: oklch(0.3 0.065 24);
+  --destructive-soft-foreground: oklch(0.84 0.1 24);
   --warning: oklch(0.81 0.13 76);
   --warning-foreground: oklch(0.21 0.036 56);
+  --warning-soft: oklch(0.3 0.05 72);
+  --warning-soft-foreground: oklch(0.87 0.11 80);
   --success: oklch(0.759 0.131 160);
-  --border: oklch(0.36 0.024 250);
-  --input: oklch(0.542 0.03 250);
+  --success-foreground: oklch(0.19 0.035 164);
+  --success-soft: oklch(0.29 0.045 164);
+  --success-soft-foreground: oklch(0.84 0.11 160);
+  --border: oklch(0.33 0.022 250);
+  --input: oklch(0.5 0.03 250);
   --ring: oklch(0.766 0.125 249);
 }
 
 [data-density="compact"] {
   --control-height: 2.125rem;
   --surface-padding: 1rem;
+}
+
+/* 克制的两级阴影：卡片 shadow-xs 只做轻微托起，浮层 shadow-lg 负责与页面分层。 */
+@theme {
+  --shadow-xs: 0 1px 2px 0 oklch(0.25 0.03 255 / 0.06);
+  --shadow-sm: 0 1px 3px 0 oklch(0.25 0.03 255 / 0.08), 0 1px 2px -1px oklch(0.25 0.03 255 / 0.06);
+  --shadow-lg:
+    0 12px 32px -10px oklch(0.2 0.03 255 / 0.24), 0 4px 12px -4px oklch(0.2 0.03 255 / 0.1);
 }
 
 @theme inline {
@@ -72,8 +112,12 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-elevated: var(--surface-elevated);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -82,24 +126,47 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
   --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-media-scrim: var(--media-scrim);
+  --color-media-scrim-foreground: var(--media-scrim-foreground);
+  --color-scrim: var(--scrim);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 6px);
 }
 
 @layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
   html {
     -webkit-tap-highlight-color: transparent;
   }
   body {
     background-color: var(--background);
     color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
   }
 }
 
@@ -108,4 +175,10 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* 浮层滚动区使用细滚动条，避免 Windows 默认粗滚动条破坏紧凑浮层。 */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }

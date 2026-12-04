@@ -1,4 +1,5 @@
-import type { ReactElement } from "react";
+import { Checkbox } from "@student-union/ui";
+import { type ReactElement, useId } from "react";
 
 interface FilterOptionsProps {
   title: string;
@@ -15,6 +16,7 @@ export function FilterOptions({
   multiple,
   onSelect,
 }: FilterOptionsProps): ReactElement {
+  const groupId = useId();
   return (
     <fieldset className="min-w-0 space-y-2">
       <legend className="text-sm font-medium">
@@ -29,15 +31,26 @@ export function FilterOptions({
         {options.map((item) => (
           <label
             key={item.value}
+            htmlFor={`${groupId}-${item.value}`}
             className="relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-border px-3.5 text-sm has-checked:border-primary has-checked:bg-accent has-checked:text-primary has-focus-visible:outline-2 has-focus-visible:outline-ring"
           >
-            <input
-              className="sr-only"
-              type={multiple ? "checkbox" : "radio"}
-              name={title}
-              checked={selected.includes(item.value)}
-              onChange={() => onSelect(item.value)}
-            />
+            {multiple ? (
+              <Checkbox
+                id={`${groupId}-${item.value}`}
+                aria-label={item.label}
+                checked={selected.includes(item.value)}
+                onCheckedChange={() => onSelect(item.value)}
+              />
+            ) : (
+              <input
+                className="sr-only"
+                id={`${groupId}-${item.value}`}
+                type="radio"
+                name={title}
+                checked={selected.includes(item.value)}
+                onChange={() => onSelect(item.value)}
+              />
+            )}
             {item.label}
           </label>
         ))}

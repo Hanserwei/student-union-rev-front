@@ -1,6 +1,6 @@
-import { Skeleton } from "@student-union/ui";
+import { Checkbox, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
-import type { ReactElement } from "react";
+import { type ReactElement, useId } from "react";
 import { tagGroupOptions } from "../features/tags";
 import { ProblemNotice } from "./problem-notice";
 
@@ -11,6 +11,7 @@ export function CatalogTags({
   value: string[];
   onChange: (v: string[]) => void;
 }): ReactElement {
+  const groupId = useId();
   const groups = useQuery(tagGroupOptions());
   if (groups.isPending) return <Skeleton className="h-10 w-full" />;
   if (groups.isError)
@@ -28,13 +29,18 @@ export function CatalogTags({
             const id = t.id;
             if (!id) return null;
             return (
-              <label key={id} className="inline-flex min-h-8 items-center gap-1.5 text-sm">
-                <input
-                  type="checkbox"
+              <label
+                key={id}
+                htmlFor={`${groupId}-${id}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border/70 bg-card px-2.5 text-sm has-[[data-checked]]:border-primary/30 has-[[data-checked]]:bg-primary-soft has-[[data-disabled]]:text-muted-foreground md:min-h-8"
+              >
+                <Checkbox
+                  id={`${groupId}-${id}`}
+                  aria-label={t.name ?? t.code}
                   checked={value.includes(id)}
                   disabled={(!g.enabled || !t.enabled) && !value.includes(id)}
-                  onChange={(e) =>
-                    onChange(e.target.checked ? [...value, id] : value.filter((x) => x !== id))
+                  onCheckedChange={(checked) =>
+                    onChange(checked ? [...value, id] : value.filter((x) => x !== id))
                   }
                 />
                 {t.name ?? t.code}

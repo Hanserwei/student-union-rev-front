@@ -1,4 +1,4 @@
-import { Button, Card, Skeleton } from "@student-union/ui";
+import { Button, Card, Label, Select, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
@@ -16,8 +16,10 @@ export function ReviewWorkspace(): ReactElement {
   if (cities.isError)
     return <ProblemNotice error={cities.error} onRetry={() => void cities.refetch()} />;
   if (!cities.data) return <Skeleton aria-label="正在加载审核站点" className="h-20" />;
-  const options = cities.data.filter((city) => city.cityCode);
-  const current = reviewCity ? options.find((city) => city.cityCode === reviewCity) : options[0];
+  const options = cities.data.flatMap((city) =>
+    city.cityCode ? [{ value: city.cityCode, label: city.name ?? city.cityCode }] : [],
+  );
+  const current = reviewCity ? options.find((city) => city.value === reviewCity) : options[0];
   if (!options.length)
     return (
       <Card className="grid justify-items-start gap-3">
@@ -33,34 +35,25 @@ export function ReviewWorkspace(): ReactElement {
     );
   return (
     <div className="grid min-w-0 gap-4">
-      <label className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <MapPin aria-hidden size={16} />
-        工作城市
-        <select
-          value={current?.cityCode ?? ""}
-          onChange={(e) => {
-            const reviewCity = e.currentTarget.value;
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-surface-elevated px-3 py-2 shadow-xs">
+        <MapPin aria-hidden size={16} className="text-primary-soft-foreground" />
+        <Label htmlFor="review-city">工作城市</Label>
+        <Select
+          id="review-city"
+          value={current?.value ?? ""}
+          placeholder="选择授权站点"
+          options={options}
+          className="w-auto min-w-32"
+          onValueChange={(reviewCity) =>
             void navigate({
               to: path.startsWith("/review/reports") ? "/review/reports" : "/review/listings",
               search: { reviewCity },
-            });
-          }}
-          className="min-h-9 rounded-md border border-input bg-card px-2 font-medium text-foreground"
-        >
-          {!current && (
-            <option value="" disabled>
-              选择授权站点
-            </option>
-          )}
-          {options.map((city) => (
-            <option key={city.cityCode} value={city.cityCode}>
-              {city.name ?? city.cityCode}
-            </option>
-          ))}
-        </select>
-      </label>
-      {current?.cityCode ? (
-        <CityContext.Provider key={current.cityCode} value={current?.cityCode ?? ""}>
+            })
+          }
+        />
+      </div>
+      {current?.value ? (
+        <CityContext.Provider key={current.value} value={current.value}>
           <Outlet />
         </CityContext.Provider>
       ) : (

@@ -60,10 +60,10 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
           {(f) => <f.TextControl label="封面链接（HTTPS，可选）" type="url" />}
         </form.AppField>
         <form.AppField name="startsAt">
-          {(f) => <f.TextControl label="开始时间（UTC，含）" type="datetime-local" />}
+          {(f) => <f.DateControl label="开始时间（UTC，含）" timeZone="UTC" />}
         </form.AppField>
         <form.AppField name="endsAt">
-          {(f) => <f.TextControl label="结束时间（UTC，不含）" type="datetime-local" />}
+          {(f) => <f.DateControl label="结束时间（UTC，不含）" timeZone="UTC" />}
         </form.AppField>
       </div>
       <form.Field name="body">

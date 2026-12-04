@@ -1,4 +1,4 @@
-import { Card, Skeleton } from "@student-union/ui";
+import { Badge, Card, Skeleton } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
@@ -54,9 +54,11 @@ export function ListingDetailPage(): ReactElement {
             </Card>
             <ListingFacts listing={listing} />
           </div>
-          <Card className="grid gap-4">
-            <h2 className="font-semibold">合规核验决定</h2>
-            <p className="text-xs text-muted-foreground">资料版本 {listing.version}</p>
+          <Card className="grid min-w-0 gap-4 border-primary/20 bg-surface-elevated">
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+              <h2 className="font-semibold tracking-tight">合规核验决定</h2>
+              <Badge variant="info">资料版本 {listing.version}</Badge>
+            </header>
             {listing.complianceStatus === "VERIFIED" ? (
               <>
                 <p className="text-sm text-success">此档案已通过合规核验</p>

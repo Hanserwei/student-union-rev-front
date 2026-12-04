@@ -2,21 +2,15 @@
 @source "./";
 
 @layer base {
-  select {
-    @apply max-w-full rounded-md border border-input bg-card px-2 py-1 text-sm;
-  }
   @media (width < 48rem) {
     html[data-density="compact"] {
       --control-height: 2.75rem;
     }
     input,
-    textarea,
-    select {
+    textarea {
       font-size: 1rem;
     }
-    button,
-    select,
-    [role="checkbox"] {
+    button {
       min-height: 2.75rem;
     }
   }

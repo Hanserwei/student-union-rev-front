@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
+import { chooseRowAction } from "./choose-option";
 import { conflict, id, incentiveServer, memberId, task } from "./incentive-fixtures";
 import { renderRoute } from "./render-route";
 
@@ -46,7 +47,7 @@ it("按 UUID 与任务标识提交累计进度并展示确认", async () => {
     ),
   );
   await renderRoute("/admin/incentives/tasks");
-  fireEvent.click(await screen.findByRole("button", { name: "同步会员任务进度" }));
+  await chooseRowAction("同步会员任务进度");
   fireEvent.change(screen.getByLabelText("会员 UUID"), { target: { value: memberId } });
   fireEvent.change(screen.getByLabelText("累计观测值"), { target: { value: "11" } });
 
@@ -86,7 +87,7 @@ it("确认停用任务时携带列表中读取的版本", async () => {
     }),
   );
   await renderRoute("/admin/incentives/tasks");
-  fireEvent.click(await screen.findByRole("button", { name: "停用" }));
+  await chooseRowAction("停用");
   fireEvent.click(screen.getByRole("button", { name: "确认停用" }));
 
   await waitFor(() => expect(write).toHaveBeenCalledWith({ enabled: false, expectedVersion: 5 }));

@@ -6,6 +6,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
+import { StatusBadge } from "../../../lib/status-badge";
 import {
   adminReportsOptions,
   canPin,
@@ -97,11 +98,11 @@ export function ReportsAdminPage(): ReactElement {
             { header: "城市", cell: (r) => r.cityCode ?? "未知" },
             {
               header: "审核状态",
-              cell: (r) => (r.reviewStatus ? reportReviewLabels[r.reviewStatus] : "未知"),
+              cell: (r) => <StatusBadge labels={reportReviewLabels} value={r.reviewStatus} />,
             },
             {
               header: "合规状态",
-              cell: (r) => (r.complianceStatus ? complianceLabels[r.complianceStatus] : "未知"),
+              cell: (r) => <StatusBadge labels={complianceLabels} value={r.complianceStatus} />,
             },
             { header: "凭证", cell: (r) => r.evidenceCount },
             { header: "置顶状态", cell: (r) => (r.pinned ? "已置顶" : "未置顶") },

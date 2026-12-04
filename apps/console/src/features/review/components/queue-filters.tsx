@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 
+import { CatalogSelect } from "../../../lib/catalog-select";
+
 type Choice<Value extends string> = readonly [Value, string];
 interface FilterSelectProps<Value extends string> {
   label: string;
@@ -16,20 +18,14 @@ export function FilterSelect<Value extends string>({
   all,
 }: FilterSelectProps<Value>): ReactElement {
   return (
-    <label className="grid gap-1 text-xs text-muted-foreground">
-      {label}
-      <select
-        className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground"
-        value={value ?? ""}
-        onChange={(e) => onChange(options.find(([v]) => v === e.target.value)?.[0])}
-      >
-        {all && <option value="">全部</option>}
-        {options.map(([v, text]) => (
-          <option key={v} value={v}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
+    <CatalogSelect
+      label={label}
+      value={value ?? ""}
+      onChange={(next) => onChange(options.find(([item]) => item === next)?.[0])}
+      options={[
+        ...(all ? [{ value: "", label: "全部" }] : []),
+        ...options.map(([value, label]) => ({ value, label })),
+      ]}
+    />
   );
 }

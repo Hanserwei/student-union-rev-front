@@ -1,4 +1,4 @@
-import { Button, Input, Switch, Textarea } from "@student-union/ui";
+import { Button, Input, Select, Switch, Textarea } from "@student-union/ui";
 import type { ReactElement } from "react";
 import { type ActiveField, charCount, fieldLabels, type ReportValues } from "./report-fields";
 import { ServiceItemsInput } from "./service-items-input";
@@ -34,19 +34,16 @@ export function ReportControl({
   switch (spec.inputType) {
     case "select":
       return (
-        <select
+        <Select
           {...accessible}
-          className="min-h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base"
           value={String(value)}
-          onChange={(e) => change(e.target.value)}
-        >
-          <option value="">请选择成年年龄区间</option>
-          {suggestions.map((label) => (
-            <option key={label} value={label}>
-              {label}
-            </option>
-          ))}
-        </select>
+          onValueChange={change}
+          placeholder="请选择成年年龄区间"
+          options={[
+            { value: "", label: "请选择成年年龄区间" },
+            ...suggestions.map((label) => ({ label, value: label })),
+          ]}
+        />
       );
     case "textarea":
       return (

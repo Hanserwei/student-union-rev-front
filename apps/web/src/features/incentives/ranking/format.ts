@@ -11,11 +11,11 @@ export function settlement(day: components["schemas"]["DailyRankingView"]): {
   className: string;
 } {
   if (day.settlementStatus === "UNSETTLED")
-    return { label: "待结算", className: "bg-warning/10 text-warning" };
+    return { label: "待结算", className: "bg-warning-soft text-warning-soft-foreground" };
   if (day.settlementStatus === "SETTLED" && day.rankPosition != null) {
     return {
       label: `第 ${day.rankPosition} 名 · +${day.rewardPoints} 分`,
-      className: "bg-success/10 text-success",
+      className: "bg-success-soft text-success-soft-foreground",
     };
   }
   return {

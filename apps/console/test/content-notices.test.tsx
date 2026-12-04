@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
+import { chooseOption } from "./choose-option";
 import { contentServer, notice } from "./content-fixtures";
 import { renderRoute } from "./render-route";
 
@@ -20,7 +21,7 @@ it("切换到全站通知时清除城市，同时保留启用状态和生效条�
   expect(list).toHaveBeenCalledWith(
     expect.objectContaining({ scope: "CITY", cityCode: "cd", enabled: "true", activeNow: "false" }),
   );
-  fireEvent.change(screen.getByLabelText("通知范围"), { target: { value: "GLOBAL" } });
+  await chooseOption("通知范围", "全站通知");
   fireEvent.click(screen.getByRole("button", { name: "筛选" }));
   await waitFor(() =>
     expect(list).toHaveBeenLastCalledWith({

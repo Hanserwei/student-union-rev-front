@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from "@student-union/ui";
 import { getRouteApi, useRouter, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, Link2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { type ReactElement, useEffect } from "react";
 import { toast } from "sonner";
 import { ArticleBody } from "../../../lib/article-body";
@@ -64,13 +64,8 @@ export function FaqAccordion({
               className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] rounded-xl border border-border bg-card"
             >
               <AccordionHeader>
-                <AccordionTrigger className="group flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-start text-sm font-semibold active:bg-accent">
+                <AccordionTrigger className="px-4">
                   <span className="wrap-anywhere">{item.question}</span>
-                  <ChevronDown
-                    size={16}
-                    aria-hidden
-                    className="shrink-0 transition-transform group-aria-expanded:rotate-180"
-                  />
                 </AccordionTrigger>
               </AccordionHeader>
               <AccordionPanel className="space-y-2 px-4 pb-2">

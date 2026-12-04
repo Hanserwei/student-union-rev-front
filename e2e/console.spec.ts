@@ -27,25 +27,27 @@ test("管理员登录后切换授权城市并完成双审核，管理列表仅�
   await expect(page).toHaveURL(/\/admin\/dashboard/);
   await page.getByRole("link", { name: "档案审核", exact: true }).click();
   const city = page.getByRole("combobox", { name: "工作城市" });
-  await expect(city).toHaveValue("cd");
-  await city.selectOption("cq");
+  await expect(city).toHaveText("成都");
+  await city.click();
+  await page.getByRole("option", { name: "重庆", exact: true }).click();
   await page.getByRole("link", { name: "打开档案" }).click();
   await confirmCompliance(page, "确认档案核验");
   await expect.poll(() => requests.some((s) => s.endsWith("/verify"))).toBe(true);
   await page.getByRole("link", { name: "报告审核", exact: true }).click();
-  await expect(city).toHaveValue("cq");
+  await expect(city).toHaveText("重庆");
   await page.getByRole("link", { name: "打开报告" }).click();
   await confirmCompliance(page, "批准报告");
   await expect.poll(() => requests.some((s) => s.endsWith("/approve"))).toBe(true);
   await page.getByRole("link", { name: "车库档案", exact: true }).click();
-  await page.getByRole("combobox", { name: "城市筛选" }).selectOption("cq");
+  await page.getByRole("combobox", { name: "城市筛选" }).click();
+  await page.getByRole("option", { name: /重庆/ }).click();
   await expect(page).toHaveURL(/cityCode=cq/);
   await expect(page.getByRole("link", { name: "CQ-201" })).toBeVisible();
   await page.getByRole("link", { name: "地区站点", exact: true }).click();
   await page.getByRole("textbox", { name: "城市代码" }).fill("cd");
   await page.getByRole("button", { name: "筛选", exact: true }).click();
   await expect(page).toHaveURL(/cityCode=cd/);
-  await expect(page.getByRole("cell", { name: /成都/ })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "成都 cd", exact: true })).toBeVisible();
   expect(
     requests.some((s) => s.startsWith("GET /admin/listings?") && s.includes("cityCode=cq")),
   ).toBe(true);
@@ -130,4 +132,34 @@ test("窄屏公告编辑器在源码和预览间切换时保留草稿与输入�
   await page.getByRole("tab", { name: "源码" }).click();
   await expect(editor).toHaveText("## 迎新日程");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});
+
+test("公告行菜单打开预约弹窗后，选择时分并按 Escape 可返回同一份草稿", async ({
+  page,
+  context,
+}) => {
+  await consoleSession(context);
+  await consoleContentFixtures(context);
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("operator");
+  await page.getByLabel("密码").fill("test-password");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await page.getByRole("link", { name: "公告管理", exact: true }).click();
+  const more = page.getByRole("button", { name: "夏季服务时间的更多操作" });
+  await more.click();
+  await page.getByRole("menuitem", { name: "发布", exact: true }).click();
+
+  const dialog = page.getByRole("dialog", { name: "发布夏季服务时间" });
+  const field = dialog.getByRole("textbox", { name: "预约发布时间（UTC，可选）" });
+  await field.fill("2030-04-15T09:30:12.125");
+  await dialog.getByRole("button", { name: "选择日期时间" }).click();
+  const calendar = page.getByRole("dialog", { name: "选择日期时间" });
+  await calendar.getByRole("combobox", { name: "小时" }).click();
+  await page.getByRole("option", { name: "13", exact: true }).click();
+  await page.keyboard.press("Escape");
+
+  await expect(calendar).toBeHidden();
+  await expect(field).toHaveValue("2030-04-15T13:30:12.125");
+  await dialog.getByRole("button", { name: "取消", exact: true }).click();
+  await expect(more).toBeFocused();
 });

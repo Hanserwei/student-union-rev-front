@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
 import { catalogServer, listingFixture } from "./catalog-fixtures";
+import { chooseOption } from "./choose-option";
 import { districtFixture } from "./operations-server";
 import { renderRoute } from "./render-route";
 
@@ -15,7 +16,7 @@ it("选择城市后应写入筛选 URL，并以查询参数请求同城车库", 
     }),
   );
   const router = await renderRoute("/admin/listings");
-  fireEvent.change(await screen.findByLabelText("城市筛选"), { target: { value: "cd" } });
+  await chooseOption("城市筛选", "成都");
   await waitFor(() => expect(read).toHaveBeenCalledWith("cd", null));
   expect(router.state.location.search).toMatchObject({ cityCode: "cd", page: 0 });
 });
@@ -28,9 +29,7 @@ it("创建档案应提交显式城市和已选行政区，并打开新档案", a
     }),
   );
   const router = await renderRoute("/admin/listings/new?cityCode=cd");
-  fireEvent.change(await screen.findByLabelText("行政区"), {
-    target: { value: districtFixture.id },
-  });
+  await chooseOption("行政区", "锦江区");
   fireEvent.change(screen.getByLabelText("档案编号"), { target: { value: "CD-012" } });
   fireEvent.change(screen.getByLabelText("花名"), { target: { value: "青岚" } });
   fireEvent.click(screen.getByRole("button", { name: "创建档案" }));

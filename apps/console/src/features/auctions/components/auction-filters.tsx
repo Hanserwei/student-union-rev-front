@@ -53,10 +53,10 @@ export function AuctionFilters({
         )}
       </form.AppField>
       <form.AppField name="from">
-        {(f) => <f.TextControl label="创建时间起（UTC，含）" type="datetime-local" />}
+        {(f) => <f.DateControl label="创建时间起（UTC，含）" timeZone="UTC" />}
       </form.AppField>
       <form.AppField name="to">
-        {(f) => <f.TextControl label="创建时间止（UTC，不含）" type="datetime-local" />}
+        {(f) => <f.DateControl label="创建时间止（UTC，不含）" timeZone="UTC" />}
       </form.AppField>
       <div className="flex items-end gap-2">
         <Button type="submit" variant="outline">

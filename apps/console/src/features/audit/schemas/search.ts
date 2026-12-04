@@ -1,6 +1,7 @@
 import { formatLocal } from "@student-union/domain";
 import { z } from "zod";
 import { limitCatalogPage } from "../../../lib/catalog-search";
+import { localInput } from "../../../lib/utc-input";
 
 // 路由会把裸查询值 123、true 解为数字或布尔值，审计标识符仍按后端文本字段精确匹配。
 const term = z
@@ -60,9 +61,7 @@ export function auditFilterValues(search: AuditSearch): FilterValues {
 }
 
 export function auditFilterSchema(initial: AuditSearch): z.ZodType<FilterValues, FilterValues> {
-  const localTime = z
-    .string()
-    .refine((v) => !v || Number.isFinite(Date.parse(v)), "请输入有效的本地时间");
+  const localTime = localInput.or(z.literal(""));
   return z
     .object({
       actorUserId: z

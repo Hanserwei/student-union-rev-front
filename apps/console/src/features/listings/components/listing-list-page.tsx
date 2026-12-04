@@ -7,6 +7,7 @@ import { catalogPageCount, publishLabels } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
+import { StatusBadge } from "../../../lib/status-badge";
 import { listingOptions, listingStatsOptions } from "../api/queries";
 import {
   availabilityLabels,
@@ -17,9 +18,6 @@ import {
 import { DistrictField } from "./district-field";
 
 const route = getRouteApi("/admin/listings/");
-function label(labels: Record<string, string>, v?: string): string {
-  return v ? (labels[v] ?? v) : "—";
-}
 export function ListingListPage(): ReactElement {
   const search = route.useSearch(),
     navigate = route.useNavigate();
@@ -169,9 +167,18 @@ export function ListingListPage(): ReactElement {
           { header: "花名", cell: (r) => r.stageName },
           { header: "城市", cell: (r) => r.cityCode },
           { header: "地标", cell: (r) => r.landmark },
-          { header: "发布状态", cell: (r) => label(publishLabels, r.publishStatus) },
-          { header: "核验状态", cell: (r) => label(complianceLabels, r.complianceStatus) },
-          { header: "营业状态", cell: (r) => label(availabilityLabels, r.availabilityStatus) },
+          {
+            header: "发布状态",
+            cell: (r) => <StatusBadge labels={publishLabels} value={r.publishStatus} />,
+          },
+          {
+            header: "核验状态",
+            cell: (r) => <StatusBadge labels={complianceLabels} value={r.complianceStatus} />,
+          },
+          {
+            header: "营业状态",
+            cell: (r) => <StatusBadge labels={availabilityLabels} value={r.availabilityStatus} />,
+          },
         ]}
       />
     </div>

@@ -1,4 +1,5 @@
-import type { ReactElement } from "react";
+import { Label, Select } from "@student-union/ui";
+import { type ReactElement, useId } from "react";
 
 interface CatalogSelectProps {
   label: string;
@@ -14,22 +15,18 @@ export function CatalogSelect({
   onChange,
   disabled,
 }: CatalogSelectProps): ReactElement {
+  const id = useId();
   return (
-    <label className="grid gap-1 text-sm font-medium">
-      {label}
-      <select
-        className="h-(--control-height) min-h-11 min-w-0 rounded-md border border-input bg-background px-2 text-base md:min-h-8 md:text-sm"
+    <div className="grid min-w-0 gap-1">
+      <Label htmlFor={id}>{label}</Label>
+      <Select
+        id={id}
+        options={options}
         value={value}
         disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {options.map((o) => (
-          <option value={o.value} key={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        onValueChange={onChange}
+      />
+    </div>
   );
 }
 export function selectOptions(

@@ -11,12 +11,8 @@ export function AnnouncementBadges({
   if (!pinned && !isNew) return null;
   return (
     <div className="flex gap-1.5">
-      {pinned && (
-        <Badge className="bg-warning/15 text-[11px] leading-none text-warning">置顶</Badge>
-      )}
-      {isNew && (
-        <Badge className="bg-accent text-[11px] leading-none text-accent-foreground">新发布</Badge>
-      )}
+      {pinned && <Badge variant="warning">置顶</Badge>}
+      {isNew && <Badge variant="info">新发布</Badge>}
     </div>
   );
 }

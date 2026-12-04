@@ -54,10 +54,10 @@ export function AuctionEditor({ detail, onSave, onClose, onRefresh }: Props): Re
           </form.AppField>
         )}
         <form.AppField name="startsAt">
-          {(f) => <f.TextControl label="开始时间（UTC）" type="datetime-local" />}
+          {(f) => <f.DateControl label="开始时间（UTC）" timeZone="UTC" />}
         </form.AppField>
         <form.AppField name="scheduledEndsAt">
-          {(f) => <f.TextControl label="原定截止时间（UTC）" type="datetime-local" />}
+          {(f) => <f.DateControl label="原定截止时间（UTC）" timeZone="UTC" />}
         </form.AppField>
         <form.AppField name="coverUrl">
           {(f) => <f.TextControl label="封面链接（HTTPS，可选）" type="url" />}

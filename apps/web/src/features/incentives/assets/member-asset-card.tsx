@@ -18,23 +18,23 @@ export function MemberAssetCard(): ReactElement {
   return (
     <section
       aria-label="积分与信誉资产"
-      className="min-w-0 space-y-3 rounded-xl border border-border bg-linear-to-br from-card via-card to-primary/5 p-4"
+      className="min-w-0 space-y-4 rounded-xl border border-primary/15 bg-linear-to-br from-surface-elevated via-card to-primary-soft/50 p-4 shadow-xs"
     >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <dl className="min-w-0">
           <dt className="text-xs text-muted-foreground">可用积分</dt>
-          <dd className="mt-0.5 break-all text-2xl font-semibold tracking-tight tabular-nums">
+          <dd className="mt-1 break-all text-2xl font-semibold tracking-tight tabular-nums">
             {availablePoints}
           </dd>
         </dl>
         {currentBadge && (
-          <Badge variant="secondary" className="max-w-full bg-primary/10 text-primary">
+          <Badge variant="info" className="max-w-full">
             <BadgeIcon iconKey={currentBadge.iconKey} className="size-3.5 shrink-0" />
             <span className="truncate">{currentBadge.name || "当前徽章"}</span>
           </Badge>
         )}
       </div>
-      <dl className="grid grid-cols-3 gap-2">
+      <dl className="grid grid-cols-3 divide-x divide-border/75 rounded-lg bg-surface-subtle/75 py-2.5">
         {(
           [
             ["冻结积分", frozenPoints],
@@ -42,13 +42,13 @@ export function MemberAssetCard(): ReactElement {
             ["当前信誉", reputationScore],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="min-w-0">
+          <div key={label} className="min-w-0 px-2.5 sm:px-4">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="mt-0.5 break-all text-base font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-      <div className="grid gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+      <div className="grid gap-2 text-xs text-muted-foreground">
         {nextBadge ? (
           <>
             <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
+import { chooseRowAction } from "./choose-option";
 import { activity, conflict, incentiveServer } from "./incentive-fixtures";
 import { renderRoute } from "./render-route";
 
@@ -26,13 +27,13 @@ it.each([
   );
 
   await renderRoute("/admin/incentives/activities");
-  fireEvent.click(await screen.findByRole("button", { name: label }));
+  await chooseRowAction(label);
   fireEvent.click(screen.getByRole("button", { name: `确认${label}` }));
   const refresh = await screen.findByRole("button", { name: "重新加载最新版本" });
   expect(screen.getByRole("button", { name: `确认${label}` })).toHaveProperty("disabled", true);
   fireEvent.click(refresh);
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  fireEvent.click(screen.getByRole("button", { name: label }));
+  await chooseRowAction(label);
   fireEvent.click(screen.getByRole("button", { name: `确认${label}` }));
 
   await waitFor(() =>

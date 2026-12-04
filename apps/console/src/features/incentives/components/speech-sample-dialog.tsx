@@ -46,13 +46,13 @@ export function SpeechSampleDialog({ statDate, onClose, onSaved }: Props): React
         {(f) => <f.TextControl type="number" label="Telegram 用户 ID" />}
       </form.AppField>
       <form.AppField name="statDate">
-        {(f) => <f.TextControl type="date" label="统计日期（UTC）" />}
+        {(f) => <f.DateControl timeZone="UTC" dateOnly label="统计日期（UTC）" />}
       </form.AppField>
       <form.AppField name="messageCount">
         {(f) => <f.TextControl type="number" label="累计发言数" />}
       </form.AppField>
       <form.AppField name="sampledAt">
-        {(f) => <f.TextControl type="datetime-local" label="采样时间（UTC）" />}
+        {(f) => <f.DateControl timeZone="UTC" label="采样时间（UTC）" />}
       </form.AppField>
     </EditorDialog>
   );

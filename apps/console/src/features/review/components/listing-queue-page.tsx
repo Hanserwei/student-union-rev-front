@@ -4,13 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { DataTable, type TableColumn } from "../../../lib/data-table";
+import { StatusBadge } from "../../../lib/status-badge";
 import { listingQueue, listingStats } from "../api/listings";
 import { complianceLabels, type ListingQueueSearch, publishLabels } from "../schemas/queue";
 import { useReviewCity } from "./city-context";
 import { FilterSelect } from "./queue-filters";
 import { QueueSearchInput } from "./queue-search-input";
 import { QueueStats } from "./queue-stats";
-import { statusLabel } from "./status-label";
 
 const route = getRouteApi("/review/listings");
 export function ListingQueuePage(): ReactElement {
@@ -25,8 +25,14 @@ export function ListingQueuePage(): ReactElement {
     { header: "档案编号", cell: (row) => <strong>{row.displayCode ?? "—"}</strong> },
     { header: "花名", cell: (row) => row.stageName ?? "—" },
     { header: "地标", cell: (row) => row.landmark ?? "—" },
-    { header: "合规状态", cell: (row) => statusLabel(complianceLabels, row.complianceStatus) },
-    { header: "发布状态", cell: (row) => statusLabel(publishLabels, row.publishStatus) },
+    {
+      header: "合规状态",
+      cell: (row) => <StatusBadge labels={complianceLabels} value={row.complianceStatus} />,
+    },
+    {
+      header: "发布状态",
+      cell: (row) => <StatusBadge labels={publishLabels} value={row.publishStatus} />,
+    },
     {
       header: "核验",
       cell: (row) =>

@@ -76,10 +76,10 @@ export function MediaFilters(): ReactElement {
             )}
           </form.AppField>
           <form.AppField name="from">
-            {(f) => <f.TextControl label="开始时间（UTC，含）" type="datetime-local" />}
+            {(f) => <f.DateControl label="开始时间（UTC，含）" timeZone="UTC" />}
           </form.AppField>
           <form.AppField name="to">
-            {(f) => <f.TextControl label="结束时间（UTC，不含）" type="datetime-local" />}
+            {(f) => <f.DateControl label="结束时间（UTC，不含）" timeZone="UTC" />}
           </form.AppField>
         </>
       ) : (

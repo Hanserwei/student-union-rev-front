@@ -33,10 +33,10 @@ export function ConsoleShell({
     <div className="min-h-dvh md:flex">
       <aside
         aria-label="工作台侧栏"
-        className={`border-b border-border bg-card md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 md:flex-col md:border-r md:border-b-0 ${collapsed ? "md:w-16" : "md:w-52"}`}
+        className={`border-b border-border/70 bg-surface-subtle/65 md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 md:flex-col md:border-r md:border-b-0 ${collapsed ? "md:w-16" : "md:w-52"}`}
       >
-        <div className="flex items-center gap-3 px-4 py-4">
-          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
+        <div className="flex items-center gap-3 border-b border-border/65 px-4 py-4">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-xs">
             <Layers2 size={18} />
           </span>
           <div className={collapsed ? "md:hidden" : ""}>
@@ -73,7 +73,7 @@ export function ConsoleShell({
                     }
                     aria-label={label}
                     title={label}
-                    className="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-md px-3 text-sm text-muted-foreground hover:bg-muted aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-accent-foreground aria-[current=location]:bg-accent aria-[current=location]:font-semibold md:min-h-9"
+                    className="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-lg border border-transparent px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:border-primary/15 aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary-soft-foreground aria-[current=page]:shadow-xs aria-[current=location]:border-primary/15 aria-[current=location]:bg-primary-soft aria-[current=location]:font-semibold aria-[current=location]:text-primary-soft-foreground md:min-h-9"
                   >
                     <Icon size={17} aria-hidden="true" />
                     <span className={collapsed ? "md:hidden" : ""}>{label}</span>

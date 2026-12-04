@@ -16,8 +16,7 @@ export function CommonMarkEditor(props: CommonMarkEditorProps): ReactElement {
   const { id, label, value, error } = props;
   const { host, insert } = useSourceEditor(props);
   const [tab, setTab] = useState("source");
-  const tabClass =
-    "min-h-11 rounded-md px-4 text-sm data-active:bg-accent data-active:font-medium data-active:text-accent-foreground";
+
   return (
     <div className="grid min-w-0 gap-1.5">
       <span className="text-sm font-medium">{label}</span>
@@ -26,24 +25,11 @@ export function CommonMarkEditor(props: CommonMarkEditorProps): ReactElement {
         onValueChange={(value) => setTab(String(value))}
         className="min-w-0 rounded-lg border border-input bg-card [&_section]:border-border"
       >
-        <TabsList
-          aria-label={`${label}视图`}
-          className="flex gap-2 border-b border-border p-1 md:hidden"
-        >
-          <TabsTab
-            value="source"
-            id={`${id}-source-tab`}
-            aria-controls={`${id}-source`}
-            className={tabClass}
-          >
+        <TabsList aria-label={`${label}视图`} className="m-1 md:hidden">
+          <TabsTab value="source" id={`${id}-source-tab`} aria-controls={`${id}-source`}>
             源码
           </TabsTab>
-          <TabsTab
-            value="preview"
-            id={`${id}-preview-tab`}
-            aria-controls={`${id}-preview`}
-            className={tabClass}
-          >
+          <TabsTab value="preview" id={`${id}-preview-tab`} aria-controls={`${id}-preview`}>
             预览
           </TabsTab>
         </TabsList>

@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
+import { chooseOption } from "./choose-option";
 import { dashboardServer, dashboardStats } from "./dashboard-fixture";
 import { renderRoute } from "./render-route";
 
@@ -31,9 +32,7 @@ it("单卡失败时其余七张卡片可读，局部重试只重新请求失败�
 it("切换城市只更新支持分城的三张统计卡并保留城市深链", async () => {
   const router = await renderRoute("/admin/dashboard");
   await waitFor(() => expect(calls).toHaveLength(8));
-  fireEvent.change(await screen.findByRole("combobox", { name: "城市筛选" }), {
-    target: { value: "cd" },
-  });
+  await chooseOption("城市筛选", "成都");
   await waitFor(() =>
     expect(calls.slice(8).sort()).toEqual([
       "content?cityCode=cd",

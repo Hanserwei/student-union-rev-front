@@ -1,4 +1,4 @@
-import { Button, Card, Skeleton } from "@student-union/ui";
+import { Button, Card, Skeleton, Tooltip } from "@student-union/ui";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
@@ -36,31 +36,41 @@ export function StatCard<T>({
   const titleId = useId();
   return (
     <section aria-labelledby={titleId} className="min-w-0">
-      <Card className="h-full space-y-3">
-        <header className="flex items-center justify-between gap-3 border-b border-border pb-2">
+      <Card className="h-full space-y-3 shadow-xs">
+        <header className="flex items-center justify-between gap-3 border-b border-border/65 pb-2.5">
           <h2 id={titleId}>
             <Link
               to={to}
               search={cityCode ? { cityCode } : {}}
-              className="group flex items-center gap-1.5 font-semibold hover:text-primary"
+              className="group flex items-center gap-1.5 text-sm font-semibold tracking-tight hover:text-primary"
             >
               {title}
               <ArrowUpRight
                 aria-hidden="true"
                 size={15}
-                className="text-muted-foreground group-hover:text-primary"
+                className="text-muted-foreground transition-transform group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-primary"
               />
             </Link>
           </h2>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={`刷新${title}`}
-            disabled={query.isFetching}
-            onClick={() => void query.refetch()}
+          <Tooltip
+            trigger={
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={`刷新${title}`}
+                disabled={query.isFetching}
+                onClick={() => void query.refetch()}
+              >
+                <RefreshCw
+                  className={query.isFetching ? "motion-safe:animate-spin" : undefined}
+                  size={15}
+                  aria-hidden="true"
+                />
+              </Button>
+            }
           >
-            <RefreshCw size={15} aria-hidden="true" />
-          </Button>
+            刷新{title}
+          </Tooltip>
         </header>
         {query.isError ? (
           <ProblemNotice error={query.error} onRetry={() => void query.refetch()} />
@@ -71,10 +81,15 @@ export function StatCard<T>({
         ) : (
           <dl className="grid grid-cols-2 gap-x-3 gap-y-3">
             {metrics(query.data).map(({ label, value, warning }, index) => (
-              <div key={label} className="min-w-0">
+              <div
+                key={label}
+                className={
+                  index < 2 ? "min-w-0 rounded-lg bg-surface-subtle px-2.5 py-2" : "min-w-0 px-2.5"
+                }
+              >
                 <dt className="text-xs text-muted-foreground">{label}</dt>
                 <dd
-                  className={`wrap-anywhere tabular-nums ${index < 2 ? "text-lg" : "text-sm"} ${warning ? "font-semibold text-warning" : "font-medium"}`}
+                  className={`wrap-anywhere tabular-nums ${index < 2 ? "mt-1 text-xl font-semibold tracking-tight" : "text-sm font-medium"} ${warning ? "text-warning-soft-foreground" : "text-foreground"}`}
                 >
                   {typeof value === "number" ? value.toLocaleString("zh-CN") : (value ?? "未提供")}
                 </dd>

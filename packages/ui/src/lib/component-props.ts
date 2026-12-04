@@ -18,7 +18,7 @@ export type InputProps = ComponentProps<typeof BaseInput>;
 
 /** 角标支持 render 替换默认 span；变体仅表达视觉强调程度。 */
 export type BadgeProps = useRender.ComponentProps<"span"> & {
-  variant?: "default" | "secondary" | "outline" | "destructive";
+  variant?: "default" | "secondary" | "outline" | "success" | "warning" | "info" | "destructive";
 };
 
 /** 卡片容器接受原生 div 属性和 React 19 ref。 */
@@ -28,7 +28,10 @@ export type CardProps = ComponentProps<"div">;
 export type SkeletonProps = ComponentProps<"div">;
 
 /** 弹窗正文支持 Base UI 的焦点控制；应包含 DialogTitle 或提供 aria-label。 */
-export type DialogContentProps = ComponentProps<typeof BaseDialog.Popup>;
+export type DialogContentProps = ComponentProps<typeof BaseDialog.Popup> & {
+  /** 自定义头部已有关闭按钮时可隐藏右上角入口。 */
+  showCloseButton?: boolean;
+};
 
 /** 底部抽屉使用 Base UI 的焦点与手势模型；应为面板提供可访问标题。 */
 export type DrawerContentProps = ComponentProps<typeof BaseDrawer.Popup>;

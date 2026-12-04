@@ -15,7 +15,7 @@ export function Toaster({ className, toastOptions, ...props }: ToasterProps): Re
       toastOptions={{
         ...toastOptions,
         className: cn(
-          "[--normal-bg:var(--popover)] [--normal-border:var(--border)] [--normal-text:var(--popover-foreground)]",
+          "rounded-xl shadow-lg [--normal-bg:var(--surface-elevated)] [--normal-border:var(--border)] [--normal-text:var(--popover-foreground)]",
           toastOptions?.className,
         ),
       }}

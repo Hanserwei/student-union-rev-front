@@ -50,7 +50,9 @@ export function TagsPage(): ReactElement {
                     {g.name ?? g.code}
                   </Button>
                   <span className="font-mono text-xs text-muted-foreground">{g.code}</span>
-                  <Badge variant="outline">{g.enabled ? "启用" : "停用"}</Badge>
+                  <Badge variant={g.enabled ? "success" : "secondary"}>
+                    {g.enabled ? "启用" : "停用"}
+                  </Badge>
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {g.multiSelect ? "多选" : "单选"} · {g.tags?.length ?? 0} 项 · 排序{" "}
                     {g.sortOrder}

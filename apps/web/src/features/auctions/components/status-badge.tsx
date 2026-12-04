@@ -3,10 +3,10 @@ import { Badge } from "@student-union/ui";
 import type { ReactElement } from "react";
 
 const states = {
-  ACTIVE: ["进行中", "bg-success/10 text-success"],
-  SETTLED: ["已结算", "bg-secondary text-secondary-foreground"],
-  SCHEDULED: ["未开始", "bg-muted text-muted-foreground"],
-  CANCELLED: ["已取消", "bg-destructive/10 text-destructive"],
+  ACTIVE: ["进行中", "success"],
+  SETTLED: ["已结算", "info"],
+  SCHEDULED: ["未开始", "secondary"],
+  CANCELLED: ["已取消", "destructive"],
 } as const;
 export function StatusBadge({
   status,
@@ -14,6 +14,6 @@ export function StatusBadge({
   status: components["schemas"]["AuctionCard"]["status"];
 }): ReactElement | null {
   if (!status) return null;
-  const [label, tone] = states[status];
-  return <Badge className={tone}>{label}</Badge>;
+  const [label, variant] = states[status];
+  return <Badge variant={variant}>{label}</Badge>;
 }

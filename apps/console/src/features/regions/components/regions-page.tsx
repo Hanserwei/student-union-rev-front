@@ -1,10 +1,11 @@
-import { Button, Card, Skeleton } from "@student-union/ui";
+import { Badge, Button, Card, Skeleton } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
+import { RowActions } from "../../../lib/row-actions";
 import {
   type City,
   changeCityStatus,
@@ -24,6 +25,7 @@ export function RegionsPage(): ReactElement {
   const cities = useQuery(cityOptions(cityCode));
   const stats = useQuery(regionStatsOptions);
   const [edit, setEdit] = useState<City | "new">();
+  const [statusCity, setStatusCity] = useState<City>();
   const selected = cities.data?.find((c) => c.code === districtCity);
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
@@ -87,7 +89,14 @@ export function RegionsPage(): ReactElement {
                 ),
               },
               { header: "域名", cell: (c) => c.siteDomain },
-              { header: "状态", cell: (c) => (c.enabled ? "已启用" : "已停用") },
+              {
+                header: "状态",
+                cell: (c) => (
+                  <Badge variant={c.enabled ? "success" : "secondary"}>
+                    {c.enabled ? "已启用" : "已停用"}
+                  </Badge>
+                ),
+              },
               { header: "排序", cell: (c) => c.sortOrder },
               {
                 header: "行政区",
@@ -107,30 +116,19 @@ export function RegionsPage(): ReactElement {
               {
                 header: "操作",
                 cell: (c) => (
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={!c.code}
-                      onClick={() => setEdit(c)}
-                    >
-                      编辑城市
-                    </Button>
-                    <ReasonDialog
-                      title={c.enabled ? "停用站点" : "启用站点"}
-                      disabled={!c.code}
-                      description={
-                        c.enabled
-                          ? "停用后，本站点将退出公开城市列表。"
-                          : "启用后，本站点将对公众开放。"
-                      }
-                      onConfirm={async (reason) => {
-                        await changeCityStatus(c, reason);
-                        await refresh();
-                      }}
-                      onRefresh={() => void refresh()}
-                    />
-                  </div>
+                  <RowActions
+                    label={c.name ?? c.code ?? "城市"}
+                    disabled={!c.code}
+                    items={[
+                      { label: "编辑城市", onClick: () => setEdit(c) },
+                      {
+                        label: c.enabled ? "停用站点" : "启用站点",
+                        destructive: c.enabled,
+                        separatorBefore: true,
+                        onClick: () => setStatusCity(c),
+                      },
+                    ]}
+                  />
                 ),
               },
             ]}
@@ -147,6 +145,22 @@ export function RegionsPage(): ReactElement {
           />
         )}
       </div>
+      {statusCity && (
+        <ReasonDialog
+          title={statusCity.enabled ? "停用站点" : "启用站点"}
+          description={
+            statusCity.enabled
+              ? "停用后，本站点将退出公开城市列表。"
+              : "启用后，本站点将对公众开放。"
+          }
+          onConfirm={async (reason) => {
+            await changeCityStatus(statusCity, reason);
+            await refresh();
+          }}
+          onDismiss={() => setStatusCity(undefined)}
+          onRefresh={() => void refresh()}
+        />
+      )}
       {edit && (
         <CityEditor
           city={edit === "new" ? undefined : edit}

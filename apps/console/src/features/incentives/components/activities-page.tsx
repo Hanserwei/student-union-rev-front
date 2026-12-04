@@ -1,11 +1,12 @@
 import { formatUtc } from "@student-union/domain";
-import { Button } from "@student-union/ui";
+import { Badge } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
+import { RowActions } from "../../../lib/row-actions";
 import { type Activity, activitiesOptions, configKey, publishActivity } from "../api/config";
 import {
   type ActivitySearch,
@@ -85,37 +86,32 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
                 r.title
               ),
           },
-          { header: "发布状态", cell: (r) => r.publishStatus && activityLabels[r.publishStatus] },
+          {
+            header: "发布状态",
+            cell: (r) =>
+              r.publishStatus && (
+                <Badge variant={r.publishStatus === "PUBLISHED" ? "success" : "secondary"}>
+                  {activityLabels[r.publishStatus]}
+                </Badge>
+              ),
+          },
           { header: "开始时间（UTC）", cell: (r) => r.startsAt && formatUtc(r.startsAt) },
           { header: "截止时间（UTC）", cell: (r) => r.endsAt && formatUtc(r.endsAt) },
           { header: "排序", cell: (r) => r.sortOrder },
           { header: "版本", cell: (r) => r.version },
           {
             header: "操作",
-            cell: (r) => (
-              <div className="flex gap-2">
-                {r.publishStatus !== "PUBLISHED" && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!r.id}
-                    onClick={() => select(r, "publish")}
-                  >
-                    发布
-                  </Button>
-                )}
-                {r.publishStatus !== "ARCHIVED" && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!r.id}
-                    onClick={() => select(r, "archive")}
-                  >
-                    归档
-                  </Button>
-                )}
-              </div>
-            ),
+            cell: (r) => {
+              const items = [
+                ...(r.publishStatus === "PUBLISHED"
+                  ? []
+                  : [{ label: "发布", onClick: () => select(r, "publish") }]),
+                ...(r.publishStatus === "ARCHIVED"
+                  ? []
+                  : [{ label: "归档", destructive: true, onClick: () => select(r, "archive") }]),
+              ];
+              return <RowActions label={r.title ?? "活动"} disabled={!r.id} items={items} />;
+            },
           },
         ]}
       />

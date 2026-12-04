@@ -9,13 +9,16 @@ import {
 } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { SlidersHorizontal } from "lucide-react";
-import { type ReactElement, useState } from "react";
+import { lazy, type ReactElement, Suspense, useState } from "react";
 import { useCityCode } from "../../../lib/city";
 import { QueryError } from "../../../lib/query-error";
 import { filtersOptions } from "../api/browse-options";
 import { type GarageSearch, sortLabels } from "../schemas/browse";
-import { AdvancedFilters } from "./advanced-filters";
 import { ChoiceDrawer } from "./choice-drawer";
+
+const AdvancedFilters = lazy(async () => ({
+  default: (await import("./advanced-filters")).AdvancedFilters,
+}));
 
 const sortOptions = (Object.keys(sortLabels) as (keyof typeof sortLabels)[]).map((value) => ({
   value,
@@ -93,15 +96,17 @@ export function FilterBar({
             ) : filters.isError ? (
               <QueryError error={filters.error} retry={() => void filters.refetch()} />
             ) : (
-              <AdvancedFilters
-                search={search}
-                districts={districtOptions}
-                groups={filters.data.groups ?? []}
-                onApply={(next) => {
-                  setAdvanced(false);
-                  onChange(next);
-                }}
-              />
+              <Suspense fallback={<Skeleton aria-label="正在加载筛选表单" className="h-48" />}>
+                <AdvancedFilters
+                  search={search}
+                  districts={districtOptions}
+                  groups={filters.data.groups ?? []}
+                  onApply={(next) => {
+                    setAdvanced(false);
+                    onChange(next);
+                  }}
+                />
+              </Suspense>
             )}
           </DrawerContent>
         </Drawer>

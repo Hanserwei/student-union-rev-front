@@ -38,7 +38,7 @@ export function DashboardPage(): ReactElement {
           />
         </div>
       </header>
-      <div className="grid items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-stretch gap-3">
         <StatCard
           title="地区站点"
           to="/admin/regions"

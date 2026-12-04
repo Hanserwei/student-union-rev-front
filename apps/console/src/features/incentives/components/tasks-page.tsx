@@ -1,7 +1,8 @@
-import { Button } from "@student-union/ui";
+import { Badge, Button } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { RowActions } from "../../../lib/row-actions";
 import { configKey, setTaskStatus, type Task, tasksOptions } from "../api/config";
 import { ConfirmAction } from "./confirm-action";
 import { TaskDetailDialog } from "./task-detail-dialog";
@@ -54,12 +55,19 @@ export function TasksPage(): ReactElement {
           { header: "积分奖励", cell: (r) => r.rewardPoints },
           { header: "信誉奖励", cell: (r) => r.rewardReputation },
           { header: "已领取人数", cell: (r) => r.claimedCount },
-          { header: "状态", cell: (r) => (r.enabled ? "已启用" : "已停用") },
+          {
+            header: "状态",
+            cell: (r) => (
+              <Badge variant={r.enabled ? "success" : "secondary"}>
+                {r.enabled ? "已启用" : "已停用"}
+              </Badge>
+            ),
+          },
           { header: "版本", cell: (r) => r.version },
           {
             header: "操作",
             cell: (r) => (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-1">
                 <Button
                   size="sm"
                   variant="outline"
@@ -68,22 +76,19 @@ export function TasksPage(): ReactElement {
                 >
                   编辑
                 </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
+                <RowActions
+                  label={r.title ?? "任务"}
                   disabled={!r.id}
-                  onClick={() => select("status", r)}
-                >
-                  {r.enabled ? "停用" : "启用"}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!r.id}
-                  onClick={() => select("progress", r)}
-                >
-                  同步会员任务进度
-                </Button>
+                  items={[
+                    { label: "同步会员任务进度", onClick: () => select("progress", r) },
+                    {
+                      label: r.enabled ? "停用" : "启用",
+                      destructive: r.enabled,
+                      separatorBefore: true,
+                      onClick: () => select("status", r),
+                    },
+                  ]}
+                />
               </div>
             ),
           },

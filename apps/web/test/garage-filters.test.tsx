@@ -69,7 +69,7 @@ it("应用抽屉中多选标签和营业状态时应同步 URL 与列表请求�
 
   fireEvent.click(screen.getByRole("button", { name: "高级筛选" }));
   const drawer = within(await screen.findByRole("dialog", { name: "高级筛选" }));
-  fireEvent.click(drawer.getByRole("radio", { name: "青羊区" }));
+  fireEvent.click(await drawer.findByRole("radio", { name: "青羊区" }));
   fireEvent.click(drawer.getByRole("radio", { name: "营业中" }));
   fireEvent.click(drawer.getByRole("checkbox", { name: "自然" }));
   fireEvent.click(drawer.getByRole("checkbox", { name: "优雅" }));

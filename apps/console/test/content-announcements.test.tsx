@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
+import { chooseRowAction } from "./choose-option";
 import { announcement, contentServer } from "./content-fixtures";
 import { renderRoute } from "./render-route";
 
@@ -14,7 +15,7 @@ it("预约发布将所填 UTC 可见起点连同已读版本提交", async () =>
     }),
   );
   await renderRoute("/admin/content/announcements");
-  fireEvent.click(await screen.findByRole("button", { name: "发布" }));
+  await chooseRowAction("发布");
   fireEvent.change(screen.getByLabelText("预约发布时间（UTC，可选）"), {
     target: { value: "2027-01-05T03:04:05" },
   });
@@ -36,7 +37,7 @@ it("置顶公告时提交所属城市、顺序及读取版本", async () => {
     }),
   );
   await renderRoute("/admin/content/announcements");
-  fireEvent.click(await screen.findByRole("button", { name: "置顶" }));
+  await chooseRowAction("置顶");
   fireEvent.change(screen.getByLabelText("置顶顺序"), { target: { value: "9" } });
   fireEvent.click(screen.getByRole("button", { name: "确认置顶" }));
   await waitFor(() =>

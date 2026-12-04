@@ -1,4 +1,5 @@
 import { formatUtc } from "@student-union/domain";
+import { Badge } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import type { ReactElement } from "react";
@@ -31,14 +32,11 @@ export function AccessTable(): ReactElement {
       columns={[
         {
           header: "访问结果",
-          cell: (r) =>
-            r.granted ? (
-              "允许"
-            ) : (
-              <strong className="rounded-md bg-destructive/10 px-2 py-1 text-destructive">
-                拒绝访问
-              </strong>
-            ),
+          cell: (r) => (
+            <Badge variant={r.granted ? "success" : "destructive"}>
+              {r.granted ? "允许" : "拒绝访问"}
+            </Badge>
+          ),
         },
         {
           header: "发生时间（UTC）",
