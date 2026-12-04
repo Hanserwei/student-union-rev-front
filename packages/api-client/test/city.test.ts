@@ -79,3 +79,22 @@ it("C 端从域名映射切换到显式城市后只发送新城市", async () =>
 
   expect(cities).toEqual([null, "cq"]);
 });
+
+it.each([undefined, "cq"])(
+  "读取授权城市清单时忽略预选城市 %s 并移除残留城市头",
+  async (selected) => {
+    let headers: Headers | undefined;
+    server.use(
+      http.get("*/api/v1/review/cities", ({ request }) => {
+        headers = request.headers;
+        return HttpResponse.json([]);
+      }),
+    );
+
+    await createReviewClient({ getCityCode: () => selected }).fetch.GET("/api/v1/review/cities", {
+      headers: { "X-City-Code": "cd" },
+    });
+
+    expect(headers?.has("X-City-Code")).toBe(false);
+  },
+);

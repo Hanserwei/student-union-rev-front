@@ -6,6 +6,7 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 export { Badge } from "./components/ui/badge";
 export { Button } from "./components/ui/button";
 export { Card } from "./components/ui/card";
+export { Checkbox } from "./components/ui/checkbox";
 export { DialogContent } from "./components/ui/dialog-content";
 export { DrawerContent } from "./components/ui/drawer-content";
 export { FieldError } from "./components/ui/field-error";
@@ -19,6 +20,7 @@ export type {
   BadgeProps,
   ButtonProps,
   CardProps,
+  CheckboxProps,
   DialogContentProps,
   DrawerContentProps,
   FieldErrorProps,

@@ -1,10 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AdminProbePage, adminProbeOptions } from "../features/connectivity";
-import { handleAccessError, requireAdmin } from "../lib/admin-guard";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
+// 保留旧版工作台书签，目标路由负责管理员门控。
 export const Route = createFileRoute("/admin-probe")({
-  beforeLoad: ({ context }) => requireAdmin(context.queryClient),
-  loader: ({ context }) =>
-    context.queryClient.fetchQuery(adminProbeOptions).catch(handleAccessError),
-  component: AdminProbePage,
+  beforeLoad: () => {
+    throw redirect({ to: "/admin/regions" });
+  },
 });

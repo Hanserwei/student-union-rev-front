@@ -4,11 +4,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AdminProbeRouteImport } from './routes/admin-probe'
+import { Route as ForbiddenRouteImport } from './routes/forbidden'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReviewRouteImport } from './routes/review'
+import { Route as AdminRegionsRouteImport } from './routes/admin.regions'
+import { Route as AdminReportsRouteImport } from './routes/admin.reports'
+import { Route as AdminTagsRouteImport } from './routes/admin.tags'
+import { Route as ReviewListingsRouteImport } from './routes/review.listings'
+import { Route as ReviewReportsRouteImport } from './routes/review.reports'
+import { Route as AdminCollectionsIndexRouteImport } from './routes/admin.collections.index'
+import { Route as AdminCollectionsCollectionIdRouteImport } from './routes/admin.collections.$collectionId'
+import { Route as AdminCollectionsNewRouteImport } from './routes/admin.collections.new'
+import { Route as AdminListingsIndexRouteImport } from './routes/admin.listings.index'
+import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listings.$listingId'
+import { Route as AdminListingsNewRouteImport } from './routes/admin.listings.new'
+import { Route as ReviewListingsListingIdRouteImport } from './routes/review.listings_.$listingId'
+import { Route as ReviewReportsReportIdRouteImport } from './routes/review.reports_.$reportId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminProbeRoute = AdminProbeRouteImport.update({
@@ -16,31 +38,225 @@ const AdminProbeRoute = AdminProbeRouteImport.update({
   path: '/admin-probe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForbiddenRoute = ForbiddenRouteImport.update({
+  id: '/forbidden',
+  path: '/forbidden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRegionsRoute = AdminRegionsRouteImport.update({
+  id: '/regions',
+  path: '/regions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReportsRoute = AdminReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTagsRoute = AdminTagsRouteImport.update({
+  id: '/tags',
+  path: '/tags',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ReviewListingsRoute = ReviewListingsRouteImport.update({
+  id: '/listings',
+  path: '/listings',
+  getParentRoute: () => ReviewRoute,
+} as any)
+const ReviewReportsRoute = ReviewReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => ReviewRoute,
+} as any)
+const AdminCollectionsIndexRoute = AdminCollectionsIndexRouteImport.update({
+  id: '/collections/',
+  path: '/collections/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminCollectionsCollectionIdRoute =
+  AdminCollectionsCollectionIdRouteImport.update({
+    id: '/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminCollectionsNewRoute = AdminCollectionsNewRouteImport.update({
+  id: '/collections/new',
+  path: '/collections/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminListingsIndexRoute = AdminListingsIndexRouteImport.update({
+  id: '/listings/',
+  path: '/listings/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminListingsListingIdRoute = AdminListingsListingIdRouteImport.update({
+  id: '/listings/$listingId',
+  path: '/listings/$listingId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminListingsNewRoute = AdminListingsNewRouteImport.update({
+  id: '/listings/new',
+  path: '/listings/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const ReviewListingsListingIdRoute = ReviewListingsListingIdRouteImport.update({
+  id: '/listings_/$listingId',
+  path: '/listings/$listingId',
+  getParentRoute: () => ReviewRoute,
+} as any)
+const ReviewReportsReportIdRoute = ReviewReportsReportIdRouteImport.update({
+  id: '/reports_/$reportId',
+  path: '/reports/$reportId',
+  getParentRoute: () => ReviewRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/admin-probe': typeof AdminProbeRoute
+  '/forbidden': typeof ForbiddenRoute
+  '/login': typeof LoginRoute
+  '/review': typeof ReviewRouteWithChildren
+  '/admin/regions': typeof AdminRegionsRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/tags': typeof AdminTagsRoute
+  '/review/listings': typeof ReviewListingsRoute
+  '/review/reports': typeof ReviewReportsRoute
+  '/admin/collections/$collectionId': typeof AdminCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminCollectionsNewRoute
+  '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
+  '/admin/listings/new': typeof AdminListingsNewRoute
+  '/review/listings/$listingId': typeof ReviewListingsListingIdRoute
+  '/review/reports/$reportId': typeof ReviewReportsReportIdRoute
+  '/admin/collections/': typeof AdminCollectionsIndexRoute
+  '/admin/listings/': typeof AdminListingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/admin-probe': typeof AdminProbeRoute
+  '/forbidden': typeof ForbiddenRoute
+  '/login': typeof LoginRoute
+  '/review': typeof ReviewRouteWithChildren
+  '/admin/regions': typeof AdminRegionsRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/tags': typeof AdminTagsRoute
+  '/review/listings': typeof ReviewListingsRoute
+  '/review/reports': typeof ReviewReportsRoute
+  '/admin/collections/$collectionId': typeof AdminCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminCollectionsNewRoute
+  '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
+  '/admin/listings/new': typeof AdminListingsNewRoute
+  '/review/listings/$listingId': typeof ReviewListingsListingIdRoute
+  '/review/reports/$reportId': typeof ReviewReportsReportIdRoute
+  '/admin/collections': typeof AdminCollectionsIndexRoute
+  '/admin/listings': typeof AdminListingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/admin-probe': typeof AdminProbeRoute
+  '/forbidden': typeof ForbiddenRoute
+  '/login': typeof LoginRoute
+  '/review': typeof ReviewRouteWithChildren
+  '/admin/regions': typeof AdminRegionsRoute
+  '/admin/reports': typeof AdminReportsRoute
+  '/admin/tags': typeof AdminTagsRoute
+  '/review/listings': typeof ReviewListingsRoute
+  '/review/reports': typeof ReviewReportsRoute
+  '/admin/collections/$collectionId': typeof AdminCollectionsCollectionIdRoute
+  '/admin/collections/new': typeof AdminCollectionsNewRoute
+  '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
+  '/admin/listings/new': typeof AdminListingsNewRoute
+  '/review/listings_/$listingId': typeof ReviewListingsListingIdRoute
+  '/review/reports_/$reportId': typeof ReviewReportsReportIdRoute
+  '/admin/collections/': typeof AdminCollectionsIndexRoute
+  '/admin/listings/': typeof AdminListingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin-probe'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/admin-probe'
+    | '/forbidden'
+    | '/login'
+    | '/review'
+    | '/admin/regions'
+    | '/admin/reports'
+    | '/admin/tags'
+    | '/review/listings'
+    | '/review/reports'
+    | '/admin/collections/$collectionId'
+    | '/admin/collections/new'
+    | '/admin/listings/$listingId'
+    | '/admin/listings/new'
+    | '/review/listings/$listingId'
+    | '/review/reports/$reportId'
+    | '/admin/collections/'
+    | '/admin/listings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin-probe'
-  id: '__root__' | '/' | '/admin-probe'
+  to:
+    | '/'
+    | '/admin'
+    | '/admin-probe'
+    | '/forbidden'
+    | '/login'
+    | '/review'
+    | '/admin/regions'
+    | '/admin/reports'
+    | '/admin/tags'
+    | '/review/listings'
+    | '/review/reports'
+    | '/admin/collections/$collectionId'
+    | '/admin/collections/new'
+    | '/admin/listings/$listingId'
+    | '/admin/listings/new'
+    | '/review/listings/$listingId'
+    | '/review/reports/$reportId'
+    | '/admin/collections'
+    | '/admin/listings'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/admin-probe'
+    | '/forbidden'
+    | '/login'
+    | '/review'
+    | '/admin/regions'
+    | '/admin/reports'
+    | '/admin/tags'
+    | '/review/listings'
+    | '/review/reports'
+    | '/admin/collections/$collectionId'
+    | '/admin/collections/new'
+    | '/admin/listings/$listingId'
+    | '/admin/listings/new'
+    | '/review/listings_/$listingId'
+    | '/review/reports_/$reportId'
+    | '/admin/collections/'
+    | '/admin/listings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AdminProbeRoute: typeof AdminProbeRoute
+  ForbiddenRoute: typeof ForbiddenRoute
+  LoginRoute: typeof LoginRoute
+  ReviewRoute: typeof ReviewRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -52,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin-probe': {
       id: '/admin-probe'
       path: '/admin-probe'
@@ -59,12 +282,171 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProbeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forbidden': {
+      id: '/forbidden'
+      path: '/forbidden'
+      fullPath: '/forbidden'
+      preLoaderRoute: typeof ForbiddenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/regions': {
+      id: '/admin/regions'
+      path: '/regions'
+      fullPath: '/admin/regions'
+      preLoaderRoute: typeof AdminRegionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/reports': {
+      id: '/admin/reports'
+      path: '/reports'
+      fullPath: '/admin/reports'
+      preLoaderRoute: typeof AdminReportsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/tags': {
+      id: '/admin/tags'
+      path: '/tags'
+      fullPath: '/admin/tags'
+      preLoaderRoute: typeof AdminTagsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/review/listings': {
+      id: '/review/listings'
+      path: '/listings'
+      fullPath: '/review/listings'
+      preLoaderRoute: typeof ReviewListingsRouteImport
+      parentRoute: typeof ReviewRoute
+    }
+    '/review/reports': {
+      id: '/review/reports'
+      path: '/reports'
+      fullPath: '/review/reports'
+      preLoaderRoute: typeof ReviewReportsRouteImport
+      parentRoute: typeof ReviewRoute
+    }
+    '/admin/collections/': {
+      id: '/admin/collections/'
+      path: '/collections'
+      fullPath: '/admin/collections/'
+      preLoaderRoute: typeof AdminCollectionsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/collections/$collectionId': {
+      id: '/admin/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/admin/collections/$collectionId'
+      preLoaderRoute: typeof AdminCollectionsCollectionIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/collections/new': {
+      id: '/admin/collections/new'
+      path: '/collections/new'
+      fullPath: '/admin/collections/new'
+      preLoaderRoute: typeof AdminCollectionsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/listings/': {
+      id: '/admin/listings/'
+      path: '/listings'
+      fullPath: '/admin/listings/'
+      preLoaderRoute: typeof AdminListingsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/listings/$listingId': {
+      id: '/admin/listings/$listingId'
+      path: '/listings/$listingId'
+      fullPath: '/admin/listings/$listingId'
+      preLoaderRoute: typeof AdminListingsListingIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/listings/new': {
+      id: '/admin/listings/new'
+      path: '/listings/new'
+      fullPath: '/admin/listings/new'
+      preLoaderRoute: typeof AdminListingsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/review/listings_/$listingId': {
+      id: '/review/listings_/$listingId'
+      path: '/listings/$listingId'
+      fullPath: '/review/listings/$listingId'
+      preLoaderRoute: typeof ReviewListingsListingIdRouteImport
+      parentRoute: typeof ReviewRoute
+    }
+    '/review/reports_/$reportId': {
+      id: '/review/reports_/$reportId'
+      path: '/reports/$reportId'
+      fullPath: '/review/reports/$reportId'
+      preLoaderRoute: typeof ReviewReportsReportIdRouteImport
+      parentRoute: typeof ReviewRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminRegionsRoute: typeof AdminRegionsRoute
+  AdminReportsRoute: typeof AdminReportsRoute
+  AdminTagsRoute: typeof AdminTagsRoute
+  AdminCollectionsCollectionIdRoute: typeof AdminCollectionsCollectionIdRoute
+  AdminCollectionsNewRoute: typeof AdminCollectionsNewRoute
+  AdminListingsListingIdRoute: typeof AdminListingsListingIdRoute
+  AdminListingsNewRoute: typeof AdminListingsNewRoute
+  AdminCollectionsIndexRoute: typeof AdminCollectionsIndexRoute
+  AdminListingsIndexRoute: typeof AdminListingsIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminRegionsRoute: AdminRegionsRoute,
+  AdminReportsRoute: AdminReportsRoute,
+  AdminTagsRoute: AdminTagsRoute,
+  AdminCollectionsCollectionIdRoute: AdminCollectionsCollectionIdRoute,
+  AdminCollectionsNewRoute: AdminCollectionsNewRoute,
+  AdminListingsListingIdRoute: AdminListingsListingIdRoute,
+  AdminListingsNewRoute: AdminListingsNewRoute,
+  AdminCollectionsIndexRoute: AdminCollectionsIndexRoute,
+  AdminListingsIndexRoute: AdminListingsIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface ReviewRouteChildren {
+  ReviewListingsRoute: typeof ReviewListingsRoute
+  ReviewReportsRoute: typeof ReviewReportsRoute
+  ReviewListingsListingIdRoute: typeof ReviewListingsListingIdRoute
+  ReviewReportsReportIdRoute: typeof ReviewReportsReportIdRoute
+}
+
+const ReviewRouteChildren: ReviewRouteChildren = {
+  ReviewListingsRoute: ReviewListingsRoute,
+  ReviewReportsRoute: ReviewReportsRoute,
+  ReviewListingsListingIdRoute: ReviewListingsListingIdRoute,
+  ReviewReportsReportIdRoute: ReviewReportsReportIdRoute,
+}
+
+const ReviewRouteWithChildren =
+  ReviewRoute._addFileChildren(ReviewRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AdminProbeRoute: AdminProbeRoute,
+  ForbiddenRoute: ForbiddenRoute,
+  LoginRoute: LoginRoute,
+  ReviewRoute: ReviewRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

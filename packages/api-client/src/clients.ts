@@ -54,8 +54,14 @@ function createScopedClient<Paths extends object>(
   }
   const send = async (request: Request): Promise<Response> => {
     assertRequestScope(request, scope, origin);
-    const city = getCityCode?.()?.trim();
-    if (scope === "review" && !city) throw new Error("请先选择已授权的审核城市。");
+    // 授权城市发现先于城市选择，旧工作区或调用方残留的城市头不能限制授权清单。
+    const discoveringCities =
+      scope === "review" &&
+      request.method === "GET" &&
+      new URL(request.url).pathname === "/api/v1/review/cities";
+    const city = discoveringCities ? undefined : getCityCode?.()?.trim();
+    if (scope === "review" && !discoveringCities && !city)
+      throw new Error("请先选择已授权的审核城市。");
     if (city) request.headers.set(cityHeader, city);
     else if (getCityCode) request.headers.delete(cityHeader);
     if (writeMethods.has(request.method)) {

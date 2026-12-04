@@ -1,0 +1,66 @@
+import type { components } from "@student-union/api-client";
+import { adminClient } from "../../../lib/clients";
+
+const images = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const videos = ["video/mp4", "video/webm"];
+export const imageAccept = images.join(",");
+export const mediaAccept = [...images, ...videos].join(",");
+const mib = 1024 * 1024;
+export function mediaError(file: File, thumbnail = false): string | undefined {
+  if (!file.size) return "文件为空，请重新选择。";
+  if (images.includes(file.type)) return file.size > 10 * mib ? "图片不能超过 10 MB。" : undefined;
+  if (!thumbnail && videos.includes(file.type))
+    return file.size > 50 * mib ? "视频不能超过 50 MB。" : undefined;
+  return thumbnail
+    ? "缩略图须为 JPEG、PNG、WebP 或 GIF。"
+    : "支持 JPEG、PNG、WebP、GIF、MP4 和 WebM。";
+}
+export async function uploadShot(
+  listingId: string,
+  cityCode: string,
+  expectedVersion: number,
+  file: File,
+  thumbnail: File | null,
+  sortOrder: number,
+): Promise<components["schemas"]["RealShotCreated"]> {
+  const error = mediaError(file) || (thumbnail && mediaError(thumbnail, true));
+  if (error) throw new Error(error);
+  const body = {
+    cityCode,
+    expectedVersion,
+    file: file.name,
+    mediaType: videos.includes(file.type) ? ("VIDEO" as const) : ("IMAGE" as const),
+    sortOrder,
+    ...(thumbnail && { thumbnail: thumbnail.name }),
+  };
+  const { data } = await adminClient.fetch.POST("/api/v1/admin/listings/{listingId}/real-shots", {
+    params: { path: { listingId } },
+    body,
+    // binary 在契约中映射为 string；实际请求交给浏览器写入原始文件和 multipart boundary。
+    bodySerializer: () => {
+      const parts = new FormData();
+      parts.set("file", file);
+      if (thumbnail) parts.set("thumbnail", thumbnail);
+      parts.set("cityCode", cityCode);
+      parts.set("expectedVersion", String(expectedVersion));
+      parts.set("sortOrder", String(sortOrder));
+      parts.set("mediaType", body.mediaType);
+      return parts;
+    },
+  });
+  if (!data) throw new Error("未收到上传回执，请刷新档案。");
+  return data;
+}
+export async function deleteShot(
+  listingId: string,
+  cityCode: string,
+  expectedVersion: number,
+  mediaId: string,
+): Promise<components["schemas"]["ListingChangeResult"]> {
+  const { data } = await adminClient.fetch.DELETE(
+    "/api/v1/admin/listings/{listingId}/real-shots/{mediaId}",
+    { params: { path: { listingId, mediaId }, query: { cityCode, expectedVersion } } },
+  );
+  if (!data) throw new Error("未收到删除回执，请刷新档案。");
+  return data;
+}

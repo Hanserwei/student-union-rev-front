@@ -19,7 +19,7 @@ export interface WebClientOptions extends ClientOptions {
   getCityCode?: () => string | undefined;
 }
 
-/** 审核端须提供当前授权城市。回调尚未选定城市时，客户端会中止请求。 */
+/** 审核端须提供当前授权城市。仅获取授权城市清单允许尚未选择城市。 */
 export interface ReviewClientOptions extends ClientOptions {
   getCityCode: () => string | undefined;
 }

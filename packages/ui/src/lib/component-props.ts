@@ -1,4 +1,5 @@
 import type { Button as BaseButton } from "@base-ui/react/button";
+import type { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import type { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import type { Input as BaseInput } from "@base-ui/react/input";
@@ -43,3 +44,6 @@ export type FieldErrorProps = ComponentProps<"p">;
 
 /** 开关接受 Base UI 的受控值、表单名称与键盘交互属性。 */
 export type SwitchProps = ComponentProps<typeof BaseSwitch.Root>;
+
+/** 独立勾选控件支持 Base UI 的受控状态、键盘激活与 render 组合。 */
+export type CheckboxProps = ComponentProps<typeof BaseCheckbox.Root>;

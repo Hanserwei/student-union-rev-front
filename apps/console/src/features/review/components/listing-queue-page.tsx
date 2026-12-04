@@ -1,0 +1,105 @@
+import type { components } from "@student-union/api-client";
+import { Card } from "@student-union/ui";
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+import { DataTable, type TableColumn } from "../../../lib/data-table";
+import { listingQueue, listingStats } from "../api/listings";
+import { complianceLabels, type ListingQueueSearch, publishLabels } from "../schemas/queue";
+import { useReviewCity } from "./city-context";
+import { FilterSelect } from "./queue-filters";
+import { QueueSearchInput } from "./queue-search-input";
+import { QueueStats } from "./queue-stats";
+import { statusLabel } from "./status-label";
+
+const route = getRouteApi("/review/listings");
+export function ListingQueuePage(): ReactElement {
+  const city = useReviewCity(),
+    search = route.useSearch(),
+    navigate = route.useNavigate();
+  const queue = useQuery(listingQueue(city, search)),
+    stats = useQuery(listingStats(city));
+  const change = (patch: Partial<ListingQueueSearch>) =>
+    void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch } });
+  const columns: TableColumn<components["schemas"]["AdminListingRow"]>[] = [
+    { header: "档案编号", cell: (row) => <strong>{row.displayCode ?? "—"}</strong> },
+    { header: "花名", cell: (row) => row.stageName ?? "—" },
+    { header: "地标", cell: (row) => row.landmark ?? "—" },
+    { header: "合规状态", cell: (row) => statusLabel(complianceLabels, row.complianceStatus) },
+    { header: "发布状态", cell: (row) => statusLabel(publishLabels, row.publishStatus) },
+    {
+      header: "核验",
+      cell: (row) =>
+        row.id ? (
+          <Link
+            className="text-primary underline-offset-4 hover:underline"
+            to="/review/listings/$listingId"
+            params={{ listingId: row.id }}
+            search={{ ...search, reviewCity: city }}
+          >
+            打开档案
+          </Link>
+        ) : (
+          "—"
+        ),
+    },
+  ];
+  return (
+    <section className="grid min-w-0 gap-4">
+      <h1 className="text-2xl font-semibold tracking-tight">档案审核</h1>
+      <QueueStats
+        metrics={[
+          ["待核验", stats.data?.pendingCount],
+          ["已核验待发布", stats.data?.verifiedUnpublishedCount],
+          ["已撤销核验", stats.data?.revokedCount],
+        ]}
+        error={stats.error}
+        onRetry={() => void stats.refetch()}
+      />
+      <Card className="flex flex-wrap items-end gap-3">
+        <FilterSelect
+          label="合规状态"
+          value={search.complianceStatus}
+          options={[
+            ["PENDING", "待核验"],
+            ["VERIFIED", "已核验"],
+            ["REVOKED", "已撤销"],
+          ]}
+          onChange={(v) => change({ complianceStatus: v ?? "PENDING" })}
+        />
+        <FilterSelect
+          label="发布状态"
+          all
+          value={search.publishStatus}
+          options={[
+            ["DRAFT", "草稿"],
+            ["PUBLISHED", "已发布"],
+            ["UNPUBLISHED", "已下架"],
+          ]}
+          onChange={(v) => change({ publishStatus: v })}
+        />
+        <QueueSearchInput
+          label="编号、花名或地标"
+          value={search.q}
+          onSubmit={(q) => change({ q })}
+        />
+      </Card>
+      <DataTable
+        columns={columns}
+        rows={queue.data?.items ?? []}
+        rowKey={(row) => row.id ?? row.displayCode ?? ""}
+        loading={queue.isPending}
+        error={queue.error}
+        onRetry={() => void queue.refetch()}
+        emptyText="当前条件下没有待处理档案"
+        onReset={() => void navigate({ search: { reviewCity: city } })}
+        pagination={{
+          page: search.page,
+          size: search.size,
+          totalPages: Math.ceil((queue.data?.totalElements ?? 0) / search.size),
+          onChange: (page, size) => change({ page, size }),
+        }}
+      />
+    </section>
+  );
+}

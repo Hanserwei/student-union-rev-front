@@ -1,12 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { OverviewPage } from "../features/connectivity";
-
-const accessSearch = z.object({
-  access: z.enum(["denied", "session"]).optional().catch(undefined),
-});
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { requireConsoleUser } from "../lib/admin-guard";
 export const Route = createFileRoute("/")({
-  validateSearch: (search) => accessSearch.parse(search),
-  component: OverviewPage,
+  beforeLoad: async ({ context }) => {
+    await requireConsoleUser(context.queryClient);
+    throw redirect({ to: "/review/listings" });
+  },
 });

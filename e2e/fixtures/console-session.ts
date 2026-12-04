@@ -1,0 +1,174 @@
+import { type BrowserContext, expect } from "@playwright/test";
+
+const listingId = "b70f9bf2-8190-4ae2-848e-6a9d26fd9d50";
+const reportId = "a45fce44-6ef4-4bd9-9658-f70d3a5be9c6";
+const cities = [
+  { cityCode: "cd", name: "成都" },
+  { cityCode: "cq", name: "重庆" },
+];
+
+export async function consoleSession(context: BrowserContext): Promise<string[]> {
+  let loggedIn = false,
+    verified = false,
+    approved = false;
+  const requests: string[] = [];
+  const account = {
+    username: "operator",
+    displayName: "审核管理员",
+    roles: ["ADMIN"],
+    favoriteCount: 0,
+  };
+  await context.route("**/api/v1/**", async (route) => {
+    const req = route.request(),
+      url = new URL(req.url()),
+      path = url.pathname.slice(7),
+      headers = req.headers();
+    const csrf = loggedIn ? "console-session" : "console-guest";
+    requests.push(`${req.method()} ${path}${url.search}`);
+    if (req.method() !== "GET") expect(headers["x-xsrf-token"]).toBe(csrf);
+    if (path === "/public/ping")
+      return route.fulfill({
+        json: { service: "Student Union" },
+        headers: { "Set-Cookie": `XSRF-TOKEN=${csrf}; Path=/; SameSite=Lax` },
+      });
+    if (path === "/public/auth/login") {
+      expect(req.postDataJSON()).toEqual({ username: "operator", password: "test-password" });
+      loggedIn = true;
+      return route.fulfill({
+        json: account,
+        headers: { "Set-Cookie": "XSRF-TOKEN=; Path=/; Max-Age=0" },
+      });
+    }
+    if (!loggedIn) return route.fulfill({ status: 401 });
+    if (path === "/auth/logout") {
+      loggedIn = false;
+      return route.fulfill({
+        status: 204,
+        headers: { "Set-Cookie": "XSRF-TOKEN=; Path=/; Max-Age=0" },
+      });
+    }
+    if (path === "/me") return route.fulfill({ json: account });
+    if (path === "/review/cities") {
+      expect(headers["x-city-code"]).toBeUndefined();
+      return route.fulfill({ json: cities });
+    }
+    const city = headers["x-city-code"];
+    if (path.startsWith("/review/")) expect(["cd", "cq"]).toContain(city);
+    if (path.startsWith("/admin/")) expect(city).toBeUndefined();
+    const listing = {
+      id: listingId,
+      displayCode: "CQ-201",
+      stageName: "档案样例",
+      cityCode: "cq",
+      complianceStatus: verified ? "VERIFIED" : "PENDING",
+      publishStatus: "DRAFT",
+      version: verified ? 3 : 2,
+    };
+    const report = {
+      listingId,
+      reportId,
+      displayCode: "CQ-201",
+      stageName: "档案样例",
+      version: approved ? 5 : 4,
+      reviewStatus: approved ? "APPROVED" : "PENDING_REVIEW",
+      complianceStatus: approved ? "VERIFIED" : "PENDING",
+      anonymous: false,
+      guestSubmission: true,
+      pinned: false,
+      evidenceCount: 0,
+    };
+    const confirm = { adultVerified: true, contentLawful: true, publicationAuthorized: true };
+    if (path === "/review/listings/stats")
+      return route.fulfill({
+        json: { pendingCount: 1, verifiedUnpublishedCount: 0, revokedCount: 0 },
+      });
+    if (path === "/review/reports/stats")
+      return route.fulfill({
+        json: {
+          pendingCount: 1,
+          pendingWithEvidenceCount: 0,
+          approvedTodayCount: 0,
+          revokedCount: 0,
+        },
+      });
+    if (path === "/review/listings")
+      return route.fulfill({
+        json: {
+          items: city === "cq" && !verified ? [listing] : [],
+          totalElements: city === "cq" && !verified ? 1 : 0,
+        },
+      });
+    if (path === `/review/listings/${listingId}`)
+      return route.fulfill({ json: { ...listing, verifiedBadge: false } });
+    if (path === `/review/listings/${listingId}/verify`) {
+      expect(city).toBe("cq");
+      expect(req.postDataJSON()).toMatchObject({ ...confirm, expectedVersion: 2 });
+      verified = true;
+      return route.fulfill({ json: { ...listing, complianceStatus: "VERIFIED", version: 3 } });
+    }
+    if (path === "/review/reports")
+      return route.fulfill({
+        json: { items: approved ? [] : [report], totalElements: approved ? 0 : 1 },
+      });
+    if (path === `/review/reports/${reportId}`)
+      return route.fulfill({
+        json: {
+          ...report,
+          status: report.reviewStatus,
+          hasVerifiedEvidence: false,
+          authorizedMediaBonus: false,
+          content: { recommendationRating: 4, valueRating: 3, experienceText: "桌面审核样例。" },
+        },
+      });
+    if (path === `/review/reports/${reportId}/events`) return route.fulfill({ json: [] });
+    if (path === `/review/reports/${reportId}/approve`) {
+      expect(city).toBe("cq");
+      expect(req.postDataJSON()).toMatchObject({
+        ...confirm,
+        expectedVersion: 4,
+        evidenceVerified: false,
+        authorizedMediaBonus: false,
+      });
+      approved = true;
+      return route.fulfill({ status: 204 });
+    }
+    if (path === "/admin/listings")
+      return route.fulfill({ json: { items: [listing], totalElements: 1 } });
+    if (path === "/admin/listings/stats")
+      return route.fulfill({
+        json: {
+          totalListings: 1,
+          publishedListings: 0,
+          pendingComplianceListings: 0,
+          openAvailabilityListings: 1,
+          draftListings: 1,
+          revokedListings: 0,
+          unpublishedListings: 0,
+          publishedCollections: 0,
+        },
+      });
+    if (path === "/admin/regions/stats")
+      return route.fulfill({
+        json: { enabledCities: 2, totalCities: 2, enabledDistricts: 0, totalDistricts: 0 },
+      });
+    if (path === "/admin/regions/cities")
+      return route.fulfill({
+        json: cities
+          .filter(
+            (c) =>
+              !url.searchParams.get("cityCode") || c.cityCode === url.searchParams.get("cityCode"),
+          )
+          .map((c, i) => ({
+            ...c,
+            code: c.cityCode,
+            districtCount: 0,
+            enabled: true,
+            sortOrder: i,
+            version: 0,
+          })),
+      });
+    if (path.endsWith("/districts")) return route.fulfill({ json: [] });
+    return route.fulfill({ status: 404 });
+  });
+  return requests;
+}
