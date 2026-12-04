@@ -1,0 +1,32 @@
+{
+  "name": "@student-union/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "api:gen": "node scripts/generate.mjs",
+    "api:check": "node scripts/generate.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "dependencies": {
+    "openapi-fetch": "catalog:",
+    "openapi-react-query": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "catalog:"
+  },
+  "devDependencies": {
+    "msw": "catalog:",
+    "openapi-typescript": "catalog:",
+    "vitest": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "vite": "catalog:"
+  }
+}

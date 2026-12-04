@@ -1,0 +1,91 @@
+@import "@student-union/ui/styles.css";
+@source "./";
+
+@layer components {
+  .brand-mark,
+  .probe-icon {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 0.8rem;
+  }
+  .brand-mark {
+    width: 2.35rem;
+    height: 2.35rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .page-heading {
+    font-size: clamp(2.3rem, 6vw, 3.6rem);
+    font-weight: 650;
+    letter-spacing: -0.055em;
+    line-height: 1.14;
+  }
+  .probe-card {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    min-width: 0;
+  }
+  .probe-card h2 {
+    font-size: 1.4rem;
+    font-weight: 650;
+  }
+  .endpoint,
+  .detail-label,
+  .probe-details dt {
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+  }
+  .endpoint {
+    display: block;
+    margin-top: 0.4rem;
+  }
+  .probe-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .probe-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+  }
+  .probe-status i {
+    width: 0.46rem;
+    height: 0.46rem;
+    border-radius: 100%;
+    background: var(--muted-foreground);
+  }
+  .probe-status[data-status="success"] i {
+    background: var(--success);
+  }
+  .probe-status[data-status="error"] i {
+    background: var(--destructive);
+  }
+  .probe-details {
+    display: grid;
+    gap: 0.6rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.35rem;
+  }
+  .probe-details dl {
+    display: grid;
+    gap: 0.38rem;
+  }
+  .probe-details dd + dt {
+    margin-top: 0.55rem;
+  }
+  .probe-details dd {
+    min-width: 0;
+    font-size: 0.95rem;
+  }
+  .probe-details select {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--background);
+    border-radius: 0.5rem;
+    padding: 0.6rem;
+  }
+}

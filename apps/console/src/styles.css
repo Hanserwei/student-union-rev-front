@@ -1,0 +1,178 @@
+@import "@student-union/ui/styles.css";
+@source "./";
+
+@layer components {
+  .console-shell {
+    display: grid;
+    min-height: 100dvh;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .console-shell[data-collapsed="true"] {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+  }
+  .console-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 1.45rem 0.85rem;
+    border-right: 1px solid var(--border);
+    background: var(--card);
+  }
+  .console-brand,
+  .console-sidebar nav a,
+  .page-head,
+  .panel-title {
+    display: flex;
+    align-items: center;
+  }
+  .console-brand {
+    gap: 0.7rem;
+    padding-inline: 0.3rem;
+  }
+  .brand-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 0.7rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .console-brand strong,
+  .console-brand small {
+    display: block;
+  }
+  .console-brand small {
+    color: var(--muted-foreground);
+    font-size: 0.72rem;
+  }
+  .console-sidebar nav {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .console-sidebar nav a {
+    gap: 0.75rem;
+    border-radius: 0.6rem;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.88rem;
+    color: var(--muted-foreground);
+  }
+  .console-sidebar nav a:hover {
+    background: var(--muted);
+  }
+  .console-sidebar nav a[aria-current="page"] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    font-weight: 600;
+  }
+  .console-shell[data-collapsed="true"] .nav-text {
+    display: none;
+  }
+  .sidebar-toggle {
+    margin-top: auto;
+  }
+  .console-content {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 65rem;
+    padding: clamp(1.4rem, 5vw, 4rem);
+  }
+  .page-head {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .page-head h1 {
+    font-size: clamp(1.85rem, 4vw, 2.7rem);
+    font-weight: 650;
+    letter-spacing: -0.055em;
+  }
+  .access-message {
+    background: var(--muted);
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.88rem;
+  }
+  .console-panel {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: var(--surface-padding);
+  }
+  .panel-title {
+    gap: 0.65rem;
+  }
+  .panel-title h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .status-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    font-size: 0.82rem;
+  }
+  .status-light::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 100%;
+    background: var(--muted-foreground);
+  }
+  .status-light[data-state="success"]::before {
+    background: var(--success);
+  }
+  .status-light[data-state="error"]::before {
+    background: var(--destructive);
+  }
+  .diagnostics {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .diagnostics > * {
+    align-content: center;
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+  .diagnostics dt {
+    color: var(--muted-foreground);
+    padding-right: 1.5rem;
+    font-size: 0.82rem;
+  }
+  .diagnostics dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.88rem;
+  }
+  @media (max-width: 45rem) {
+    .console-shell,
+    .console-shell[data-collapsed="true"] {
+      display: block;
+    }
+    .console-sidebar {
+      position: static;
+      height: auto;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      gap: 0.7rem;
+      padding: 0.7rem 1rem;
+    }
+    .console-sidebar nav {
+      display: flex;
+    }
+    .console-shell[data-collapsed="true"] .nav-text {
+      display: block;
+    }
+    .console-sidebar .sidebar-toggle {
+      display: none;
+    }
+  }
+}

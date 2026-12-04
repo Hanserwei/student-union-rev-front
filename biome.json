@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "root": true,
+  "files": {
+    "includes": [
+      "**",
+      "!!**/node_modules",
+      "!!**/.turbo",
+      "!!**/dist",
+      "!!**/.tanstack",
+      "!!**/routeTree.gen.ts",
+      "!!packages/api-client/src/generated",
+      "!!specs",
+      "!!test-results",
+      "!!playwright-report",
+      "!!pnpm-lock.yaml"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "lineWidth": 100 },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "javascript": { "formatter": { "quoteStyle": "double" } },
+  "assist": { "actions": { "source": { "organizeImports": "on" } } }
+}

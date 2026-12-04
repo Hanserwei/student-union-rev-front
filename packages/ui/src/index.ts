@@ -1,0 +1,42 @@
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+
+export { Badge } from "./components/ui/badge";
+export { Button } from "./components/ui/button";
+export { Card } from "./components/ui/card";
+export { DialogContent } from "./components/ui/dialog-content";
+export { DrawerContent } from "./components/ui/drawer-content";
+export { Input } from "./components/ui/input";
+export { Skeleton } from "./components/ui/skeleton";
+export { Toaster, type ToasterProps } from "./components/ui/sonner";
+export type {
+  BadgeProps,
+  ButtonProps,
+  CardProps,
+  DialogContentProps,
+  DrawerContentProps,
+  InputProps,
+  SkeletonProps,
+} from "./lib/component-props";
+
+/** 弹窗状态根，支持受控与非受控模式。 */
+export const Dialog = DialogPrimitive.Root;
+/** 触发器负责建立焦点返回目标，可通过 render 组合共享按钮。 */
+export const DialogTrigger = DialogPrimitive.Trigger;
+/** 标题自动关联弹窗的可访问名称。 */
+export const DialogTitle = DialogPrimitive.Title;
+/** 说明文本自动与弹窗的 aria-describedby 关联。 */
+export const DialogDescription = DialogPrimitive.Description;
+/** 关闭当前弹窗并交由 Base UI 恢复焦点。 */
+export const DialogClose = DialogPrimitive.Close;
+
+/** 抽屉状态根，可配置滑动方向，默认向下滑动关闭。 */
+export const Drawer = DrawerPrimitive.Root;
+/** 抽屉触发器支持 render 组合与原生键盘激活。 */
+export const DrawerTrigger = DrawerPrimitive.Trigger;
+/** 为抽屉提供可访问名称。 */
+export const DrawerTitle = DrawerPrimitive.Title;
+/** 为抽屉关联可访问说明。 */
+export const DrawerDescription = DrawerPrimitive.Description;
+/** 关闭当前抽屉并将焦点还给触发器。 */
+export const DrawerClose = DrawerPrimitive.Close;

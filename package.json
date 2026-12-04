@@ -1,0 +1,31 @@
+{
+  "name": "student-union-frontend",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": "26.x",
+    "pnpm": "12.x"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck typecheck:root",
+    "typecheck:root": "tsc -p tsconfig.json",
+    "lint": "turbo run lint lint:root",
+    "lint:root": "biome check --error-on-warnings package.json biome.json turbo.json tsconfig*.json playwright.config.ts e2e",
+    "format": "turbo run format format:root",
+    "format:root": "biome check --write package.json biome.json turbo.json tsconfig*.json playwright.config.ts e2e",
+    "test": "turbo run test",
+    "test:e2e": "playwright test",
+    "api:gen": "turbo run api:gen",
+    "api:check": "turbo run api:check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  }
+}

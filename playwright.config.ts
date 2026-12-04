@@ -1,0 +1,23 @@
+import { defineConfig } from "@playwright/test";
+
+export default defineConfig({
+  testDir: "./e2e",
+  forbidOnly: Boolean(process.env.CI),
+  use: { browserName: "chromium", trace: "retain-on-failure" },
+  webServer: [
+    {
+      command: "pnpm --filter @student-union/web dev",
+      url: "http://localhost:5173",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "pnpm --filter @student-union/console dev",
+      url: "http://localhost:5174",
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
+  projects: [
+    { name: "web", testMatch: "web.spec.ts", use: { baseURL: "http://localhost:5173" } },
+    { name: "console", testMatch: "console.spec.ts", use: { baseURL: "http://localhost:5174" } },
+  ],
+});
