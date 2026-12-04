@@ -4,6 +4,7 @@ import { createRouter, type Router, type RouterHistory } from "@tanstack/react-r
 import { changeSession, memberKey, meQueryOptions } from "../features/identity/api/session";
 import { routeTree } from "../routeTree.gen";
 import { RouteFailure } from "./route-failure";
+import { RouteNotFound } from "./route-not-found";
 
 export function createAppRouter(history?: RouterHistory): Router<typeof routeTree> {
   const queryCache = new QueryCache({
@@ -45,6 +46,7 @@ export function createAppRouter(history?: RouterHistory): Router<typeof routeTre
     context: { queryClient },
     ...(history && { history }),
     defaultErrorComponent: RouteFailure,
+    defaultNotFoundComponent: RouteNotFound,
   });
   function refreshGuard(): void {
     const { pathname } = router.state.location;

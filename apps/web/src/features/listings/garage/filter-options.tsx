@@ -46,7 +46,7 @@ export function FilterOptions({
                 className="sr-only"
                 id={`${groupId}-${item.value}`}
                 type="radio"
-                name={title}
+                name={groupId}
                 checked={selected.includes(item.value)}
                 onChange={() => onSelect(item.value)}
               />
