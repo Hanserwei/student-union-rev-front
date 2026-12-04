@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { type ReactElement, useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useCityCode } from "../../../lib/city";
 import { publicQuery } from "../../../lib/public-api";
 import { QueryError } from "../../../lib/query-error";
 import { ReaderSkeleton } from "../../../lib/reader-skeleton";
-import { clearTelegram, readTelegram } from "./pending-telegram";
 import { RegisterForm } from "./register-form";
 
 export function RegisterPage({
@@ -14,10 +13,6 @@ export function RegisterPage({
   redirect?: string | undefined;
   inviteCode?: string | undefined;
 }): ReactElement {
-  const [pending] = useState(readTelegram);
-  useEffect(() => {
-    clearTelegram();
-  }, []);
   const city = useCityCode();
   const challenge = useQuery(
     publicQuery(
@@ -35,12 +30,7 @@ export function RegisterPage({
       ) : challenge.isError || (challenge.data.enabled && !challenge.data.siteKey) ? (
         <QueryError error={challenge.error} retry={() => void challenge.refetch()} />
       ) : (
-        <RegisterForm
-          pending={pending}
-          challenge={challenge.data}
-          inviteCode={inviteCode}
-          redirect={redirect}
-        />
+        <RegisterForm challenge={challenge.data} inviteCode={inviteCode} redirect={redirect} />
       )}
     </div>
   );

@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { useCityCode } from "../../../lib/city";
 import { CoverImage } from "../../../lib/cover-image";
 import { publicQuery } from "../../../lib/public-api";
+import { PublicAvatar } from "../../../lib/public-avatar";
 import { QueryError } from "../../../lib/query-error";
 import { ReaderSkeleton } from "../../../lib/reader-skeleton";
 import { ReportBadges } from "./report-badges";
@@ -72,9 +73,7 @@ export function ReportDetailPage(): ReactElement {
               )}
               {author && (
                 <span className="inline-flex items-center gap-1">
-                  {author.avatarUrl && (
-                    <CoverImage src={author.avatarUrl} className="size-5 rounded-full" />
-                  )}
+                  {author.avatarUrl && <PublicAvatar src={author.avatarUrl} size="size-5" />}
                   作者 · {author.displayName}
                 </span>
               )}

@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
+import { handOffTelegram, readTelegram } from "../src/features/identity/auth/pending-telegram";
 import { identityServer } from "./fixtures/identity-server";
 import { renderRoute } from "./render-route";
 
@@ -12,12 +13,14 @@ it("确认退出后会员入口和私有缓存一同清空", async () => {
   const client = router.options.context.queryClient;
   for (const area of ["favorites", "real-shots", "invites", "reports"])
     client.setQueryData(["me", area], ["previous-account"]);
+  const flow = handOffTelegram({ pendingTelegramToken: "stale-proof" });
   fireEvent.click(await screen.findByRole("button", { name: "退出登录" }));
 
   fireEvent.click(await screen.findByRole("button", { name: "确认退出" }));
 
   expect(await screen.findByRole("link", { name: "登录" })).toBeDefined();
   expect(screen.queryByText("小河")).toBeNull();
+  expect(readTelegram(flow)).toBeUndefined();
   expect(client.getQueriesData({ queryKey: ["me"] })).toEqual([[["me", "session"], null]]);
 });
 

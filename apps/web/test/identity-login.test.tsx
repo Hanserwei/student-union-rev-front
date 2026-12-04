@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
+import { handOffTelegram, readTelegram } from "../src/features/identity/auth/pending-telegram";
 import { account, fillCredentials, identityServer } from "./fixtures/identity-server";
 import { renderRoute } from "./render-route";
 
@@ -56,9 +57,11 @@ it("登录被拒绝时统一提示用户名或密码错误", async () => {
   await renderRoute("/login");
   await screen.findByLabelText("用户名");
   fillCredentials();
+  const flow = handOffTelegram({ pendingTelegramToken: "stale-proof" });
 
   fireEvent.click(screen.getByRole("button", { name: "登录" }));
 
   expect(await screen.findByText("用户名或密码不正确，请重新输入。")).toBeDefined();
   expect(screen.queryByText("账号不存在")).toBeNull();
+  expect(readTelegram(flow)).toBeUndefined();
 });

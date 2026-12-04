@@ -3,10 +3,12 @@ export { changeSession, memberKey, meQueryOptions, watchSessionChanges } from ".
 export { ActionError } from "./auth/action-error";
 export { fieldIssues, issueText } from "./auth/field-issues";
 export { LoginPage } from "./auth/login-page";
+export { clearTelegram, readTelegram } from "./auth/pending-telegram";
 export { RegisterPage } from "./auth/register-page";
 export { FavoriteButton, FavoritesPage, useFavoriteStatus } from "./favorites";
 export { InvitesPage } from "./invites/invites-page";
 export { AccountPanel } from "./profile/account-panel";
+export { EditProfilePage } from "./profile/edit-profile-page";
 export { LogoutButton } from "./profile/logout-button";
 export { loginSearch, registerSearch, safeRedirect } from "./schemas/auth-search";
 export { SecurityPage } from "./security/security-page";

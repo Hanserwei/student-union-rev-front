@@ -5,6 +5,18 @@
   "tasks": {
     "dev": { "cache": false, "persistent": true },
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "@student-union/web#build": {
+      "dependsOn": ["^build"],
+      "env": ["VITE_TELEGRAM_BOT_ID"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.production.local"
+      ],
+      "outputs": ["dist/**"]
+    },
     "typecheck": { "dependsOn": ["^typecheck"] },
     "//#typecheck:root": { "inputs": ["tsconfig.json", "playwright.config.ts", "e2e/**"] },
     "lint": {},

@@ -1681,6 +1681,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 上传本人的 JPEG 或 PNG 头像 */
+        put: operations["uploadMyAvatar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/avatar/telegram": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 使用当前绑定已验证的 Telegram 头像 */
+        post: operations["useMyTelegramAvatar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/display-name": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 修改本人公开昵称 */
+        patch: operations["changeMyDisplayName"];
+        trace?: never;
+    };
     "/api/v1/me/favorites": {
         parameters: {
             query?: never;
@@ -2132,6 +2192,26 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["telegram"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/avatars/{avatarId}": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取会员当前的公开头像 */
+        get: operations["getPublicAvatar"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3579,7 +3659,7 @@ export interface components {
         };
         ApiProblem: {
             /** @enum {string} */
-            code: "BUSINESS_ERROR" | "RESOURCE_NOT_FOUND" | "FORBIDDEN" | "AUTHENTICATION_REQUIRED" | "INVALID_CITY_CODE" | "VALIDATION_FAILED" | "CONFLICT" | "REQUEST_REJECTED" | "CONTENT_TOO_LARGE" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
+            code: "BUSINESS_ERROR" | "RESOURCE_NOT_FOUND" | "FORBIDDEN" | "AUTHENTICATION_REQUIRED" | "INVALID_CITY_CODE" | "VALIDATION_FAILED" | "CONFLICT" | "REQUEST_REJECTED" | "CONTENT_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             detail?: string;
             fieldErrors: {
                 field: string;
@@ -3793,6 +3873,10 @@ export interface components {
             totalFrozenForSession: number;
             /** Format: int32 */
             triggeredExtensionSeconds: number;
+        };
+        ChangeDisplayNameRequest: {
+            /** @description 去除首尾 Unicode 空格后为 1–32 个码点，可重复。支持中文与 emoji，须为单行可见文本。 */
+            displayName: string;
         };
         ChangePasswordRequest: {
             confirmNewPassword: string;
@@ -4917,6 +5001,7 @@ export interface components {
         };
         RegistrationChallenge: {
             action?: string | null;
+            chinaEndpoint: boolean;
             enabled: boolean;
             siteKey?: string | null;
         };
@@ -14126,6 +14211,233 @@ export interface operations {
             };
         };
     };
+    uploadMyAvatar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    useMyTelegramAvatar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    changeMyDisplayName: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeDisplayNameRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     favorites: {
         parameters: {
             query?: {
@@ -15413,6 +15725,17 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    /** @description 再次尝试注册前应等待的秒数 */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Internal Server Error */
             500: {
                 headers: {
@@ -15521,6 +15844,59 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    getPublicAvatar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path: {
+                avatarId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,18 +1,21 @@
 import { Button } from "@student-union/ui";
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
+import { memberKey, meQueryOptions } from "../api/session";
 import { AccountInput } from "./account-input";
 import { loginSchema } from "./account-schemas";
 import { ActionError } from "./action-error";
 import { fieldIssues } from "./field-issues";
-import { handOffTelegram } from "./pending-telegram";
+import { clearTelegram, handOffTelegram } from "./pending-telegram";
 import { TelegramWidget } from "./telegram-widget";
 import { useAuthSession } from "./use-auth-session";
 
 export function LoginPage({ redirect }: { redirect?: string | undefined }): ReactElement {
   const { write, finish } = useAuthSession(redirect);
   const navigate = useNavigate();
+  const session = useQuery({ ...meQueryOptions(), enabled: false });
   const [error, setError] = useState<{ source: "password" | "telegram"; cause: unknown }>();
   const [telegramBusy, setTelegramBusy] = useState(false);
   const form = useForm({
@@ -20,6 +23,7 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
     validators: { onSubmit: loginSchema },
     onSubmit: async ({ value, formApi }) => {
       if (telegramBusy) return;
+      clearTelegram();
       setError(undefined);
       try {
         await write((client) =>
@@ -34,6 +38,7 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
       }
     },
   });
+  const passwordBusy = useStore(form.store, (state) => state.isSubmitting);
   return (
     <div className="mx-auto grid max-w-md gap-4">
       <h1 className="text-xl font-semibold tracking-tight">登录</h1>
@@ -57,15 +62,13 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
           error={error?.source === "password" && error.cause}
           unauthorizedMessage="用户名或密码不正确，请重新输入。"
         />
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(busy) => (
-            <Button type="submit" disabled={busy || telegramBusy}>
-              {busy ? "登录中…" : "登录"}
-            </Button>
-          )}
-        </form.Subscribe>
+        <Button type="submit" disabled={passwordBusy || telegramBusy}>
+          {passwordBusy ? "登录中…" : "登录"}
+        </Button>
         <TelegramWidget
-          onSigned={async (body) => {
+          key={memberKey(session.data)}
+          disabled={passwordBusy}
+          onSigned={async (body, isCurrent) => {
             if (form.state.isSubmitting) return;
             setTelegramBusy(true);
             setError(undefined);
@@ -73,10 +76,15 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
               const { data } = await write((client) =>
                 client.POST("/api/v1/public/auth/telegram/login", { body }),
               );
-              if (data?.status === "LOGGED_IN") await finish();
+              if (data?.status === "LOGGED_IN") await finish(isCurrent());
+              else if (!isCurrent()) return;
               else if (data?.status === "REGISTRATION_REQUIRED" && data.pendingTelegramToken) {
-                handOffTelegram(data);
-                await navigate({ to: "/register", search: { ...(redirect && { redirect }) } });
+                const flow = handOffTelegram(data);
+                await navigate({
+                  to: "/register",
+                  search: { ...(redirect && { redirect }) },
+                  state: { telegramRegistration: flow },
+                });
               } else throw new Error("Telegram 身份响应无效");
             } catch (failure) {
               setError({ source: "telegram", cause: failure });

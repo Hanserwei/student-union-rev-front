@@ -15,6 +15,7 @@ const topLevelNames = new Map([
 const accountNames = new Map([
   ["/login", "登录"],
   ["/register", "注册"],
+  ["/me/profile", "编辑资料"],
   ["/me/security", "账号安全"],
   ["/me/favorites", "我的收藏"],
   ["/me/invites", "我的邀请"],

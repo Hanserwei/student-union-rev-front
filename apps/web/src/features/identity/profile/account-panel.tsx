@@ -3,7 +3,7 @@ import { Badge, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
-import { CoverImage } from "../../../lib/cover-image";
+import { PublicAvatar } from "../../../lib/public-avatar";
 import { QueryError } from "../../../lib/query-error";
 import { meQueryOptions } from "../api/session";
 import { MemberServices } from "./member-services";
@@ -37,12 +37,10 @@ export function AccountPanel({ children }: { children: ReactNode }): ReactElemen
   return (
     <section className="grid min-w-0 gap-4" aria-label="会员中心">
       <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <CoverImage src={account.avatarUrl} className="size-14 rounded-full" />
+        <PublicAvatar src={account.avatarUrl} size="size-14" />
         <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold">
-            {account.displayName || account.username || "会员账号"}
-          </h2>
-          {account.username && account.username !== account.displayName && (
+          <h2 className="truncate text-base font-semibold">{account.displayName || "会员账号"}</h2>
+          {account.username && (
             <p className="truncate text-sm text-muted-foreground">@{account.username}</p>
           )}
           <div className="mt-1 flex flex-wrap gap-1">
@@ -56,6 +54,12 @@ export function AccountPanel({ children }: { children: ReactNode }): ReactElemen
             </Badge>
           </div>
         </div>
+        <Link
+          to="/me/profile"
+          className="ml-auto inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-medium text-primary hover:bg-accent"
+        >
+          编辑资料
+        </Link>
       </div>
       <MemberServices favoriteCount={account.favoriteCount}>{children}</MemberServices>
     </section>

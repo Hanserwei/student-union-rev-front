@@ -14,6 +14,7 @@ import { useCityCode } from "../../../lib/city";
 import { changeSession, meQueryOptions } from "../api/session";
 import { sessionWrite } from "../api/session-write";
 import { ActionError } from "../auth/action-error";
+import { clearTelegram } from "../auth/pending-telegram";
 
 export function LogoutButton(): ReactElement | null {
   const city = useCityCode();
@@ -24,6 +25,7 @@ export function LogoutButton(): ReactElement | null {
   const [error, setError] = useState<unknown>();
   if (!me.data) return null;
   async function logout(): Promise<void> {
+    clearTelegram();
     setBusy(true);
     setError(undefined);
     try {

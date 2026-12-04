@@ -5,24 +5,43 @@ type PendingTelegram = Pick<
   "pendingTelegramToken" | "displayName" | "avatarUrl"
 >;
 
-// 一次性交接仅跨登录与注册两页存活，刷新、关闭标签页后必须重新向 Telegram 验证。
-let pending: PendingTelegram | undefined;
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    telegramRegistration?: string;
+  }
+}
+
+// 历史记录只持有随机流程标识。令牌和昵称仅在对应注册流程的内存中存活。
+let pending: (PendingTelegram & { flow: string }) | undefined;
+const listeners = new Set<() => void>();
+
 export function handOffTelegram({
   pendingTelegramToken,
   displayName,
   avatarUrl,
-}: PendingTelegram): void {
+}: PendingTelegram): string {
+  const flow = crypto.getRandomValues(new Uint32Array(4)).join("-");
   pending = {
+    flow,
     pendingTelegramToken: pendingTelegramToken ?? null,
     displayName: displayName ?? null,
     avatarUrl: avatarUrl ?? null,
   };
+  for (const notify of listeners) notify();
+  return flow;
 }
 
-export function readTelegram(): PendingTelegram | undefined {
-  return pending;
+export function readTelegram(flow: string | undefined): PendingTelegram | undefined {
+  return pending?.flow === flow ? pending : undefined;
+}
+
+export function subscribeTelegram(notify: () => void): () => void {
+  listeners.add(notify);
+  return () => listeners.delete(notify);
 }
 
 export function clearTelegram(): void {
+  if (!pending) return;
   pending = undefined;
+  for (const notify of listeners) notify();
 }

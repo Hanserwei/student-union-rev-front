@@ -21,6 +21,7 @@ import { Route as MeBadgesRouteImport } from './routes/me_.badges'
 import { Route as MeFavoritesRouteImport } from './routes/me_.favorites'
 import { Route as MeInvitesRouteImport } from './routes/me_.invites'
 import { Route as MePointsRouteImport } from './routes/me_.points'
+import { Route as MeProfileRouteImport } from './routes/me_.profile'
 import { Route as MeRankingRouteImport } from './routes/me_.ranking'
 import { Route as MeReportsRouteImport } from './routes/me_.reports'
 import { Route as MeSecurityRouteImport } from './routes/me_.security'
@@ -121,6 +122,11 @@ const MePointsRoute = MePointsRouteImport.update({
   path: '/me/points',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeProfileRoute = MeProfileRouteImport.update({
+  id: '/me_/profile',
+  path: '/me/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeRankingRoute = MeRankingRouteImport.update({
   id: '/me_/ranking',
   path: '/me/ranking',
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/me/favorites': typeof MeFavoritesRoute
   '/me/invites': typeof MeInvitesRoute
   '/me/points': typeof MePointsRoute
+  '/me/profile': typeof MeProfileRoute
   '/me/ranking': typeof MeRankingRoute
   '/me/reports': typeof MeReportsRoute
   '/me/security': typeof MeSecurityRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/me/favorites': typeof MeFavoritesRoute
   '/me/invites': typeof MeInvitesRoute
   '/me/points': typeof MePointsRoute
+  '/me/profile': typeof MeProfileRoute
   '/me/ranking': typeof MeRankingRoute
   '/me/reports': typeof MeReportsRoute
   '/me/security': typeof MeSecurityRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/me_/favorites': typeof MeFavoritesRoute
   '/me_/invites': typeof MeInvitesRoute
   '/me_/points': typeof MePointsRoute
+  '/me_/profile': typeof MeProfileRoute
   '/me_/ranking': typeof MeRankingRoute
   '/me_/reports': typeof MeReportsRoute
   '/me_/security': typeof MeSecurityRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/me/favorites'
     | '/me/invites'
     | '/me/points'
+    | '/me/profile'
     | '/me/ranking'
     | '/me/reports'
     | '/me/security'
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/me/favorites'
     | '/me/invites'
     | '/me/points'
+    | '/me/profile'
     | '/me/ranking'
     | '/me/reports'
     | '/me/security'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/me_/favorites'
     | '/me_/invites'
     | '/me_/points'
+    | '/me_/profile'
     | '/me_/ranking'
     | '/me_/reports'
     | '/me_/security'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   MeFavoritesRoute: typeof MeFavoritesRoute
   MeInvitesRoute: typeof MeInvitesRoute
   MePointsRoute: typeof MePointsRoute
+  MeProfileRoute: typeof MeProfileRoute
   MeRankingRoute: typeof MeRankingRoute
   MeReportsRoute: typeof MeReportsRoute
   MeSecurityRoute: typeof MeSecurityRoute
@@ -505,6 +518,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MePointsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me_/profile': {
+      id: '/me_/profile'
+      path: '/me/profile'
+      fullPath: '/me/profile'
+      preLoaderRoute: typeof MeProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/me_/ranking': {
       id: '/me_/ranking'
       path: '/me/ranking'
@@ -588,6 +608,7 @@ const rootRouteChildren: RootRouteChildren = {
   MeFavoritesRoute: MeFavoritesRoute,
   MeInvitesRoute: MeInvitesRoute,
   MePointsRoute: MePointsRoute,
+  MeProfileRoute: MeProfileRoute,
   MeRankingRoute: MeRankingRoute,
   MeReportsRoute: MeReportsRoute,
   MeSecurityRoute: MeSecurityRoute,

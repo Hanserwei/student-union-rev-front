@@ -1,31 +1,28 @@
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import type { components } from "@student-union/api-client";
 import { Button, FieldError } from "@student-union/ui";
 import { useForm } from "@tanstack/react-form";
-import { Link } from "@tanstack/react-router";
-import { type ReactElement, useRef, useState } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { type ReactElement, useRef, useState, useSyncExternalStore } from "react";
 import { CoverImage } from "../../../lib/cover-image";
 import { AccountInput } from "./account-input";
 import { registerSchema } from "./account-schemas";
 import { ActionError } from "./action-error";
 import { fieldIssues, issueText } from "./field-issues";
-import type { readTelegram } from "./pending-telegram";
+import { readTelegram, subscribeTelegram } from "./pending-telegram";
+import { RegistrationTurnstile } from "./registration-turnstile";
 import { useAuthSession } from "./use-auth-session";
 
 interface RegisterFormProps {
   redirect?: string | undefined;
   inviteCode?: string | undefined;
-  pending: ReturnType<typeof readTelegram>;
   challenge: components["schemas"]["RegistrationChallenge"];
 }
 
-export function RegisterForm({
-  redirect,
-  inviteCode,
-  challenge,
-  pending,
-}: RegisterFormProps): ReactElement {
+export function RegisterForm({ redirect, inviteCode, challenge }: RegisterFormProps): ReactElement {
   const { write, finish } = useAuthSession(redirect);
+  const flow = useLocation({ select: (location) => location.state.telegramRegistration });
+  const pending = useSyncExternalStore(subscribeTelegram, () => readTelegram(flow));
   const widget = useRef<TurnstileInstance>(undefined);
   const [error, setError] = useState<unknown>();
   const [challengeHint, setChallengeHint] = useState("");
@@ -36,7 +33,7 @@ export function RegisterForm({
       confirmPassword: "",
       inviteCode: inviteCode ?? "",
       captchaToken: "",
-      pendingTelegramToken: pending?.pendingTelegramToken ?? "",
+      pendingTelegramToken: "",
     },
     validators: { onSubmit: registerSchema },
     onSubmit: async ({ value, formApi }) => {
@@ -45,6 +42,8 @@ export function RegisterForm({
         formApi.setErrorMap({ onSubmit: { fields: { captchaToken: "请先完成人机验证" } } });
         return;
       }
+      // 另一标签页可能已切换账号；提交时再读取，避免沿用表单挂载时的旧凭据。
+      const token = readTelegram(flow)?.pendingTelegramToken;
       try {
         await write((client) =>
           client.POST("/api/v1/public/auth/register", {
@@ -54,9 +53,7 @@ export function RegisterForm({
               confirmPassword: value.confirmPassword,
               ...(value.inviteCode.trim() && { inviteCode: value.inviteCode.trim() }),
               ...(challenge.enabled && { captchaToken: value.captchaToken }),
-              ...(value.pendingTelegramToken && {
-                pendingTelegramToken: value.pendingTelegramToken,
-              }),
+              ...(token && { pendingTelegramToken: token }),
             },
           }),
         );
@@ -85,13 +82,13 @@ export function RegisterForm({
       >
         <form.Field name="pendingTelegramToken">
           {(field) =>
-            field.state.value && (
+            pending?.pendingTelegramToken && (
               <div className="grid gap-2">
                 <div className="flex min-w-0 items-center gap-3 rounded-lg bg-muted p-3">
-                  <CoverImage src={pending?.avatarUrl} className="size-11 rounded-full" />
+                  <CoverImage src={pending.avatarUrl} className="size-11 rounded-full" />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">
-                      {pending?.displayName || "Telegram 用户"}
+                      {pending.displayName || "Telegram 用户"}
                     </p>
                     <p className="text-sm text-muted-foreground">注册后将绑定此 Telegram 账号</p>
                   </div>
@@ -124,7 +121,8 @@ export function RegisterForm({
             challenge.enabled &&
             challenge.siteKey && (
               <div className="grid gap-2">
-                <Turnstile
+                <RegistrationTurnstile
+                  chinaEndpoint={challenge.chinaEndpoint}
                   ref={widget}
                   siteKey={challenge.siteKey}
                   aria-label="人机验证"
@@ -148,9 +146,6 @@ export function RegisterForm({
                   onError={() => {
                     field.handleChange("");
                     setChallengeHint("验证服务暂时不可用，正在重试。");
-                  }}
-                  scriptOptions={{
-                    onError: () => setChallengeHint("验证服务未能加载，请刷新页面重试。"),
                   }}
                 />
                 {challengeHint && (
