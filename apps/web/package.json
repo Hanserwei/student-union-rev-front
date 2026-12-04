@@ -13,12 +13,16 @@
   },
   "dependencies": {
     "@student-union/api-client": "workspace:*",
+    "@student-union/domain": "workspace:*",
     "@student-union/ui": "workspace:*",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "sonner": "catalog:",
+    "yet-another-react-lightbox": "catalog:",
     "zod": "catalog:",
     "zustand": "catalog:"
   },

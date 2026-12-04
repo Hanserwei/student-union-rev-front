@@ -1,40 +1,91 @@
 import { Button, Toaster } from "@student-union/ui";
-import { Link, Outlet } from "@tanstack/react-router";
-import { Layers2, Moon, Sun } from "lucide-react";
+import { Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
+import { ArrowLeft, Moon, Search, Sun } from "lucide-react";
 import { type ReactElement, useLayoutEffect } from "react";
+import { CityPicker } from "../features/regions";
 import { useTheme } from "../lib/theme";
+import { MainNavigation } from "./main-navigation";
+
+const topLevelNames = new Map([
+  ["/", "车库"],
+  ["/collections", "专区"],
+  ["/discover", "发现"],
+  ["/me", "我的"],
+]);
+const secondaryNames = new Map([
+  ["search", "搜索档案"],
+  ["listings", "档案详情"],
+  ["reports", "公开报告"],
+  ["collections", "专区详情"],
+  ["announcements", "公告详情"],
+  ["entertainments", "娱乐详情"],
+  ["debug", "连接检测"],
+]);
 
 export function WebShell(): ReactElement {
   const { theme, toggleTheme } = useTheme();
+  const router = useRouter();
+  const pathname = useLocation({
+    select: (location) => location.pathname.replace(/\/$/, "") || "/",
+  });
+  const primary = topLevelNames.has(pathname);
+  const wide = primary || pathname === "/search" || pathname.startsWith("/collections/");
+  const title =
+    topLevelNames.get(pathname) ?? secondaryNames.get(pathname.split("/")[1] ?? "") ?? "页面";
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  const dark = theme === "dark";
+    document.title = `${title} · Student Union`;
+  }, [theme, title]);
   return (
     <div className="min-h-dvh bg-background text-foreground">
-      <header className="border-b border-border">
-        <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-10">
-          <Link to="/" className="flex items-center gap-3 font-semibold tracking-tight">
-            <span className="brand-mark">
-              <Layers2 aria-hidden="true" size={22} />
-            </span>
-            <span lang="en" className="text-lg">
-              Student Union
-            </span>
-          </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={dark ? "切换为亮色" : "切换为暗色"}
-          >
-            {dark ? <Sun aria-hidden="true" size={19} /> : <Moon aria-hidden="true" size={19} />}
-          </Button>
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-13 max-w-5xl items-center justify-between gap-2 px-3.5 sm:px-6">
+          {primary ? (
+            <CityPicker />
+          ) : (
+            <div className="flex min-w-0 items-center gap-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="返回"
+                onClick={() => {
+                  if (router.history.canGoBack()) router.history.back();
+                  else void router.navigate({ to: "/" });
+                }}
+              >
+                <ArrowLeft size={19} />
+              </Button>
+              <span className="truncate text-base font-semibold">{title}</span>
+            </div>
+          )}
+          <MainNavigation />
+          {primary && (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/search"
+                aria-label="搜索档案"
+                className="grid size-11 place-items-center rounded-lg hover:bg-accent active:bg-accent"
+              >
+                <Search size={19} />
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "切换为亮色" : "切换为暗色"}
+              >
+                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </Button>
+            </div>
+          )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-10 md:py-16">
+      <main
+        className={`mx-auto min-w-0 px-3.5 pt-4 sm:px-6 md:pt-6 ${wide ? "max-w-5xl" : "max-w-2xl"} ${primary ? "pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-10" : "pb-[calc(2rem+env(safe-area-inset-bottom))]"}`}
+      >
         <Outlet />
       </main>
+      {primary && <MainNavigation mobile />}
       <Toaster theme={theme} />
     </div>
   );

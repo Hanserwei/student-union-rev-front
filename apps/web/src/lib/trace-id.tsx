@@ -14,7 +14,9 @@ export function TraceId({ value }: { value: string }): ReactElement {
   }
   return (
     <div className="grid w-fit max-w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
-      <code className="min-w-0 text-xs wrap-anywhere sm:text-sm">{value}</code>
+      <code className="min-w-0 font-mono text-xs tabular-nums wrap-anywhere sm:text-sm">
+        {value}
+      </code>
       <Button size="icon" variant="ghost" aria-label="复制追踪编号" onClick={copy}>
         <Copy aria-hidden="true" size={15} />
       </Button>

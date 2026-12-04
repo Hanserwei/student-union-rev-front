@@ -20,6 +20,8 @@
   --accent-foreground: oklch(0.334 0.08 251);
   --destructive: oklch(0.5 0.183 26);
   --destructive-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.5 0.105 68);
+  --warning-foreground: oklch(0.99 0.008 80);
   --success: oklch(0.447 0.101 164);
   --border: oklch(0.879 0.014 250);
   --input: oklch(0.747 0.025 250);
@@ -48,6 +50,8 @@
   --accent-foreground: oklch(0.883 0.057 250);
   --destructive: oklch(0.719 0.159 26);
   --destructive-foreground: oklch(0.17 0.024 26);
+  --warning: oklch(0.81 0.13 76);
+  --warning-foreground: oklch(0.21 0.036 56);
   --success: oklch(0.759 0.131 160);
   --border: oklch(0.36 0.024 250);
   --input: oklch(0.542 0.03 250);
@@ -78,6 +82,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -88,8 +94,18 @@
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

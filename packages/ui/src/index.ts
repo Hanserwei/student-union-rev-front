@@ -1,5 +1,7 @@
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 
 export { Badge } from "./components/ui/badge";
 export { Button } from "./components/ui/button";
@@ -40,3 +42,22 @@ export const DrawerTitle = DrawerPrimitive.Title;
 export const DrawerDescription = DrawerPrimitive.Description;
 /** 关闭当前抽屉并将焦点还给触发器。 */
 export const DrawerClose = DrawerPrimitive.Close;
+
+/** 分段导航状态根，支持通过 value 与 URL 同步。 */
+export const Tabs = TabsPrimitive.Root;
+/** 标签列表管理方向键和焦点移动。 */
+export const TabsList = TabsPrimitive.List;
+/** 单个标签以 value 与内容面板配对，支持 render 组合。 */
+export const TabsTab = TabsPrimitive.Tab;
+/** 仅挂载当前激活标签对应的内容。 */
+export const TabsPanel = TabsPrimitive.Panel;
+/** 折叠组状态根，支持通过 value 恢复展开项。 */
+export const Accordion = AccordionPrimitive.Root;
+/** 每项使用稳定的 value，便于定位与分享。 */
+export const AccordionItem = AccordionPrimitive.Item;
+/** 标题包裹触发器，保留语义层级。 */
+export const AccordionHeader = AccordionPrimitive.Header;
+/** 展开按钮自动关联内容与键盘行为。 */
+export const AccordionTrigger = AccordionPrimitive.Trigger;
+/** 与同一项的展开按钮关联的内容区。 */
+export const AccordionPanel = AccordionPrimitive.Panel;

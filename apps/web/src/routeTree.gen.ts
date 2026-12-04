@@ -4,33 +4,181 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DiscoverRouteImport } from './routes/discover'
+import { Route as MeRouteImport } from './routes/me'
+import { Route as SearchRouteImport } from './routes/search'
+import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
+import { Route as CollectionsIndexRouteImport } from './routes/collections.index'
+import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
+import { Route as DebugConnectivityRouteImport } from './routes/debug.connectivity'
+import { Route as EntertainmentsIdRouteImport } from './routes/entertainments.$id'
+import { Route as ListingsDisplayCodeRouteImport } from './routes/listings.$displayCode'
+import { Route as ReportsReportIdRouteImport } from './routes/reports.$reportId'
+import { Route as ListingsLegacyCityCodeDisplayCodeRouteImport } from './routes/listings.legacy.$cityCode.$displayCode'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnouncementsIdRoute = AnnouncementsIdRouteImport.update({
+  id: '/announcements/$id',
+  path: '/announcements/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
+  id: '/collections/',
+  path: '/collections/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsSlugRoute = CollectionsSlugRouteImport.update({
+  id: '/collections/$slug',
+  path: '/collections/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DebugConnectivityRoute = DebugConnectivityRouteImport.update({
+  id: '/debug/connectivity',
+  path: '/debug/connectivity',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntertainmentsIdRoute = EntertainmentsIdRouteImport.update({
+  id: '/entertainments/$id',
+  path: '/entertainments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListingsDisplayCodeRoute = ListingsDisplayCodeRouteImport.update({
+  id: '/listings/$displayCode',
+  path: '/listings/$displayCode',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsReportIdRoute = ReportsReportIdRouteImport.update({
+  id: '/reports/$reportId',
+  path: '/reports/$reportId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListingsLegacyCityCodeDisplayCodeRoute =
+  ListingsLegacyCityCodeDisplayCodeRouteImport.update({
+    id: '/listings/legacy/$cityCode/$displayCode',
+    path: '/listings/legacy/$cityCode/$displayCode',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/discover': typeof DiscoverRoute
+  '/me': typeof MeRoute
+  '/search': typeof SearchRoute
+  '/announcements/$id': typeof AnnouncementsIdRoute
+  '/collections/$slug': typeof CollectionsSlugRoute
+  '/debug/connectivity': typeof DebugConnectivityRoute
+  '/entertainments/$id': typeof EntertainmentsIdRoute
+  '/listings/$displayCode': typeof ListingsDisplayCodeRoute
+  '/reports/$reportId': typeof ReportsReportIdRoute
+  '/collections/': typeof CollectionsIndexRoute
+  '/listings/legacy/$cityCode/$displayCode': typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/discover': typeof DiscoverRoute
+  '/me': typeof MeRoute
+  '/search': typeof SearchRoute
+  '/announcements/$id': typeof AnnouncementsIdRoute
+  '/collections/$slug': typeof CollectionsSlugRoute
+  '/debug/connectivity': typeof DebugConnectivityRoute
+  '/entertainments/$id': typeof EntertainmentsIdRoute
+  '/listings/$displayCode': typeof ListingsDisplayCodeRoute
+  '/reports/$reportId': typeof ReportsReportIdRoute
+  '/collections': typeof CollectionsIndexRoute
+  '/listings/legacy/$cityCode/$displayCode': typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/discover': typeof DiscoverRoute
+  '/me': typeof MeRoute
+  '/search': typeof SearchRoute
+  '/announcements/$id': typeof AnnouncementsIdRoute
+  '/collections/$slug': typeof CollectionsSlugRoute
+  '/debug/connectivity': typeof DebugConnectivityRoute
+  '/entertainments/$id': typeof EntertainmentsIdRoute
+  '/listings/$displayCode': typeof ListingsDisplayCodeRoute
+  '/reports/$reportId': typeof ReportsReportIdRoute
+  '/collections/': typeof CollectionsIndexRoute
+  '/listings/legacy/$cityCode/$displayCode': typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/discover'
+    | '/me'
+    | '/search'
+    | '/announcements/$id'
+    | '/collections/$slug'
+    | '/debug/connectivity'
+    | '/entertainments/$id'
+    | '/listings/$displayCode'
+    | '/reports/$reportId'
+    | '/collections/'
+    | '/listings/legacy/$cityCode/$displayCode'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/discover'
+    | '/me'
+    | '/search'
+    | '/announcements/$id'
+    | '/collections/$slug'
+    | '/debug/connectivity'
+    | '/entertainments/$id'
+    | '/listings/$displayCode'
+    | '/reports/$reportId'
+    | '/collections'
+    | '/listings/legacy/$cityCode/$displayCode'
+  id:
+    | '__root__'
+    | '/'
+    | '/discover'
+    | '/me'
+    | '/search'
+    | '/announcements/$id'
+    | '/collections/$slug'
+    | '/debug/connectivity'
+    | '/entertainments/$id'
+    | '/listings/$displayCode'
+    | '/reports/$reportId'
+    | '/collections/'
+    | '/listings/legacy/$cityCode/$displayCode'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DiscoverRoute: typeof DiscoverRoute
+  MeRoute: typeof MeRoute
+  SearchRoute: typeof SearchRoute
+  AnnouncementsIdRoute: typeof AnnouncementsIdRoute
+  CollectionsSlugRoute: typeof CollectionsSlugRoute
+  DebugConnectivityRoute: typeof DebugConnectivityRoute
+  EntertainmentsIdRoute: typeof EntertainmentsIdRoute
+  ListingsDisplayCodeRoute: typeof ListingsDisplayCodeRoute
+  ReportsReportIdRoute: typeof ReportsReportIdRoute
+  CollectionsIndexRoute: typeof CollectionsIndexRoute
+  ListingsLegacyCityCodeDisplayCodeRoute: typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -42,11 +190,100 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/announcements/$id': {
+      id: '/announcements/$id'
+      path: '/announcements/$id'
+      fullPath: '/announcements/$id'
+      preLoaderRoute: typeof AnnouncementsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/': {
+      id: '/collections/'
+      path: '/collections'
+      fullPath: '/collections/'
+      preLoaderRoute: typeof CollectionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$slug': {
+      id: '/collections/$slug'
+      path: '/collections/$slug'
+      fullPath: '/collections/$slug'
+      preLoaderRoute: typeof CollectionsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/debug/connectivity': {
+      id: '/debug/connectivity'
+      path: '/debug/connectivity'
+      fullPath: '/debug/connectivity'
+      preLoaderRoute: typeof DebugConnectivityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entertainments/$id': {
+      id: '/entertainments/$id'
+      path: '/entertainments/$id'
+      fullPath: '/entertainments/$id'
+      preLoaderRoute: typeof EntertainmentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listings/$displayCode': {
+      id: '/listings/$displayCode'
+      path: '/listings/$displayCode'
+      fullPath: '/listings/$displayCode'
+      preLoaderRoute: typeof ListingsDisplayCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports/$reportId': {
+      id: '/reports/$reportId'
+      path: '/reports/$reportId'
+      fullPath: '/reports/$reportId'
+      preLoaderRoute: typeof ReportsReportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/listings/legacy/$cityCode/$displayCode': {
+      id: '/listings/legacy/$cityCode/$displayCode'
+      path: '/listings/legacy/$cityCode/$displayCode'
+      fullPath: '/listings/legacy/$cityCode/$displayCode'
+      preLoaderRoute: typeof ListingsLegacyCityCodeDisplayCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DiscoverRoute: DiscoverRoute,
+  MeRoute: MeRoute,
+  SearchRoute: SearchRoute,
+  AnnouncementsIdRoute: AnnouncementsIdRoute,
+  CollectionsSlugRoute: CollectionsSlugRoute,
+  DebugConnectivityRoute: DebugConnectivityRoute,
+  EntertainmentsIdRoute: EntertainmentsIdRoute,
+  ListingsDisplayCodeRoute: ListingsDisplayCodeRoute,
+  ReportsReportIdRoute: ReportsReportIdRoute,
+  CollectionsIndexRoute: CollectionsIndexRoute,
+  ListingsLegacyCityCodeDisplayCodeRoute:
+    ListingsLegacyCityCodeDisplayCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

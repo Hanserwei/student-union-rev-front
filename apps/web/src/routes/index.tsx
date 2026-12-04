@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { ConnectivityPage } from "../features/connectivity";
-
-const contextSearch = z.object({ city: z.string().trim().min(1).optional().catch(undefined) });
+import { CollectionStrip } from "../features/collections";
+import { GaragePage, garageSchema } from "../features/listings";
+import { ActiveNotices } from "../features/regions";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search) => contextSearch.parse(search),
-  component: ConnectivityPage,
+  validateSearch: garageSchema,
+  component: () => (
+    <GaragePage>
+      <ActiveNotices />
+      <CollectionStrip />
+    </GaragePage>
+  ),
 });

@@ -1,39 +1,38 @@
-import { Button } from "@student-union/ui";
-import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
-import { RefreshCw } from "lucide-react";
+import { Button, Skeleton } from "@student-union/ui";
+import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
-import { HealthProbe } from "./health-probe";
-import { RegionsProbe } from "./regions-probe";
+import { useCityCode } from "../../../lib/city";
+import { publicQuery } from "../../../lib/public-api";
+import { QueryError } from "../../../lib/query-error";
+import { TraceId } from "../../../lib/trace-id";
 
 export function ConnectivityPage(): ReactElement {
-  const { city } = useSearch({ from: "/" });
-  const navigate = useNavigate({ from: "/" });
-  const queryClient = useQueryClient();
-  const checking = useIsFetching({ queryKey: ["probe"] }) > 0;
+  const ping = useQuery(
+    publicQuery(useCityCode(), ["ping"], async (client, signal) => {
+      const { data, response } = await client.GET("/api/v1/public/ping", { signal });
+      return {
+        data: {
+          service: data?.service,
+          city: data?.cityCode,
+          requestId: response.headers.get("X-Request-Id"),
+        },
+      };
+    }),
+  );
   return (
-    <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-5 sm:mb-10">
-        <div>
-          <p className="mb-3 text-sm text-muted-foreground">公开接口</p>
-          <h1 className="page-heading">连接概览</h1>
-        </div>
-        <Button
-          variant="outline"
-          disabled={checking}
-          onClick={() => void queryClient.invalidateQueries({ queryKey: ["probe"] })}
-        >
-          <RefreshCw aria-hidden="true" size={16} />
-          重新检测
-        </Button>
-      </div>
-      <div className="grid items-start gap-5 md:grid-cols-2">
-        <HealthProbe city={city} />
-        <RegionsProbe
-          city={city}
-          onCityChange={(value) => void navigate({ search: value ? { city: value } : {} })}
-        />
-      </div>
-    </>
+    <section className="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <h1 className="text-xl font-semibold">连接检测</h1>
+      {ping.isPending && <Skeleton className="h-12" />}
+      {ping.isError && <QueryError error={ping.error} retry={() => void ping.refetch()} />}
+      {ping.data && (
+        <>
+          <p>{[ping.data.service, ping.data.city].filter(Boolean).join(" · ")}</p>
+          {ping.data.requestId && <TraceId value={ping.data.requestId} />}
+          <Button variant="outline" onClick={() => void ping.refetch()}>
+            重新检测
+          </Button>
+        </>
+      )}
+    </section>
   );
 }
