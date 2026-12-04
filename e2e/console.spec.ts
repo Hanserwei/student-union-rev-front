@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { announcementId, consoleContentFixtures, memberId } from "./fixtures/console-content";
 import { consoleSession } from "./fixtures/console-session";
 
 async function confirmCompliance(page: Page, action: string): Promise<void> {
@@ -67,4 +68,64 @@ test("双标签页共享会话，登出后另一页应立即离开私有工作�
     await expect(tab.getByRole("heading", { name: "控制台登录" })).toBeVisible();
     await expect(tab.getByRole("navigation", { name: "工作台" })).toHaveCount(0);
   }
+});
+
+test("管理员编辑公告并校验预览后，可从会员治理进入目标审计并查看操作详情", async ({
+  page,
+  context,
+}) => {
+  await consoleSession(context);
+  await consoleContentFixtures(context);
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("operator");
+  await page.getByLabel("密码").fill("test-password");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+
+  await page.getByRole("link", { name: "公告管理", exact: true }).click();
+  await page.getByRole("link", { name: "夏季服务时间" }).click();
+  await expect(page).toHaveURL(new RegExp(announcementId));
+  const editor = page.getByRole("textbox", { name: "正文", exact: true });
+  await editor.fill("## 暑期开放安排");
+  await expect(page.getByRole("heading", { name: "暑期开放安排", level: 2 })).toBeVisible();
+  const saved = page.waitForResponse(
+    (r) => r.request().method() === "PUT" && r.url().includes(announcementId),
+  );
+  await page.getByRole("button", { name: "保存公告" }).click();
+  expect((await saved).ok()).toBe(true);
+
+  await page.getByRole("link", { name: "会员治理", exact: true }).click();
+  await page.getByRole("link", { name: "刘云" }).click();
+  await expect(page.getByRole("heading", { name: "治理操作" })).toBeVisible();
+  await page.getByRole("link", { name: "作为目标的审计" }).click();
+
+  await expect(page.getByLabel("目标 ID")).toHaveValue(memberId);
+  await page.getByLabel("动作", { exact: true }).fill("USER_ACTIVATED");
+  await page.getByRole("button", { name: "筛选", exact: true }).click();
+  await expect(page).toHaveURL(/action=USER_ACTIVATED/);
+  await page.getByRole("cell", { name: "按会员申请恢复账号" }).click();
+  await expect(page.getByRole("dialog", { name: "审计详情" })).toContainText(
+    '"accountStatus": "ACTIVE"',
+  );
+});
+
+test("窄屏公告编辑器在源码和预览间切换时保留草稿与输入区域", async ({ page, context }) => {
+  await consoleSession(context);
+  await consoleContentFixtures(context);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("operator");
+  await page.getByLabel("密码").fill("test-password");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await page.getByRole("link", { name: "公告管理", exact: true }).click();
+  await page.getByRole("link", { name: "夏季服务时间" }).click();
+
+  const editor = page.getByRole("textbox", { name: "正文", exact: true });
+  await editor.fill("## 迎新日程");
+  expect((await editor.boundingBox())?.height).toBeGreaterThanOrEqual(200);
+  await page.getByRole("tab", { name: "预览" }).click();
+  await expect(page.getByRole("heading", { name: "迎新日程" })).toBeVisible();
+  await expect(editor).toBeHidden();
+  await page.getByRole("tab", { name: "源码" }).click();
+  await expect(editor).toHaveText("## 迎新日程");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });

@@ -1,0 +1,57 @@
+import { adminClient } from "../../../lib/clients";
+import type { ContentKind } from "../schemas/kinds";
+import type { ContentRow } from "./queries";
+
+export type ContentAction = "status" | "pin" | "publish" | "unpublish";
+export function actionLabel(action: ContentAction, row: ContentRow): string {
+  switch (action) {
+    case "status":
+      return row.enabled ? "停用" : "启用";
+    case "pin":
+      return row.pinned ? "取消置顶" : "置顶";
+    case "publish":
+      return "发布";
+    case "unpublish":
+      return "下架";
+  }
+}
+export async function changeContent(
+  kind: ContentKind,
+  row: ContentRow,
+  action: ContentAction,
+  publishedAt: string | null,
+  pinOrder: number,
+): Promise<void> {
+  if (!row.id) throw new Error("缺少内容编号，请刷新。");
+  // 快捷操作固定用户打开确认框时看到的范围和版本，避免后台刷新将旧决定套用到新稿。
+  const params = { path: { id: row.id } },
+    body = { cityCode: row.city, expectedVersion: row.version };
+  switch (action) {
+    case "status":
+      await adminClient.fetch.PATCH("/api/v1/admin/content/notices/{id}/status", {
+        params,
+        body: { ...body, enabled: !row.enabled },
+      });
+      return;
+    case "pin":
+      await adminClient.fetch.PATCH("/api/v1/admin/content/announcements/{id}/pin", {
+        params,
+        body: { ...body, pinned: !row.pinned, pinOrder },
+      });
+      return;
+    case "publish":
+    case "unpublish":
+      if (kind === "notices") throw new Error("通知条仅支持启停。");
+      if (action === "publish" && kind !== "faqs") {
+        await adminClient.fetch.POST(`/api/v1/admin/content/${kind}/{id}/publish`, {
+          params,
+          body: { ...body, publishedAt },
+        });
+      } else {
+        await adminClient.fetch.POST(`/api/v1/admin/content/${kind}/{id}/${action}`, {
+          params,
+          body,
+        });
+      }
+  }
+}

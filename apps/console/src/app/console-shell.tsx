@@ -1,19 +1,26 @@
 import { Button } from "@student-union/ui";
 import { Link, useRouterState, useSearch } from "@tanstack/react-router";
 import {
+  Bell,
+  BookOpen,
   Building2,
+  CircleHelp,
   ClipboardCheck,
   Files,
   FolderOpen,
+  History,
   Layers2,
+  Link2,
   MapPinned,
   Moon,
+  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   Pin,
   ShieldCheck,
   Sun,
   Tags,
+  Users,
 } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { LogoutButton } from "../features/identity";
@@ -33,6 +40,18 @@ const adminItems = [
   { to: "/admin/reports", label: "全站报告置顶", icon: Pin },
 ] as const;
 
+const contentItems = [
+  { to: "/admin/content/notices", label: "通知条", icon: Bell },
+  { to: "/admin/content/announcements", label: "公告管理", icon: Newspaper },
+  { to: "/admin/content/entertainments", label: "娱乐文章", icon: BookOpen },
+  { to: "/admin/content/faqs", label: "FAQ 管理", icon: CircleHelp },
+] as const;
+const governanceItems = [
+  { to: "/admin/users", label: "会员治理", icon: Users },
+  { to: "/admin/referrals", label: "邀请台账", icon: Link2 },
+  { to: "/admin/audit-logs", label: "操作审计", icon: History },
+] as const;
+
 export function ConsoleShell({
   session,
   children,
@@ -47,16 +66,20 @@ export function ConsoleShell({
     ? [
         { title: "审核工作台", items: reviewItems },
         { title: "运营管理", items: adminItems },
+        { title: "内容管理", items: contentItems },
+        { title: "会员与安全", items: governanceItems },
       ]
     : [{ title: "审核工作台", items: reviewItems }];
   const path = useRouterState({ select: (s) => s.location.pathname });
   const search = useSearch({ strict: false });
-  const title = [...reviewItems, ...adminItems].find((item) => path.startsWith(item.to))?.label;
+  const title = [...reviewItems, ...adminItems, ...contentItems, ...governanceItems].find((item) =>
+    path.startsWith(item.to),
+  )?.label;
   return (
     <div className="min-h-dvh md:flex">
       <aside
         aria-label="工作台侧栏"
-        className={`border-b bg-card md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 md:flex-col md:border-r md:border-b-0 ${collapsed ? "md:w-16" : "md:w-52"}`}
+        className={`border-b border-border bg-card md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 md:flex-col md:border-r md:border-b-0 ${collapsed ? "md:w-16" : "md:w-52"}`}
       >
         <div className="flex items-center gap-3 px-4 py-4">
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
@@ -69,7 +92,7 @@ export function ConsoleShell({
         </div>
         <nav
           aria-label="工作台"
-          className="flex gap-3 overflow-x-auto px-2 pb-2 md:grid md:gap-5 md:pt-3"
+          className="flex gap-3 overflow-x-auto px-2 pb-2 md:grid md:min-h-0 md:gap-4 md:overflow-y-auto md:pt-3"
         >
           {groups.map(({ title, items }) => (
             <div key={title}>
@@ -110,7 +133,7 @@ export function ConsoleShell({
         </Button>
       </aside>
       <div className="min-w-0 grow">
-        <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b bg-card px-4 lg:px-7">
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 lg:px-7">
           <div className="flex items-center gap-2 text-sm">
             <Building2 size={16} className="text-muted-foreground" />
             工作台 <span className="text-muted-foreground">/</span> {title}

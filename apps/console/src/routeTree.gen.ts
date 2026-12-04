@@ -9,6 +9,8 @@ import { Route as AdminProbeRouteImport } from './routes/admin-probe'
 import { Route as ForbiddenRouteImport } from './routes/forbidden'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReviewRouteImport } from './routes/review'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin.audit-logs'
+import { Route as AdminReferralsRouteImport } from './routes/admin.referrals'
 import { Route as AdminRegionsRouteImport } from './routes/admin.regions'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminTagsRouteImport } from './routes/admin.tags'
@@ -20,8 +22,22 @@ import { Route as AdminCollectionsNewRouteImport } from './routes/admin.collecti
 import { Route as AdminListingsIndexRouteImport } from './routes/admin.listings.index'
 import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listings.$listingId'
 import { Route as AdminListingsNewRouteImport } from './routes/admin.listings.new'
+import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as ReviewListingsListingIdRouteImport } from './routes/review.listings_.$listingId'
 import { Route as ReviewReportsReportIdRouteImport } from './routes/review.reports_.$reportId'
+import { Route as AdminContentAnnouncementsIndexRouteImport } from './routes/admin.content.announcements.index'
+import { Route as AdminContentAnnouncementsIdRouteImport } from './routes/admin.content.announcements.$id'
+import { Route as AdminContentAnnouncementsNewRouteImport } from './routes/admin.content.announcements.new'
+import { Route as AdminContentEntertainmentsIndexRouteImport } from './routes/admin.content.entertainments.index'
+import { Route as AdminContentEntertainmentsIdRouteImport } from './routes/admin.content.entertainments.$id'
+import { Route as AdminContentEntertainmentsNewRouteImport } from './routes/admin.content.entertainments.new'
+import { Route as AdminContentFaqsIndexRouteImport } from './routes/admin.content.faqs.index'
+import { Route as AdminContentFaqsIdRouteImport } from './routes/admin.content.faqs.$id'
+import { Route as AdminContentFaqsNewRouteImport } from './routes/admin.content.faqs.new'
+import { Route as AdminContentNoticesIndexRouteImport } from './routes/admin.content.notices.index'
+import { Route as AdminContentNoticesIdRouteImport } from './routes/admin.content.notices.$id'
+import { Route as AdminContentNoticesNewRouteImport } from './routes/admin.content.notices.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +68,16 @@ const ReviewRoute = ReviewRouteImport.update({
   id: '/review',
   path: '/review',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminReferralsRoute = AdminReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminRegionsRoute = AdminRegionsRouteImport.update({
   id: '/regions',
@@ -109,6 +135,16 @@ const AdminListingsNewRoute = AdminListingsNewRouteImport.update({
   path: '/listings/new',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ReviewListingsListingIdRoute = ReviewListingsListingIdRouteImport.update({
   id: '/listings_/$listingId',
   path: '/listings/$listingId',
@@ -119,6 +155,73 @@ const ReviewReportsReportIdRoute = ReviewReportsReportIdRouteImport.update({
   path: '/reports/$reportId',
   getParentRoute: () => ReviewRoute,
 } as any)
+const AdminContentAnnouncementsIndexRoute =
+  AdminContentAnnouncementsIndexRouteImport.update({
+    id: '/content/announcements/',
+    path: '/content/announcements/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentAnnouncementsIdRoute =
+  AdminContentAnnouncementsIdRouteImport.update({
+    id: '/content/announcements/$id',
+    path: '/content/announcements/$id',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentAnnouncementsNewRoute =
+  AdminContentAnnouncementsNewRouteImport.update({
+    id: '/content/announcements/new',
+    path: '/content/announcements/new',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentEntertainmentsIndexRoute =
+  AdminContentEntertainmentsIndexRouteImport.update({
+    id: '/content/entertainments/',
+    path: '/content/entertainments/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentEntertainmentsIdRoute =
+  AdminContentEntertainmentsIdRouteImport.update({
+    id: '/content/entertainments/$id',
+    path: '/content/entertainments/$id',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentEntertainmentsNewRoute =
+  AdminContentEntertainmentsNewRouteImport.update({
+    id: '/content/entertainments/new',
+    path: '/content/entertainments/new',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentFaqsIndexRoute = AdminContentFaqsIndexRouteImport.update({
+  id: '/content/faqs/',
+  path: '/content/faqs/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentFaqsIdRoute = AdminContentFaqsIdRouteImport.update({
+  id: '/content/faqs/$id',
+  path: '/content/faqs/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentFaqsNewRoute = AdminContentFaqsNewRouteImport.update({
+  id: '/content/faqs/new',
+  path: '/content/faqs/new',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentNoticesIndexRoute =
+  AdminContentNoticesIndexRouteImport.update({
+    id: '/content/notices/',
+    path: '/content/notices/',
+    getParentRoute: () => AdminRoute,
+  } as any)
+const AdminContentNoticesIdRoute = AdminContentNoticesIdRouteImport.update({
+  id: '/content/notices/$id',
+  path: '/content/notices/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentNoticesNewRoute = AdminContentNoticesNewRouteImport.update({
+  id: '/content/notices/new',
+  path: '/content/notices/new',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -127,6 +230,8 @@ export interface FileRoutesByFullPath {
   '/forbidden': typeof ForbiddenRoute
   '/login': typeof LoginRoute
   '/review': typeof ReviewRouteWithChildren
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/regions': typeof AdminRegionsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/tags': typeof AdminTagsRoute
@@ -136,10 +241,24 @@ export interface FileRoutesByFullPath {
   '/admin/collections/new': typeof AdminCollectionsNewRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/listings/new': typeof AdminListingsNewRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/review/listings/$listingId': typeof ReviewListingsListingIdRoute
   '/review/reports/$reportId': typeof ReviewReportsReportIdRoute
   '/admin/collections/': typeof AdminCollectionsIndexRoute
   '/admin/listings/': typeof AdminListingsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/admin/content/announcements/$id': typeof AdminContentAnnouncementsIdRoute
+  '/admin/content/announcements/new': typeof AdminContentAnnouncementsNewRoute
+  '/admin/content/entertainments/$id': typeof AdminContentEntertainmentsIdRoute
+  '/admin/content/entertainments/new': typeof AdminContentEntertainmentsNewRoute
+  '/admin/content/faqs/$id': typeof AdminContentFaqsIdRoute
+  '/admin/content/faqs/new': typeof AdminContentFaqsNewRoute
+  '/admin/content/notices/$id': typeof AdminContentNoticesIdRoute
+  '/admin/content/notices/new': typeof AdminContentNoticesNewRoute
+  '/admin/content/announcements/': typeof AdminContentAnnouncementsIndexRoute
+  '/admin/content/entertainments/': typeof AdminContentEntertainmentsIndexRoute
+  '/admin/content/faqs/': typeof AdminContentFaqsIndexRoute
+  '/admin/content/notices/': typeof AdminContentNoticesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -148,6 +267,8 @@ export interface FileRoutesByTo {
   '/forbidden': typeof ForbiddenRoute
   '/login': typeof LoginRoute
   '/review': typeof ReviewRouteWithChildren
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/regions': typeof AdminRegionsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/tags': typeof AdminTagsRoute
@@ -157,10 +278,24 @@ export interface FileRoutesByTo {
   '/admin/collections/new': typeof AdminCollectionsNewRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/listings/new': typeof AdminListingsNewRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/review/listings/$listingId': typeof ReviewListingsListingIdRoute
   '/review/reports/$reportId': typeof ReviewReportsReportIdRoute
   '/admin/collections': typeof AdminCollectionsIndexRoute
   '/admin/listings': typeof AdminListingsIndexRoute
+  '/admin/users': typeof AdminUsersIndexRoute
+  '/admin/content/announcements/$id': typeof AdminContentAnnouncementsIdRoute
+  '/admin/content/announcements/new': typeof AdminContentAnnouncementsNewRoute
+  '/admin/content/entertainments/$id': typeof AdminContentEntertainmentsIdRoute
+  '/admin/content/entertainments/new': typeof AdminContentEntertainmentsNewRoute
+  '/admin/content/faqs/$id': typeof AdminContentFaqsIdRoute
+  '/admin/content/faqs/new': typeof AdminContentFaqsNewRoute
+  '/admin/content/notices/$id': typeof AdminContentNoticesIdRoute
+  '/admin/content/notices/new': typeof AdminContentNoticesNewRoute
+  '/admin/content/announcements': typeof AdminContentAnnouncementsIndexRoute
+  '/admin/content/entertainments': typeof AdminContentEntertainmentsIndexRoute
+  '/admin/content/faqs': typeof AdminContentFaqsIndexRoute
+  '/admin/content/notices': typeof AdminContentNoticesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -170,6 +305,8 @@ export interface FileRoutesById {
   '/forbidden': typeof ForbiddenRoute
   '/login': typeof LoginRoute
   '/review': typeof ReviewRouteWithChildren
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/referrals': typeof AdminReferralsRoute
   '/admin/regions': typeof AdminRegionsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/tags': typeof AdminTagsRoute
@@ -179,10 +316,24 @@ export interface FileRoutesById {
   '/admin/collections/new': typeof AdminCollectionsNewRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
   '/admin/listings/new': typeof AdminListingsNewRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/review/listings_/$listingId': typeof ReviewListingsListingIdRoute
   '/review/reports_/$reportId': typeof ReviewReportsReportIdRoute
   '/admin/collections/': typeof AdminCollectionsIndexRoute
   '/admin/listings/': typeof AdminListingsIndexRoute
+  '/admin/users/': typeof AdminUsersIndexRoute
+  '/admin/content/announcements/$id': typeof AdminContentAnnouncementsIdRoute
+  '/admin/content/announcements/new': typeof AdminContentAnnouncementsNewRoute
+  '/admin/content/entertainments/$id': typeof AdminContentEntertainmentsIdRoute
+  '/admin/content/entertainments/new': typeof AdminContentEntertainmentsNewRoute
+  '/admin/content/faqs/$id': typeof AdminContentFaqsIdRoute
+  '/admin/content/faqs/new': typeof AdminContentFaqsNewRoute
+  '/admin/content/notices/$id': typeof AdminContentNoticesIdRoute
+  '/admin/content/notices/new': typeof AdminContentNoticesNewRoute
+  '/admin/content/announcements/': typeof AdminContentAnnouncementsIndexRoute
+  '/admin/content/entertainments/': typeof AdminContentEntertainmentsIndexRoute
+  '/admin/content/faqs/': typeof AdminContentFaqsIndexRoute
+  '/admin/content/notices/': typeof AdminContentNoticesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -193,6 +344,8 @@ export interface FileRouteTypes {
     | '/forbidden'
     | '/login'
     | '/review'
+    | '/admin/audit-logs'
+    | '/admin/referrals'
     | '/admin/regions'
     | '/admin/reports'
     | '/admin/tags'
@@ -202,10 +355,24 @@ export interface FileRouteTypes {
     | '/admin/collections/new'
     | '/admin/listings/$listingId'
     | '/admin/listings/new'
+    | '/admin/users/$userId'
     | '/review/listings/$listingId'
     | '/review/reports/$reportId'
     | '/admin/collections/'
     | '/admin/listings/'
+    | '/admin/users/'
+    | '/admin/content/announcements/$id'
+    | '/admin/content/announcements/new'
+    | '/admin/content/entertainments/$id'
+    | '/admin/content/entertainments/new'
+    | '/admin/content/faqs/$id'
+    | '/admin/content/faqs/new'
+    | '/admin/content/notices/$id'
+    | '/admin/content/notices/new'
+    | '/admin/content/announcements/'
+    | '/admin/content/entertainments/'
+    | '/admin/content/faqs/'
+    | '/admin/content/notices/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -214,6 +381,8 @@ export interface FileRouteTypes {
     | '/forbidden'
     | '/login'
     | '/review'
+    | '/admin/audit-logs'
+    | '/admin/referrals'
     | '/admin/regions'
     | '/admin/reports'
     | '/admin/tags'
@@ -223,10 +392,24 @@ export interface FileRouteTypes {
     | '/admin/collections/new'
     | '/admin/listings/$listingId'
     | '/admin/listings/new'
+    | '/admin/users/$userId'
     | '/review/listings/$listingId'
     | '/review/reports/$reportId'
     | '/admin/collections'
     | '/admin/listings'
+    | '/admin/users'
+    | '/admin/content/announcements/$id'
+    | '/admin/content/announcements/new'
+    | '/admin/content/entertainments/$id'
+    | '/admin/content/entertainments/new'
+    | '/admin/content/faqs/$id'
+    | '/admin/content/faqs/new'
+    | '/admin/content/notices/$id'
+    | '/admin/content/notices/new'
+    | '/admin/content/announcements'
+    | '/admin/content/entertainments'
+    | '/admin/content/faqs'
+    | '/admin/content/notices'
   id:
     | '__root__'
     | '/'
@@ -235,6 +418,8 @@ export interface FileRouteTypes {
     | '/forbidden'
     | '/login'
     | '/review'
+    | '/admin/audit-logs'
+    | '/admin/referrals'
     | '/admin/regions'
     | '/admin/reports'
     | '/admin/tags'
@@ -244,10 +429,24 @@ export interface FileRouteTypes {
     | '/admin/collections/new'
     | '/admin/listings/$listingId'
     | '/admin/listings/new'
+    | '/admin/users/$userId'
     | '/review/listings_/$listingId'
     | '/review/reports_/$reportId'
     | '/admin/collections/'
     | '/admin/listings/'
+    | '/admin/users/'
+    | '/admin/content/announcements/$id'
+    | '/admin/content/announcements/new'
+    | '/admin/content/entertainments/$id'
+    | '/admin/content/entertainments/new'
+    | '/admin/content/faqs/$id'
+    | '/admin/content/faqs/new'
+    | '/admin/content/notices/$id'
+    | '/admin/content/notices/new'
+    | '/admin/content/announcements/'
+    | '/admin/content/entertainments/'
+    | '/admin/content/faqs/'
+    | '/admin/content/notices/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -302,6 +501,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/review'
       preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/referrals': {
+      id: '/admin/referrals'
+      path: '/referrals'
+      fullPath: '/admin/referrals'
+      preLoaderRoute: typeof AdminReferralsRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/regions': {
       id: '/admin/regions'
@@ -380,6 +593,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminListingsNewRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/users/': {
+      id: '/admin/users/'
+      path: '/users'
+      fullPath: '/admin/users/'
+      preLoaderRoute: typeof AdminUsersIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/review/listings_/$listingId': {
       id: '/review/listings_/$listingId'
       path: '/listings/$listingId'
@@ -394,10 +621,96 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewReportsReportIdRouteImport
       parentRoute: typeof ReviewRoute
     }
+    '/admin/content/announcements/': {
+      id: '/admin/content/announcements/'
+      path: '/content/announcements'
+      fullPath: '/admin/content/announcements/'
+      preLoaderRoute: typeof AdminContentAnnouncementsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/announcements/$id': {
+      id: '/admin/content/announcements/$id'
+      path: '/content/announcements/$id'
+      fullPath: '/admin/content/announcements/$id'
+      preLoaderRoute: typeof AdminContentAnnouncementsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/announcements/new': {
+      id: '/admin/content/announcements/new'
+      path: '/content/announcements/new'
+      fullPath: '/admin/content/announcements/new'
+      preLoaderRoute: typeof AdminContentAnnouncementsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/entertainments/': {
+      id: '/admin/content/entertainments/'
+      path: '/content/entertainments'
+      fullPath: '/admin/content/entertainments/'
+      preLoaderRoute: typeof AdminContentEntertainmentsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/entertainments/$id': {
+      id: '/admin/content/entertainments/$id'
+      path: '/content/entertainments/$id'
+      fullPath: '/admin/content/entertainments/$id'
+      preLoaderRoute: typeof AdminContentEntertainmentsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/entertainments/new': {
+      id: '/admin/content/entertainments/new'
+      path: '/content/entertainments/new'
+      fullPath: '/admin/content/entertainments/new'
+      preLoaderRoute: typeof AdminContentEntertainmentsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/faqs/': {
+      id: '/admin/content/faqs/'
+      path: '/content/faqs'
+      fullPath: '/admin/content/faqs/'
+      preLoaderRoute: typeof AdminContentFaqsIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/faqs/$id': {
+      id: '/admin/content/faqs/$id'
+      path: '/content/faqs/$id'
+      fullPath: '/admin/content/faqs/$id'
+      preLoaderRoute: typeof AdminContentFaqsIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/faqs/new': {
+      id: '/admin/content/faqs/new'
+      path: '/content/faqs/new'
+      fullPath: '/admin/content/faqs/new'
+      preLoaderRoute: typeof AdminContentFaqsNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/notices/': {
+      id: '/admin/content/notices/'
+      path: '/content/notices'
+      fullPath: '/admin/content/notices/'
+      preLoaderRoute: typeof AdminContentNoticesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/notices/$id': {
+      id: '/admin/content/notices/$id'
+      path: '/content/notices/$id'
+      fullPath: '/admin/content/notices/$id'
+      preLoaderRoute: typeof AdminContentNoticesIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/notices/new': {
+      id: '/admin/content/notices/new'
+      path: '/content/notices/new'
+      fullPath: '/admin/content/notices/new'
+      preLoaderRoute: typeof AdminContentNoticesNewRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminReferralsRoute: typeof AdminReferralsRoute
   AdminRegionsRoute: typeof AdminRegionsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminTagsRoute: typeof AdminTagsRoute
@@ -405,11 +718,27 @@ interface AdminRouteChildren {
   AdminCollectionsNewRoute: typeof AdminCollectionsNewRoute
   AdminListingsListingIdRoute: typeof AdminListingsListingIdRoute
   AdminListingsNewRoute: typeof AdminListingsNewRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminCollectionsIndexRoute: typeof AdminCollectionsIndexRoute
   AdminListingsIndexRoute: typeof AdminListingsIndexRoute
+  AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+  AdminContentAnnouncementsIdRoute: typeof AdminContentAnnouncementsIdRoute
+  AdminContentAnnouncementsNewRoute: typeof AdminContentAnnouncementsNewRoute
+  AdminContentEntertainmentsIdRoute: typeof AdminContentEntertainmentsIdRoute
+  AdminContentEntertainmentsNewRoute: typeof AdminContentEntertainmentsNewRoute
+  AdminContentFaqsIdRoute: typeof AdminContentFaqsIdRoute
+  AdminContentFaqsNewRoute: typeof AdminContentFaqsNewRoute
+  AdminContentNoticesIdRoute: typeof AdminContentNoticesIdRoute
+  AdminContentNoticesNewRoute: typeof AdminContentNoticesNewRoute
+  AdminContentAnnouncementsIndexRoute: typeof AdminContentAnnouncementsIndexRoute
+  AdminContentEntertainmentsIndexRoute: typeof AdminContentEntertainmentsIndexRoute
+  AdminContentFaqsIndexRoute: typeof AdminContentFaqsIndexRoute
+  AdminContentNoticesIndexRoute: typeof AdminContentNoticesIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminReferralsRoute: AdminReferralsRoute,
   AdminRegionsRoute: AdminRegionsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminTagsRoute: AdminTagsRoute,
@@ -417,8 +746,22 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCollectionsNewRoute: AdminCollectionsNewRoute,
   AdminListingsListingIdRoute: AdminListingsListingIdRoute,
   AdminListingsNewRoute: AdminListingsNewRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminCollectionsIndexRoute: AdminCollectionsIndexRoute,
   AdminListingsIndexRoute: AdminListingsIndexRoute,
+  AdminUsersIndexRoute: AdminUsersIndexRoute,
+  AdminContentAnnouncementsIdRoute: AdminContentAnnouncementsIdRoute,
+  AdminContentAnnouncementsNewRoute: AdminContentAnnouncementsNewRoute,
+  AdminContentEntertainmentsIdRoute: AdminContentEntertainmentsIdRoute,
+  AdminContentEntertainmentsNewRoute: AdminContentEntertainmentsNewRoute,
+  AdminContentFaqsIdRoute: AdminContentFaqsIdRoute,
+  AdminContentFaqsNewRoute: AdminContentFaqsNewRoute,
+  AdminContentNoticesIdRoute: AdminContentNoticesIdRoute,
+  AdminContentNoticesNewRoute: AdminContentNoticesNewRoute,
+  AdminContentAnnouncementsIndexRoute: AdminContentAnnouncementsIndexRoute,
+  AdminContentEntertainmentsIndexRoute: AdminContentEntertainmentsIndexRoute,
+  AdminContentFaqsIndexRoute: AdminContentFaqsIndexRoute,
+  AdminContentNoticesIndexRoute: AdminContentNoticesIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

@@ -1,0 +1,56 @@
+import { formatLocal } from "@student-union/domain";
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+import { catalogPageCount } from "../../../lib/catalog-search";
+import { DataTable } from "../../../lib/data-table";
+import { referralListOptions } from "../api/queries";
+import { referralLabels, referralSearch } from "../schemas/search";
+import { MemberLink } from "./member-link";
+import { ReferralFilters } from "./referral-filters";
+
+const route = getRouteApi("/admin/referrals");
+export function ReferralListPage(): ReactElement {
+  const search = route.useSearch(),
+    navigate = route.useNavigate();
+  const records = useQuery(referralListOptions(search));
+  return (
+    <section className="grid min-w-0 gap-4 tabular-nums">
+      <h1 className="text-xl font-semibold tracking-tight">邀请台账</h1>
+      <ReferralFilters
+        key={JSON.stringify(search)}
+        search={search}
+        onChange={(next) => void navigate({ search: next })}
+      />
+      <DataTable
+        rows={records.data?.items ?? []}
+        rowKey={(r) => r.id ?? r.inviteeUserId ?? ""}
+        loading={records.isPending}
+        error={records.error}
+        onRetry={() => void records.refetch()}
+        emptyText="没有符合条件的邀请关系"
+        onReset={() => void navigate({ search: referralSearch.parse({}) })}
+        pagination={{
+          page: search.page,
+          size: search.size,
+          totalPages: catalogPageCount(records.data?.totalElements ?? 0, search.size),
+          onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+        }}
+        columns={[
+          { header: "邀请人", cell: (r) => <MemberLink userId={r.inviterUserId} /> },
+          { header: "受邀人", cell: (r) => <MemberLink userId={r.inviteeUserId} /> },
+          {
+            header: "使用邀请码",
+            cell: (r) => <span className="font-mono">{r.inviteCodeUsed}</span>,
+          },
+          { header: "邀请状态", cell: (r) => (r.status ? referralLabels[r.status] : "未知") },
+          { header: "创建时间", cell: (r) => (r.createdAt ? formatLocal(r.createdAt) : "未知") },
+          {
+            header: "生效时间",
+            cell: (r) => (r.qualifiedAt ? formatLocal(r.qualifiedAt) : "尚未生效"),
+          },
+        ]}
+      />
+    </section>
+  );
+}

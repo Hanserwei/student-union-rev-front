@@ -5,7 +5,10 @@ interface EditorSubmission<T> {
   value: T;
   formApi: { setErrorMap: (map: { onSubmit: { fields: Record<string, string[]> } }) => void };
 }
-export function useEditorSave<T>(save: (value: T) => Promise<void>): {
+export function useEditorSave<T>(
+  save: (value: T) => Promise<void>,
+  fieldName?: (path: string) => string,
+): {
   error: unknown;
   submit: (input: EditorSubmission<T>) => Promise<void>;
 } {
@@ -15,7 +18,7 @@ export function useEditorSave<T>(save: (value: T) => Promise<void>): {
     try {
       await save(value);
     } catch (failure) {
-      formApi.setErrorMap({ onSubmit: { fields: remoteFieldErrors(failure) } });
+      formApi.setErrorMap({ onSubmit: { fields: remoteFieldErrors(failure, fieldName) } });
       setError(failure);
     }
   }

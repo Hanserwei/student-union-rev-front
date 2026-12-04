@@ -28,11 +28,21 @@ it.each(["ADMIN", "REVIEWER"])("%s 可进入审核工作台并查看城市授权
   expect(await screen.findByRole("heading", { name: "暂无获准审核的启用站点" })).toBeDefined();
 });
 
-it("审核员直达管理页时收到 403 提示与返回审核工作台的入口", async () => {
+it.each([
+  "/admin/regions",
+  "/admin/content/notices/new",
+  "/admin/content/announcements/59067f33-4721-4265-975f-66d5742ab085",
+  "/admin/content/entertainments",
+  "/admin/content/faqs",
+  "/admin/users",
+  "/admin/users/d8bc1704-d352-41ff-93d7-e71a87a09354",
+  "/admin/referrals",
+  "/admin/audit-logs",
+])("审核员直达 %s 时应被带回权限提示页", async (path) => {
   server.use(
     http.get("*/api/v1/me", () => HttpResponse.json({ favoriteCount: 0, roles: ["REVIEWER"] })),
   );
-  const router = await renderRoute("/admin/regions");
+  const router = await renderRoute(path);
   expect(await screen.findByRole("alert")).toHaveProperty("textContent", "当前账号没有管理员权限");
   expect(router.state.location.pathname).toBe("/forbidden");
   expect(screen.getByRole("link", { name: "返回审核工作台" })).toBeDefined();

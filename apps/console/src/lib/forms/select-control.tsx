@@ -14,7 +14,7 @@ export function SelectControl({
   const id = useId();
   const issue = errorText(field.state.meta.errors);
   return (
-    <div className="grid gap-1">
+    <div className="grid content-start gap-1">
       <Label htmlFor={id}>{label}</Label>
       <select
         id={id}

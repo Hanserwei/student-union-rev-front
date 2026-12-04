@@ -21,6 +21,10 @@ export const displayCodeSchema = pathSegment.refine(
 export const publicUrl = z
   .url({ protocol: /^https$/, error: "请填写 HTTPS 公开链接" })
   .refine((value) => {
+    // URL.parse 会自动补齐斜杠；CMS 只接受与公开 CommonMark 链接策略一致的显式 HTTPS 地址。
+    const authority = /^https:\/\/([^/?#]+)/i.exec(value)?.[1];
+    if (!authority || authority.includes("@") || authority.endsWith(":") || value.includes("\\"))
+      return false;
     const url = URL.parse(value);
-    return Boolean(url && !url.username && !url.password && url.port !== "0");
-  }, "公开链接必须使用合法端口并移除身份凭据");
+    return Boolean(url?.hostname && url.port !== "0");
+  }, "请填写无身份凭据、端口有效的完整 HTTPS 地址");

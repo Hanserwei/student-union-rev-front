@@ -12,6 +12,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@codemirror/commands": "catalog:",
+    "@codemirror/lang-markdown": "catalog:",
+    "@codemirror/language": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
     "@student-union/api-client": "workspace:*",
     "@student-union/domain": "workspace:*",
     "@student-union/ui": "workspace:*",

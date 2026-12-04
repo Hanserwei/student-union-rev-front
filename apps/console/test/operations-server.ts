@@ -2,7 +2,7 @@ import type { components } from "@student-union/api-client";
 import { cleanup } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, expect } from "vitest";
 
 export function operationsServer(): ReturnType<typeof setupServer> {
   const server = setupServer(
@@ -13,7 +13,16 @@ export function operationsServer(): ReturnType<typeof setupServer> {
       } satisfies components["schemas"]["MyAccount"]),
     ),
   );
-  beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+  const unexpectedCityHeaders: string[] = [];
+  beforeAll(() => {
+    server.events.on("request:start", ({ request }) => {
+      const { pathname } = new URL(request.url);
+      if (pathname.startsWith("/api/v1/admin/") && request.headers.has("X-City-Code")) {
+        unexpectedCityHeaders.push(`${request.method} ${pathname}`);
+      }
+    });
+    server.listen({ onUnhandledFrame: "error" });
+  });
   beforeEach(() => {
     // biome-ignore lint/suspicious/noDocumentCookie: jsdom 用可读 CSRF Cookie 模拟已预热的浏览器会话。
     document.cookie = "XSRF-TOKEN=console-test; path=/";
@@ -21,6 +30,7 @@ export function operationsServer(): ReturnType<typeof setupServer> {
   afterEach(() => {
     cleanup();
     server.resetHandlers();
+    expect(unexpectedCityHeaders.splice(0), "管理端请求携带了 X-City-Code").toEqual([]);
   });
   afterAll(() => server.close());
   return server;

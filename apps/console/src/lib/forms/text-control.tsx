@@ -5,7 +5,8 @@ import { errorText } from "./field-errors";
 
 interface TextControlProps {
   label: string;
-  type?: "text" | "url" | "number" | "date";
+  type?: "text" | "url" | "number" | "date" | "datetime-local";
+  step?: number | "any";
   readOnly?: boolean;
   multiline?: boolean;
   placeholder?: string;
@@ -13,6 +14,7 @@ interface TextControlProps {
 export function TextControl({
   label,
   type = "text",
+  step,
   multiline,
   readOnly,
   placeholder,
@@ -31,14 +33,16 @@ export function TextControl({
     "aria-describedby": error ? `${id}-error` : undefined,
   };
   return (
-    <div className="grid gap-1">
+    <div className="grid content-start gap-1">
       <Label htmlFor={id}>{label}</Label>
       {multiline ? (
         <Textarea {...props} onChange={(e) => field.handleChange(e.target.value)} />
       ) : (
         <Input
           {...props}
+          className="min-h-11 md:min-h-8"
           type={type}
+          step={step ?? (type === "datetime-local" ? "any" : undefined)}
           min={type === "number" ? 0 : undefined}
           onChange={(e) => field.handleChange(e.target.value)}
         />

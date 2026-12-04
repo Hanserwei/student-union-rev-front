@@ -12,6 +12,8 @@ interface TableProps<T> {
   columns: readonly TableColumn<T>[];
   rows: T[];
   rowKey: (row: T) => string | number;
+  /** 支持点击行内空白区域，键盘访问由同一行的详情链接或按钮提供。 */
+  onRowClick?: (row: T) => void;
   loading?: boolean;
   error?: unknown;
   onRetry: () => void;
@@ -29,6 +31,7 @@ export function DataTable<T extends RowData>({
   columns,
   rows,
   rowKey,
+  onRowClick,
   loading,
   error,
   onRetry,
@@ -68,7 +71,25 @@ export function DataTable<T extends RowData>({
                   </tr>
                 ))
               : table.getRowModel().rows.map((row) => (
-                  <tr className="hover:bg-muted/30" key={row.id}>
+                  <tr
+                    className={
+                      onRowClick ? "cursor-pointer hover:bg-muted/50" : "hover:bg-muted/30"
+                    }
+                    key={row.id}
+                    onClick={
+                      onRowClick &&
+                      ((event) => {
+                        // 行内链接、复制等按钮保留各自的行为，选中文本也不会误开详情。
+                        if (
+                          event.target instanceof Element &&
+                          !event.target.closest("a, button, input, select, textarea, label") &&
+                          !window.getSelection()?.toString()
+                        ) {
+                          onRowClick(row.original);
+                        }
+                      })
+                    }
+                  >
                     {columns.map((column) => (
                       <td key={column.header} className="max-w-sm px-4 py-3 wrap-anywhere">
                         {column.cell(row.original)}
@@ -97,6 +118,7 @@ export function DataTable<T extends RowData>({
           <label>
             每页条数{" "}
             <select
+              className="min-h-11 rounded-md border border-input bg-background px-2 text-base tabular-nums md:min-h-8 md:text-sm"
               value={pagination.size}
               onChange={(event) => pagination.onChange(0, Number(event.target.value))}
             >
@@ -117,7 +139,7 @@ export function DataTable<T extends RowData>({
           >
             上一页
           </Button>
-          <span>
+          <span className="tabular-nums">
             第 {pagination.page + 1} / {Math.max(1, pagination.totalPages)} 页
           </span>
           <Button
