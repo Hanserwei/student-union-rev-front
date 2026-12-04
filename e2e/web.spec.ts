@@ -13,7 +13,8 @@ test("从车库筛选、阅读档案并进入发现频道时应适配当前视�
     const { pathname } = new URL(req.url());
     if (
       pathname.startsWith("/api/") &&
-      (!pathname.startsWith("/api/v1/public/") || req.method() !== "GET")
+      ((!pathname.startsWith("/api/v1/public/") && pathname !== "/api/v1/me") ||
+        req.method() !== "GET")
     )
       outOfScope.push(pathname);
   });
@@ -45,7 +46,7 @@ test("从车库筛选、阅读档案并进入发现频道时应适配当前视�
   await nav.getByRole("link", { name: "专区" }).click();
   await expect(page.getByRole("heading", { name: "专区", exact: true })).toBeVisible();
   await nav.getByRole("link", { name: "我的" }).click();
-  await expect(page.getByText(/会员账号、收藏与积分功能即将开放/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "登录", exact: true })).toBeVisible();
   expect(outOfScope).toEqual([]);
 });
 

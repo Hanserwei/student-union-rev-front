@@ -8,17 +8,25 @@ export { Button } from "./components/ui/button";
 export { Card } from "./components/ui/card";
 export { DialogContent } from "./components/ui/dialog-content";
 export { DrawerContent } from "./components/ui/drawer-content";
+export { FieldError } from "./components/ui/field-error";
 export { Input } from "./components/ui/input";
+export { Label } from "./components/ui/label";
 export { Skeleton } from "./components/ui/skeleton";
 export { Toaster, type ToasterProps } from "./components/ui/sonner";
+export { Switch } from "./components/ui/switch";
+export { Textarea } from "./components/ui/textarea";
 export type {
   BadgeProps,
   ButtonProps,
   CardProps,
   DialogContentProps,
   DrawerContentProps,
+  FieldErrorProps,
   InputProps,
+  LabelProps,
   SkeletonProps,
+  SwitchProps,
+  TextareaProps,
 } from "./lib/component-props";
 
 /** 弹窗状态根，支持受控与非受控模式。 */

@@ -6,7 +6,6 @@ import {
   CircleHelp,
   ExternalLink,
   Headphones,
-  LockKeyhole,
   MapPin,
   Moon,
   Sun,
@@ -15,6 +14,7 @@ import type { ReactElement } from "react";
 import { useCityCode } from "../../../lib/city";
 import { safeHttps } from "../../../lib/links";
 import { useTheme } from "../../../lib/theme";
+import { AccountPanel, LogoutButton } from "../../identity";
 import { regionsOptions } from "../api/regions";
 import { CityPicker } from "./city-picker";
 
@@ -30,15 +30,7 @@ export function PreferencesPage(): ReactElement {
   return (
     <div className="mx-auto grid max-w-2xl gap-4">
       <h1 className="text-xl font-semibold tracking-tight md:text-2xl">我的</h1>
-      <section className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-          <LockKeyhole size={20} aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className="text-base font-semibold">会员服务</h2>
-          <p className="mt-1 text-sm text-muted-foreground">会员账号、收藏与积分功能即将开放</p>
-        </div>
-      </section>
+      <AccountPanel />
       <section
         aria-label="浏览偏好与帮助"
         className="divide-y divide-border rounded-xl border border-border bg-card"
@@ -80,6 +72,7 @@ export function PreferencesPage(): ReactElement {
           </a>
         )}
       </section>
+      <LogoutButton />
     </div>
   );
 }

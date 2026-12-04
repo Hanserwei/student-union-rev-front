@@ -2,6 +2,7 @@ import type { Button as BaseButton } from "@base-ui/react/button";
 import type { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import type { Input as BaseInput } from "@base-ui/react/input";
+import type { Switch as BaseSwitch } from "@base-ui/react/switch";
 import type { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps } from "react";
 
@@ -30,3 +31,15 @@ export type DialogContentProps = ComponentProps<typeof BaseDialog.Popup>;
 
 /** 底部抽屉使用 Base UI 的焦点与手势模型；应为面板提供可访问标题。 */
 export type DrawerContentProps = ComponentProps<typeof BaseDrawer.Popup>;
+
+/** 标签的 htmlFor 应与目标控件的 id 一致。 */
+export type LabelProps = ComponentProps<"label">;
+
+/** 多行文本输入保留原生长度、自动完成与可访问性属性。 */
+export type TextareaProps = ComponentProps<"textarea">;
+
+/** 提示文字通过 id 与字段的 aria-describedby 关联。 */
+export type FieldErrorProps = ComponentProps<"p">;
+
+/** 开关接受 Base UI 的受控值、表单名称与键盘交互属性。 */
+export type SwitchProps = ComponentProps<typeof BaseSwitch.Root>;

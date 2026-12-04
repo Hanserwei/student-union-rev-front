@@ -25,6 +25,7 @@ const filters = {
   quickTags: [{ code: "NEW", name: "近期发布", quickFilter: true }],
 } satisfies components["schemas"]["ListingFiltersResponse"];
 const server = setupServer(
+  http.get("*/api/v1/me", () => new HttpResponse(null, { status: 401 })),
   http.get("*/api/v1/public/regions", () => HttpResponse.json({ cities: [] })),
   http.get("*/api/v1/public/collections", () => HttpResponse.json([])),
   http.get("*/api/v1/public/notices/active", () => HttpResponse.json([])),

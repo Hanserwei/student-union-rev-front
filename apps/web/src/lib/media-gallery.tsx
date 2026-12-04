@@ -8,9 +8,10 @@ const GalleryLightbox = lazy(() => import("./media/gallery-lightbox"));
 export function MediaGallery({
   media,
   title,
+  access,
   className = "rounded-xl",
 }: MediaGalleryProps): ReactElement | null {
-  const items = galleryItems(media);
+  const items = galleryItems(media, access);
   const [slide, setSlide] = useState(0);
   const [fullScreenIndex, setFullScreenIndex] = useState<number | null>(null);
   const viewport = useRef<HTMLDivElement>(null);

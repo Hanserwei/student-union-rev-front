@@ -1,7 +1,7 @@
 import type { components } from "@student-union/api-client";
 import { Badge, Card } from "@student-union/ui";
 import { BadgeCheck, MapPin } from "lucide-react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { AvailabilityBadge } from "../cards/availability-badge";
 
 type Profile = components["schemas"]["ListingDetailResponse"];
@@ -9,9 +9,11 @@ type Profile = components["schemas"]["ListingDetailResponse"];
 export function ListingProfile({
   listing,
   displayCode,
+  favoriteAction,
 }: {
   listing: Profile;
   displayCode: string;
+  favoriteAction?: ReactNode;
 }): ReactElement {
   const location = [listing.district?.name, listing.landmark]
     .filter((value) => value?.trim())
@@ -24,7 +26,8 @@ export function ListingProfile({
   ];
   return (
     <Card className="space-y-4 rounded-xl p-4">
-      <header>
+      <header className="relative">
+        {favoriteAction && <div className="float-right ml-2">{favoriteAction}</div>}
         <div className="mb-1.5 flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground tabular-nums">
             {listing.displayCode ?? displayCode}

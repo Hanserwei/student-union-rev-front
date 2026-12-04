@@ -12,6 +12,14 @@ const topLevelNames = new Map([
   ["/discover", "发现"],
   ["/me", "我的"],
 ]);
+const accountNames = new Map([
+  ["/login", "登录"],
+  ["/register", "注册"],
+  ["/me/security", "账号安全"],
+  ["/me/favorites", "我的收藏"],
+  ["/me/invites", "我的邀请"],
+  ["/me/reports", "我的报告"],
+]);
 const secondaryNames = new Map([
   ["search", "搜索档案"],
   ["listings", "档案详情"],
@@ -31,7 +39,11 @@ export function WebShell(): ReactElement {
   const primary = topLevelNames.has(pathname);
   const wide = primary || pathname === "/search" || pathname.startsWith("/collections/");
   const title =
-    topLevelNames.get(pathname) ?? secondaryNames.get(pathname.split("/")[1] ?? "") ?? "页面";
+    topLevelNames.get(pathname) ??
+    accountNames.get(pathname) ??
+    (pathname.endsWith("/report/new") ? "写体验报告" : undefined) ??
+    secondaryNames.get(pathname.split("/")[1] ?? "") ??
+    "页面";
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.title = `${title} · Student Union`;

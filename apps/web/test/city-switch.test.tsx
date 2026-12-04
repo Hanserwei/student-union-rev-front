@@ -9,6 +9,7 @@ import { renderRoute } from "./render-route";
 const district = "10000000-0000-0000-0000-000000000001";
 const received: { city: string | null; district: string | null }[] = [];
 const server = setupServer(
+  http.get("*/api/v1/me", () => new HttpResponse(null, { status: 401 })),
   http.get("*/api/v1/public/regions", ({ request }) => {
     const city = request.headers.get("X-City-Code");
     return HttpResponse.json({

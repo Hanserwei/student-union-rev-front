@@ -17,3 +17,8 @@ export function useCityCode(): string | undefined {
 export function setCityCode(cityCode: string | undefined): void {
   useCity.setState({ cityCode });
 }
+
+/** 会话守卫在 React 渲染前运行，读取与组件一致的城市覆写。 */
+export function currentCityCode(): string | undefined {
+  return useCity.getState().cityCode;
+}

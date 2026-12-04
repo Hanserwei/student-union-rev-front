@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll } from "vitest";
 
 export function contentServer(): ReturnType<typeof setupServer> {
   const server = setupServer(
+    http.get("*/api/v1/me", () => new HttpResponse(null, { status: 401 })),
     http.get("*/api/v1/public/regions", () =>
       HttpResponse.json({
         currentCity: { cityCode: "cd", name: "成都" },

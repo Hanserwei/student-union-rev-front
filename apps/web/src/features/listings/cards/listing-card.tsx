@@ -1,14 +1,21 @@
 import type { components } from "@student-union/api-client";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, MapPin } from "lucide-react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { setCityCode } from "../../../lib/city";
 import { CoverImage } from "../../../lib/cover-image";
 import { AvailabilityBadge } from "./availability-badge";
 
 export function ListingCard({
   listing,
+  city,
+  favoriteAction,
 }: {
-  listing: components["schemas"]["ListingCardResponse"];
+  listing:
+    | components["schemas"]["ListingCardResponse"]
+    | components["schemas"]["PublishedListingCardSummary"];
+  city?: string | undefined;
+  favoriteAction?: ReactNode;
 }): ReactElement {
   const {
     availabilityStatus = "UNKNOWN",
@@ -69,9 +76,23 @@ export function ListingCard({
   const cardClass =
     "block h-full min-w-0 overflow-hidden rounded-xl border border-border/75 bg-card text-card-foreground transition-colors hover:border-primary/45 active:bg-muted";
   return displayCode ? (
-    <Link to="/listings/$displayCode" params={{ displayCode }} className={cardClass}>
-      {content}
-    </Link>
+    <article className="relative h-full">
+      <Link
+        to="/listings/$displayCode"
+        params={{ displayCode }}
+        className={cardClass}
+        onClick={() => {
+          if (city) setCityCode(city);
+        }}
+      >
+        {content}
+      </Link>
+      {favoriteAction && (
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end justify-end p-2">
+          <div className="pointer-events-auto">{favoriteAction}</div>
+        </div>
+      )}
+    </article>
   ) : (
     <article className={cardClass}>{content}</article>
   );

@@ -1,7 +1,6 @@
-import { Card, Skeleton } from "@student-union/ui";
+import { Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { LockKeyhole } from "lucide-react";
 import type { ReactElement } from "react";
 import { useCityCode } from "../../../lib/city";
 import { MediaGallery } from "../../../lib/media-gallery";
@@ -9,8 +8,10 @@ import { publicQuery } from "../../../lib/public-api";
 import { QueryError } from "../../../lib/query-error";
 import { ListingReports } from "../../reports";
 import { ListingContacts } from "./listing-contacts";
+import { ListingFavorite } from "./listing-favorite";
 import { ListingOffers } from "./listing-offers";
 import { ListingProfile } from "./listing-profile";
+import { MemberRealShots } from "./member-real-shots";
 
 const route = getRouteApi("/listings/$displayCode");
 
@@ -44,20 +45,20 @@ export function ListingDetailPage(): ReactElement {
         title={listing.stageName ?? displayCode}
         media={(listing.media ?? []).toSorted((a, b) => a.sortOrder - b.sortOrder)}
       />
-      <ListingProfile listing={listing} displayCode={displayCode} />
+      <ListingProfile
+        listing={listing}
+        displayCode={displayCode}
+        favoriteAction={
+          listing.id && (
+            <ListingFavorite listingId={listing.id} displayCode={displayCode} city={city} />
+          )
+        }
+      />
       <ListingOffers offers={listing.offers ?? []} />
       <ListingContacts contacts={listing.contacts ?? []} />
-      <Card className="flex items-center gap-3 rounded-xl p-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground">
-          <LockKeyhole className="size-4" />
-        </span>
-        <div>
-          <h2 className="text-sm font-semibold tabular-nums">
-            会员实拍 · 共 {listing.realShotCount} 项
-          </h2>
-          <p className="mt-1 text-xs text-muted-foreground">会员登录后可查看实拍</p>
-        </div>
-      </Card>
+      {listing.realShotCount > 0 && (
+        <MemberRealShots displayCode={displayCode} count={listing.realShotCount} city={city} />
+      )}
       <ListingReports
         displayCode={displayCode}
         page={page}

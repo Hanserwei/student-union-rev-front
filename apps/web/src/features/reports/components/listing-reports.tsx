@@ -2,7 +2,7 @@ import { formatLocal } from "@student-union/domain";
 import { Button, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, PenLine } from "lucide-react";
 import type { ReactElement } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { useCityCode } from "../../../lib/city";
@@ -37,7 +37,7 @@ export function ListingReports({
   const items = reports.data?.items ?? [];
   return (
     <section aria-labelledby="reports-heading" className="space-y-3 pb-2">
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <h2 id="reports-heading" className="font-semibold">
           公开核验报告
         </h2>
@@ -46,6 +46,13 @@ export function ListingReports({
             {reports.data.totalElements} 篇
           </span>
         )}
+        <Link
+          to="/listings/$displayCode/report/new"
+          params={{ displayCode }}
+          className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-primary active:bg-accent"
+        >
+          <PenLine size={16} aria-hidden /> 写体验报告
+        </Link>
       </div>
       {reports.isPending ? (
         <div role="status" aria-label="正在加载公开报告" aria-busy="true">

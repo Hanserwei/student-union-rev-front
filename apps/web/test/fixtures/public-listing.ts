@@ -41,6 +41,7 @@ export const legacyPath = "*/api/v1/public/listings/legacy/:cityCode/:displayCod
 
 export function detailServer(): ReturnType<typeof setupServer> {
   const server = setupServer(
+    http.get("*/api/v1/me", () => new HttpResponse(null, { status: 401 })),
     http.get(detailPath, () => HttpResponse.json(listing)),
     http.get(reportsPath, () =>
       HttpResponse.json({

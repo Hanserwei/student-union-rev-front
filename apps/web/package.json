@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@marsidev/react-turnstile": "catalog:",
     "@student-union/api-client": "workspace:*",
     "@student-union/domain": "workspace:*",
     "@student-union/ui": "workspace:*",

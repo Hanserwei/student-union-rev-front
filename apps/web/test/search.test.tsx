@@ -8,6 +8,7 @@ import { renderRoute } from "./render-route";
 const suggestions: { keyword: string; receivedAt: number }[] = [];
 const received: URL[] = [];
 const server = setupServer(
+  http.get("*/api/v1/me", () => new HttpResponse(null, { status: 401 })),
   http.get("*/api/v1/public/listings/suggest", ({ request }) => {
     suggestions.push({
       keyword: new URL(request.url).searchParams.get("q") ?? "",
