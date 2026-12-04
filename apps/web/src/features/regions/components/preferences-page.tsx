@@ -15,6 +15,7 @@ import { useCityCode } from "../../../lib/city";
 import { safeHttps } from "../../../lib/links";
 import { useTheme } from "../../../lib/theme";
 import { AccountPanel, LogoutButton } from "../../identity";
+import { MemberAssetCard } from "../../incentives";
 import { regionsOptions } from "../api/regions";
 import { CityPicker } from "./city-picker";
 
@@ -30,7 +31,9 @@ export function PreferencesPage(): ReactElement {
   return (
     <div className="mx-auto grid max-w-2xl gap-4">
       <h1 className="text-xl font-semibold tracking-tight md:text-2xl">我的</h1>
-      <AccountPanel />
+      <AccountPanel>
+        <MemberAssetCard />
+      </AccountPanel>
       <section
         aria-label="浏览偏好与帮助"
         className="divide-y divide-border rounded-xl border border-border bg-card"

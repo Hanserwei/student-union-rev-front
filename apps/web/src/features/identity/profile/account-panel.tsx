@@ -2,19 +2,13 @@ import { roleLabels } from "@student-union/domain";
 import { Badge, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Bookmark, BookText, Link as LinkIcon, ShieldCheck } from "lucide-react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { CoverImage } from "../../../lib/cover-image";
 import { QueryError } from "../../../lib/query-error";
 import { meQueryOptions } from "../api/session";
+import { MemberServices } from "./member-services";
 
-const entries = [
-  { to: "/me/favorites", label: "我的收藏", icon: Bookmark },
-  { to: "/me/reports", label: "我的报告", icon: BookText },
-  { to: "/me/invites", label: "我的邀请", icon: LinkIcon },
-  { to: "/me/security", label: "账号安全", icon: ShieldCheck },
-] as const;
-export function AccountPanel(): ReactElement {
+export function AccountPanel({ children }: { children: ReactNode }): ReactElement {
   const me = useQuery(meQueryOptions());
   if (me.isPending) return <Skeleton aria-label="正在加载账号" className="h-28 rounded-xl" />;
   if (me.isError) return <QueryError error={me.error} retry={() => void me.refetch()} />;
@@ -41,11 +35,8 @@ export function AccountPanel(): ReactElement {
       </section>
     );
   return (
-    <section
-      className="grid gap-4 rounded-xl border border-border bg-card p-4"
-      aria-label="会员中心"
-    >
-      <div className="flex min-w-0 items-center gap-3">
+    <section className="grid min-w-0 gap-4" aria-label="会员中心">
+      <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4">
         <CoverImage src={account.avatarUrl} className="size-14 rounded-full" />
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold">
@@ -66,28 +57,7 @@ export function AccountPanel(): ReactElement {
           </div>
         </div>
       </div>
-      <nav aria-label="账号服务" className="grid grid-cols-2 gap-2">
-        {entries.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-medium active:bg-accent"
-          >
-            <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-            <span>{label}</span>
-            {to === "/me/favorites" ? (
-              <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                {account.favoriteCount}
-              </span>
-            ) : (
-              <ArrowUpRight
-                aria-hidden="true"
-                className="ml-auto size-3 shrink-0 text-muted-foreground"
-              />
-            )}
-          </Link>
-        ))}
-      </nav>
+      <MemberServices favoriteCount={account.favoriteCount}>{children}</MemberServices>
     </section>
   );
 }

@@ -10,16 +10,25 @@ import { Route as MeRouteImport } from './routes/me'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as AnnouncementsIdRouteImport } from './routes/announcements.$id'
+import { Route as AuctionsIndexRouteImport } from './routes/auctions.index'
+import { Route as AuctionsAuctionIdRouteImport } from './routes/auctions.$auctionId'
 import { Route as CollectionsIndexRouteImport } from './routes/collections.index'
 import { Route as CollectionsSlugRouteImport } from './routes/collections.$slug'
 import { Route as DebugConnectivityRouteImport } from './routes/debug.connectivity'
 import { Route as EntertainmentsIdRouteImport } from './routes/entertainments.$id'
 import { Route as ListingsDisplayCodeRouteImport } from './routes/listings.$displayCode'
+import { Route as MeAuctionsRouteImport } from './routes/me_.auctions'
+import { Route as MeBadgesRouteImport } from './routes/me_.badges'
 import { Route as MeFavoritesRouteImport } from './routes/me_.favorites'
 import { Route as MeInvitesRouteImport } from './routes/me_.invites'
+import { Route as MePointsRouteImport } from './routes/me_.points'
+import { Route as MeRankingRouteImport } from './routes/me_.ranking'
 import { Route as MeReportsRouteImport } from './routes/me_.reports'
 import { Route as MeSecurityRouteImport } from './routes/me_.security'
+import { Route as MeTasksRouteImport } from './routes/me_.tasks'
 import { Route as ReportsReportIdRouteImport } from './routes/reports.$reportId'
+import { Route as MeActivitiesIndexRouteImport } from './routes/me_.activities.index'
+import { Route as MeActivitiesActivityIdRouteImport } from './routes/me_.activities.$activityId'
 import { Route as ListingsDisplayCodeReportNewRouteImport } from './routes/listings.$displayCode_.report.new'
 import { Route as ListingsLegacyCityCodeDisplayCodeRouteImport } from './routes/listings.legacy.$cityCode.$displayCode'
 
@@ -58,6 +67,16 @@ const AnnouncementsIdRoute = AnnouncementsIdRouteImport.update({
   path: '/announcements/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuctionsIndexRoute = AuctionsIndexRouteImport.update({
+  id: '/auctions/',
+  path: '/auctions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuctionsAuctionIdRoute = AuctionsAuctionIdRouteImport.update({
+  id: '/auctions/$auctionId',
+  path: '/auctions/$auctionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CollectionsIndexRoute = CollectionsIndexRouteImport.update({
   id: '/collections/',
   path: '/collections/',
@@ -83,6 +102,16 @@ const ListingsDisplayCodeRoute = ListingsDisplayCodeRouteImport.update({
   path: '/listings/$displayCode',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeAuctionsRoute = MeAuctionsRouteImport.update({
+  id: '/me_/auctions',
+  path: '/me/auctions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeBadgesRoute = MeBadgesRouteImport.update({
+  id: '/me_/badges',
+  path: '/me/badges',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeFavoritesRoute = MeFavoritesRouteImport.update({
   id: '/me_/favorites',
   path: '/me/favorites',
@@ -91,6 +120,16 @@ const MeFavoritesRoute = MeFavoritesRouteImport.update({
 const MeInvitesRoute = MeInvitesRouteImport.update({
   id: '/me_/invites',
   path: '/me/invites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MePointsRoute = MePointsRouteImport.update({
+  id: '/me_/points',
+  path: '/me/points',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRankingRoute = MeRankingRouteImport.update({
+  id: '/me_/ranking',
+  path: '/me/ranking',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MeReportsRoute = MeReportsRouteImport.update({
@@ -103,9 +142,24 @@ const MeSecurityRoute = MeSecurityRouteImport.update({
   path: '/me/security',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MeTasksRoute = MeTasksRouteImport.update({
+  id: '/me_/tasks',
+  path: '/me/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReportsReportIdRoute = ReportsReportIdRouteImport.update({
   id: '/reports/$reportId',
   path: '/reports/$reportId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeActivitiesIndexRoute = MeActivitiesIndexRouteImport.update({
+  id: '/me_/activities/',
+  path: '/me/activities/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeActivitiesActivityIdRoute = MeActivitiesActivityIdRouteImport.update({
+  id: '/me_/activities/$activityId',
+  path: '/me/activities/$activityId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ListingsDisplayCodeReportNewRoute =
@@ -129,16 +183,25 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
+  '/auctions/$auctionId': typeof AuctionsAuctionIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/debug/connectivity': typeof DebugConnectivityRoute
   '/entertainments/$id': typeof EntertainmentsIdRoute
   '/listings/$displayCode': typeof ListingsDisplayCodeRoute
+  '/me/auctions': typeof MeAuctionsRoute
+  '/me/badges': typeof MeBadgesRoute
   '/me/favorites': typeof MeFavoritesRoute
   '/me/invites': typeof MeInvitesRoute
+  '/me/points': typeof MePointsRoute
+  '/me/ranking': typeof MeRankingRoute
   '/me/reports': typeof MeReportsRoute
   '/me/security': typeof MeSecurityRoute
+  '/me/tasks': typeof MeTasksRoute
   '/reports/$reportId': typeof ReportsReportIdRoute
+  '/auctions/': typeof AuctionsIndexRoute
   '/collections/': typeof CollectionsIndexRoute
+  '/me/activities/$activityId': typeof MeActivitiesActivityIdRoute
+  '/me/activities/': typeof MeActivitiesIndexRoute
   '/listings/$displayCode/report/new': typeof ListingsDisplayCodeReportNewRoute
   '/listings/legacy/$cityCode/$displayCode': typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
@@ -150,16 +213,25 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
+  '/auctions/$auctionId': typeof AuctionsAuctionIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/debug/connectivity': typeof DebugConnectivityRoute
   '/entertainments/$id': typeof EntertainmentsIdRoute
   '/listings/$displayCode': typeof ListingsDisplayCodeRoute
+  '/me/auctions': typeof MeAuctionsRoute
+  '/me/badges': typeof MeBadgesRoute
   '/me/favorites': typeof MeFavoritesRoute
   '/me/invites': typeof MeInvitesRoute
+  '/me/points': typeof MePointsRoute
+  '/me/ranking': typeof MeRankingRoute
   '/me/reports': typeof MeReportsRoute
   '/me/security': typeof MeSecurityRoute
+  '/me/tasks': typeof MeTasksRoute
   '/reports/$reportId': typeof ReportsReportIdRoute
+  '/auctions': typeof AuctionsIndexRoute
   '/collections': typeof CollectionsIndexRoute
+  '/me/activities/$activityId': typeof MeActivitiesActivityIdRoute
+  '/me/activities': typeof MeActivitiesIndexRoute
   '/listings/$displayCode/report/new': typeof ListingsDisplayCodeReportNewRoute
   '/listings/legacy/$cityCode/$displayCode': typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
@@ -172,16 +244,25 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/search': typeof SearchRoute
   '/announcements/$id': typeof AnnouncementsIdRoute
+  '/auctions/$auctionId': typeof AuctionsAuctionIdRoute
   '/collections/$slug': typeof CollectionsSlugRoute
   '/debug/connectivity': typeof DebugConnectivityRoute
   '/entertainments/$id': typeof EntertainmentsIdRoute
   '/listings/$displayCode': typeof ListingsDisplayCodeRoute
+  '/me_/auctions': typeof MeAuctionsRoute
+  '/me_/badges': typeof MeBadgesRoute
   '/me_/favorites': typeof MeFavoritesRoute
   '/me_/invites': typeof MeInvitesRoute
+  '/me_/points': typeof MePointsRoute
+  '/me_/ranking': typeof MeRankingRoute
   '/me_/reports': typeof MeReportsRoute
   '/me_/security': typeof MeSecurityRoute
+  '/me_/tasks': typeof MeTasksRoute
   '/reports/$reportId': typeof ReportsReportIdRoute
+  '/auctions/': typeof AuctionsIndexRoute
   '/collections/': typeof CollectionsIndexRoute
+  '/me_/activities/$activityId': typeof MeActivitiesActivityIdRoute
+  '/me_/activities/': typeof MeActivitiesIndexRoute
   '/listings/$displayCode_/report/new': typeof ListingsDisplayCodeReportNewRoute
   '/listings/legacy/$cityCode/$displayCode': typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
@@ -195,16 +276,25 @@ export interface FileRouteTypes {
     | '/register'
     | '/search'
     | '/announcements/$id'
+    | '/auctions/$auctionId'
     | '/collections/$slug'
     | '/debug/connectivity'
     | '/entertainments/$id'
     | '/listings/$displayCode'
+    | '/me/auctions'
+    | '/me/badges'
     | '/me/favorites'
     | '/me/invites'
+    | '/me/points'
+    | '/me/ranking'
     | '/me/reports'
     | '/me/security'
+    | '/me/tasks'
     | '/reports/$reportId'
+    | '/auctions/'
     | '/collections/'
+    | '/me/activities/$activityId'
+    | '/me/activities/'
     | '/listings/$displayCode/report/new'
     | '/listings/legacy/$cityCode/$displayCode'
   fileRoutesByTo: FileRoutesByTo
@@ -216,16 +306,25 @@ export interface FileRouteTypes {
     | '/register'
     | '/search'
     | '/announcements/$id'
+    | '/auctions/$auctionId'
     | '/collections/$slug'
     | '/debug/connectivity'
     | '/entertainments/$id'
     | '/listings/$displayCode'
+    | '/me/auctions'
+    | '/me/badges'
     | '/me/favorites'
     | '/me/invites'
+    | '/me/points'
+    | '/me/ranking'
     | '/me/reports'
     | '/me/security'
+    | '/me/tasks'
     | '/reports/$reportId'
+    | '/auctions'
     | '/collections'
+    | '/me/activities/$activityId'
+    | '/me/activities'
     | '/listings/$displayCode/report/new'
     | '/listings/legacy/$cityCode/$displayCode'
   id:
@@ -237,16 +336,25 @@ export interface FileRouteTypes {
     | '/register'
     | '/search'
     | '/announcements/$id'
+    | '/auctions/$auctionId'
     | '/collections/$slug'
     | '/debug/connectivity'
     | '/entertainments/$id'
     | '/listings/$displayCode'
+    | '/me_/auctions'
+    | '/me_/badges'
     | '/me_/favorites'
     | '/me_/invites'
+    | '/me_/points'
+    | '/me_/ranking'
     | '/me_/reports'
     | '/me_/security'
+    | '/me_/tasks'
     | '/reports/$reportId'
+    | '/auctions/'
     | '/collections/'
+    | '/me_/activities/$activityId'
+    | '/me_/activities/'
     | '/listings/$displayCode_/report/new'
     | '/listings/legacy/$cityCode/$displayCode'
   fileRoutesById: FileRoutesById
@@ -259,16 +367,25 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   SearchRoute: typeof SearchRoute
   AnnouncementsIdRoute: typeof AnnouncementsIdRoute
+  AuctionsAuctionIdRoute: typeof AuctionsAuctionIdRoute
   CollectionsSlugRoute: typeof CollectionsSlugRoute
   DebugConnectivityRoute: typeof DebugConnectivityRoute
   EntertainmentsIdRoute: typeof EntertainmentsIdRoute
   ListingsDisplayCodeRoute: typeof ListingsDisplayCodeRoute
+  MeAuctionsRoute: typeof MeAuctionsRoute
+  MeBadgesRoute: typeof MeBadgesRoute
   MeFavoritesRoute: typeof MeFavoritesRoute
   MeInvitesRoute: typeof MeInvitesRoute
+  MePointsRoute: typeof MePointsRoute
+  MeRankingRoute: typeof MeRankingRoute
   MeReportsRoute: typeof MeReportsRoute
   MeSecurityRoute: typeof MeSecurityRoute
+  MeTasksRoute: typeof MeTasksRoute
   ReportsReportIdRoute: typeof ReportsReportIdRoute
+  AuctionsIndexRoute: typeof AuctionsIndexRoute
   CollectionsIndexRoute: typeof CollectionsIndexRoute
+  MeActivitiesActivityIdRoute: typeof MeActivitiesActivityIdRoute
+  MeActivitiesIndexRoute: typeof MeActivitiesIndexRoute
   ListingsDisplayCodeReportNewRoute: typeof ListingsDisplayCodeReportNewRoute
   ListingsLegacyCityCodeDisplayCodeRoute: typeof ListingsLegacyCityCodeDisplayCodeRoute
 }
@@ -324,6 +441,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnnouncementsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auctions/': {
+      id: '/auctions/'
+      path: '/auctions'
+      fullPath: '/auctions/'
+      preLoaderRoute: typeof AuctionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auctions/$auctionId': {
+      id: '/auctions/$auctionId'
+      path: '/auctions/$auctionId'
+      fullPath: '/auctions/$auctionId'
+      preLoaderRoute: typeof AuctionsAuctionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/collections/': {
       id: '/collections/'
       path: '/collections'
@@ -359,6 +490,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListingsDisplayCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me_/auctions': {
+      id: '/me_/auctions'
+      path: '/me/auctions'
+      fullPath: '/me/auctions'
+      preLoaderRoute: typeof MeAuctionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me_/badges': {
+      id: '/me_/badges'
+      path: '/me/badges'
+      fullPath: '/me/badges'
+      preLoaderRoute: typeof MeBadgesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/me_/favorites': {
       id: '/me_/favorites'
       path: '/me/favorites'
@@ -371,6 +516,20 @@ declare module '@tanstack/react-router' {
       path: '/me/invites'
       fullPath: '/me/invites'
       preLoaderRoute: typeof MeInvitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me_/points': {
+      id: '/me_/points'
+      path: '/me/points'
+      fullPath: '/me/points'
+      preLoaderRoute: typeof MePointsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me_/ranking': {
+      id: '/me_/ranking'
+      path: '/me/ranking'
+      fullPath: '/me/ranking'
+      preLoaderRoute: typeof MeRankingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/me_/reports': {
@@ -387,11 +546,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MeSecurityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/me_/tasks': {
+      id: '/me_/tasks'
+      path: '/me/tasks'
+      fullPath: '/me/tasks'
+      preLoaderRoute: typeof MeTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reports/$reportId': {
       id: '/reports/$reportId'
       path: '/reports/$reportId'
       fullPath: '/reports/$reportId'
       preLoaderRoute: typeof ReportsReportIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me_/activities/': {
+      id: '/me_/activities/'
+      path: '/me/activities'
+      fullPath: '/me/activities/'
+      preLoaderRoute: typeof MeActivitiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me_/activities/$activityId': {
+      id: '/me_/activities/$activityId'
+      path: '/me/activities/$activityId'
+      fullPath: '/me/activities/$activityId'
+      preLoaderRoute: typeof MeActivitiesActivityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/listings/$displayCode_/report/new': {
@@ -419,16 +599,25 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   SearchRoute: SearchRoute,
   AnnouncementsIdRoute: AnnouncementsIdRoute,
+  AuctionsAuctionIdRoute: AuctionsAuctionIdRoute,
   CollectionsSlugRoute: CollectionsSlugRoute,
   DebugConnectivityRoute: DebugConnectivityRoute,
   EntertainmentsIdRoute: EntertainmentsIdRoute,
   ListingsDisplayCodeRoute: ListingsDisplayCodeRoute,
+  MeAuctionsRoute: MeAuctionsRoute,
+  MeBadgesRoute: MeBadgesRoute,
   MeFavoritesRoute: MeFavoritesRoute,
   MeInvitesRoute: MeInvitesRoute,
+  MePointsRoute: MePointsRoute,
+  MeRankingRoute: MeRankingRoute,
   MeReportsRoute: MeReportsRoute,
   MeSecurityRoute: MeSecurityRoute,
+  MeTasksRoute: MeTasksRoute,
   ReportsReportIdRoute: ReportsReportIdRoute,
+  AuctionsIndexRoute: AuctionsIndexRoute,
   CollectionsIndexRoute: CollectionsIndexRoute,
+  MeActivitiesActivityIdRoute: MeActivitiesActivityIdRoute,
+  MeActivitiesIndexRoute: MeActivitiesIndexRoute,
   ListingsDisplayCodeReportNewRoute: ListingsDisplayCodeReportNewRoute,
   ListingsLegacyCityCodeDisplayCodeRoute:
     ListingsLegacyCityCodeDisplayCodeRoute,

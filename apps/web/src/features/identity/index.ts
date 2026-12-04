@@ -1,5 +1,7 @@
 export { requireMember } from "./api/require-member";
 export { changeSession, memberKey, meQueryOptions, watchSessionChanges } from "./api/session";
+export { ActionError } from "./auth/action-error";
+export { fieldIssues, issueText } from "./auth/field-issues";
 export { LoginPage } from "./auth/login-page";
 export { RegisterPage } from "./auth/register-page";
 export { FavoriteButton, FavoritesPage, useFavoriteStatus } from "./favorites";

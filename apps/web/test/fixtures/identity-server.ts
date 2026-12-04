@@ -27,6 +27,17 @@ export function identityServer(): ReturnType<typeof contentServer> {
         return HttpResponse.json({});
       }),
       http.get("*/api/v1/me", () => HttpResponse.json(account)),
+      http.get("*/api/v1/me/incentives/summary", () =>
+        HttpResponse.json({
+          availablePoints: 0,
+          frozenPoints: 0,
+          totalPoints: 0,
+          reputationScore: 0,
+          unlockedBadgeCount: 0,
+          totalBadgeCount: 0,
+          nextBadge: null,
+        } satisfies components["schemas"]["IncentiveSummary"]),
+      ),
       http.get("*/api/v1/public/auth/registration-challenge", () =>
         HttpResponse.json({ enabled: false }),
       ),

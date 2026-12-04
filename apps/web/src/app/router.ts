@@ -47,7 +47,10 @@ export function createAppRouter(history?: RouterHistory): Router<typeof routeTre
     defaultErrorComponent: RouteFailure,
   });
   function refreshGuard(): void {
-    if (router.state.location.pathname.startsWith("/me/") && router.state.status === "idle") {
+    const { pathname } = router.state.location;
+    const protectedPage =
+      pathname.startsWith("/me/") || pathname === "/auctions" || pathname.startsWith("/auctions/");
+    if (protectedPage && router.state.status === "idle") {
       void router.invalidate();
     }
   }

@@ -2,15 +2,19 @@ import { type BrowserContext, expect } from "@playwright/test";
 
 import { browseResponses, listing } from "./member-browse";
 
+import { memberEconomy } from "./member-economy";
+
 const { id: listingId, displayCode } = listing;
 const user = {
   userId: "30000000-0000-4000-8000-000000000001",
   username: "member01",
   displayName: "林同学",
+  telegram: { bound: true },
 };
 const evidence = { assetId: "40000000-0000-4000-8000-000000000001", claimToken: "fixture-claim" };
 
 export async function mockMemberSession(context: BrowserContext): Promise<string[]> {
+  const economy = memberEconomy();
   let loggedIn = false;
   let saved = false;
   const events: string[] = [];
@@ -51,6 +55,8 @@ export async function mockMemberSession(context: BrowserContext): Promise<string
         headers: { "set-cookie": "XSRF-TOKEN=; Path=/; Max-Age=0" },
       });
     }
+    const economyResponse = economy(route, path);
+    if (economyResponse) return economyResponse;
     if (path === "/me")
       return route.fulfill({ json: { ...user, roles: ["MEMBER"], favoriteCount: Number(saved) } });
     if (path === "/me/favorites/status") return route.fulfill({ json: saved ? [listingId] : [] });

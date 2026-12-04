@@ -19,6 +19,13 @@ const accountNames = new Map([
   ["/me/favorites", "我的收藏"],
   ["/me/invites", "我的邀请"],
   ["/me/reports", "我的报告"],
+  ["/me/points", "积分明细"],
+  ["/me/badges", "徽章殿堂"],
+  ["/me/tasks", "任务中心"],
+  ["/me/activities", "限时活动"],
+  ["/me/ranking", "发言排行"],
+  ["/auctions", "积分竞拍"],
+  ["/me/auctions", "我的参拍"],
 ]);
 const secondaryNames = new Map([
   ["search", "搜索档案"],
@@ -28,6 +35,7 @@ const secondaryNames = new Map([
   ["announcements", "公告详情"],
   ["entertainments", "娱乐详情"],
   ["debug", "连接检测"],
+  ["auctions", "场次详情"],
 ]);
 
 export function WebShell(): ReactElement {
@@ -41,6 +49,7 @@ export function WebShell(): ReactElement {
   const title =
     topLevelNames.get(pathname) ??
     accountNames.get(pathname) ??
+    (pathname.startsWith("/me/activities/") ? "活动详情" : undefined) ??
     (pathname.endsWith("/report/new") ? "写体验报告" : undefined) ??
     secondaryNames.get(pathname.split("/")[1] ?? "") ??
     "页面";

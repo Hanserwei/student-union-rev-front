@@ -20,7 +20,7 @@ export default defineConfig({
     { name: "web", testMatch: "web.spec.ts", use: { baseURL: "http://localhost:5173" } },
     {
       name: "web-mobile",
-      testMatch: ["web.spec.ts", "web-member.spec.ts"],
+      testMatch: ["web.spec.ts", "web-member.spec.ts", "web-incentives.spec.ts"],
       use: {
         baseURL: "http://localhost:5173",
         viewport: { width: 390, height: 844 },
