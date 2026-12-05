@@ -10,7 +10,7 @@ import {
 } from "../public-media-upload";
 import { PublicMediaUploadContext } from "./public-media-upload-context";
 
-interface UploadButtonProps {
+interface UploadButtonOptions {
   label: string;
   inputLabel?: string;
   usage: PublicMediaUsage;
@@ -19,51 +19,68 @@ interface UploadButtonProps {
   variant?: "default" | "outline" | "ghost";
   className?: string;
   onUploaded: (result: PublicMediaUploadResult) => void;
-  onError: (error: unknown) => void;
   onPendingChange?: (busy: boolean) => void;
 }
 
-/** 通用公开媒体文件上传触发器：封装隐藏文件选择器、防重提交与错误回调。 */
-export function PublicMediaUploadButton({
-  label,
-  inputLabel,
-  usage,
-  mediaType,
-  size = "sm",
-  variant = "outline",
-  className,
-  onUploaded,
-  onError,
-  onPendingChange,
-}: UploadButtonProps): ReactElement {
+type UploadButtonProps = UploadButtonOptions &
+  (
+    | { multiple?: false; onError: (error: unknown) => void }
+    | { multiple: true; onBatchErrors: (errors: readonly unknown[]) => void }
+  );
+
+/** 封面和单项替换只选一个文件，追加媒体的入口可以逐个处理一批文件。 */
+export function PublicMediaUploadButton(props: UploadButtonProps): ReactElement {
+  const {
+    label,
+    inputLabel,
+    usage,
+    mediaType,
+    size = "sm",
+    variant = "outline",
+    className,
+    onUploaded,
+    onPendingChange,
+    multiple,
+  } = props;
   const scope = useContext(PublicMediaUploadContext);
   const inputRef = useRef<HTMLInputElement>(null);
   const activeUpload = useRef<AbortController | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ current: number; total: number }>();
 
   useEffect(() => () => activeUpload.current?.abort(), []);
 
-  async function handleFile(file: File | undefined): Promise<void> {
-    if (!file || activeUpload.current || scope?.disabled) return;
+  async function uploadFiles(files: readonly File[]): Promise<void> {
+    if (!files.length || activeUpload.current || scope?.disabled) return;
     const controller = new AbortController();
     const { signal } = controller;
     activeUpload.current = controller;
     const endUpload = scope?.begin();
     // 移除条目或离开草稿时立即解除保存阻塞，丢弃迟到的上传回执。
     if (endUpload) signal.addEventListener("abort", endUpload, { once: true });
-    setBusy(true);
     onPendingChange?.(true);
-    onError(undefined);
+    if (props.multiple) props.onBatchErrors([]);
+    else props.onError(undefined);
+    const errors: unknown[] = [];
     try {
-      const result = await uploadPublicMedia({
-        file,
-        usage,
-        signal,
-        ...(mediaType && { mediaType }),
-      });
-      if (!signal.aborted) onUploaded(result);
-    } catch (failure) {
-      if (!signal.aborted) onError(failure);
+      // 一次只发送一个文件，使相册顺序与选择顺序一致，并避免多个大视频同时占用带宽。
+      for (const [index, file] of files.entries()) {
+        if (signal.aborted) return;
+        setProgress({ current: index + 1, total: files.length });
+        try {
+          const result = await uploadPublicMedia({
+            file,
+            usage,
+            signal,
+            ...(mediaType && { mediaType }),
+          });
+          if (!signal.aborted) onUploaded(result);
+        } catch (error) {
+          if (signal.aborted) return;
+          if (props.multiple) errors.push(error);
+          else props.onError(error);
+        }
+      }
+      if (!signal.aborted && props.multiple && errors.length > 0) props.onBatchErrors(errors);
     } finally {
       activeUpload.current = null;
       if (!signal.aborted) {
@@ -71,34 +88,42 @@ export function PublicMediaUploadButton({
           signal.removeEventListener("abort", endUpload);
           endUpload();
         }
-        setBusy(false);
+        setProgress(undefined);
         onPendingChange?.(false);
       }
     }
   }
 
+  const busy = Boolean(progress);
+  const disabled = busy || scope?.disabled;
+  const buttonLabel = progress
+    ? multiple
+      ? `上传中 ${progress.current} / ${progress.total}`
+      : "上传中…"
+    : label;
   return (
     <>
       <input
         ref={inputRef}
         type="file"
         accept={publicMediaAccept(mediaType)}
+        multiple={multiple}
         aria-label={inputLabel ?? label}
         hidden
-        disabled={busy || scope?.disabled}
+        disabled={disabled}
         onChange={(event) => {
-          const picked = event.currentTarget.files?.[0];
+          const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
-          void handleFile(picked);
+          void uploadFiles(multiple ? files : files.slice(0, 1));
         }}
       />
       <Button
         type="button"
         variant={variant}
         size={size}
-        disabled={busy || scope?.disabled}
+        disabled={disabled}
         className={className}
-        aria-label={inputLabel ? `${busy ? "上传中…" : label}（${inputLabel}）` : undefined}
+        aria-label={inputLabel ? `${buttonLabel}（${inputLabel}）` : undefined}
         aria-busy={busy}
         onClick={() => inputRef.current?.click()}
       >
@@ -107,7 +132,7 @@ export function PublicMediaUploadButton({
         ) : (
           <Upload className="size-3.5" aria-hidden="true" />
         )}
-        {busy ? "上传中…" : label}
+        {buttonLabel}
       </Button>
     </>
   );

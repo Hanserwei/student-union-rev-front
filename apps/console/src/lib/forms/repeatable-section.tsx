@@ -10,6 +10,7 @@ interface RepeatableSectionProps {
   addLabel: string;
   onAdd: () => void;
   headerActions?: ReactNode;
+  notice?: ReactNode;
   emptyText: string;
   error?: ReactNode;
   children: ReactNode;
@@ -27,6 +28,7 @@ export function RepeatableSection({
   addLabel,
   onAdd,
   headerActions,
+  notice,
   emptyText,
   error,
   children,
@@ -65,6 +67,7 @@ export function RepeatableSection({
           </Button>
         </div>
       </header>
+      {notice}
       {count === 0 ? (
         <div className="rounded-xl border border-dashed border-border/90 bg-surface-subtle/60 px-4 py-6 text-center">
           <p className="text-sm text-muted-foreground">{emptyText}</p>

@@ -1,5 +1,6 @@
+import { ApiProblemError, isUnauthorizedError } from "@student-union/api-client";
 import { safePublicMediaUrl } from "@student-union/domain";
-import { Badge } from "@student-union/ui";
+import { Badge, FieldError } from "@student-union/ui";
 import { useStore } from "@tanstack/react-form";
 import { Image as ImageIcon } from "lucide-react";
 import { type ReactElement, useState } from "react";
@@ -9,8 +10,8 @@ import { PublicMediaThumbnail } from "../../../lib/forms/public-media-thumbnail"
 import { PublicMediaUploadButton } from "../../../lib/forms/public-media-upload-button";
 import { RepeatableItemCard } from "../../../lib/forms/repeatable-item-card";
 import { RepeatableSection } from "../../../lib/forms/repeatable-section";
-import { ProblemNotice } from "../../../lib/problem-notice";
 import type { PublicMediaUploadResult } from "../../../lib/public-media-upload";
+import { TraceId } from "../../../lib/trace-id";
 import { type ListingValues, mediaTypes } from "../schemas/profile";
 import { moveListingRow, nextListingRowOrder } from "./listing-row-order";
 import type { ListingForm } from "./use-listing-form";
@@ -54,28 +55,41 @@ function applyMediaUpload(
 }
 
 export function PublicMediaSection({ form }: { form: ListingForm }): ReactElement {
-  const [uploadError, setUploadError] = useState<unknown>();
   const coverKey = useStore(form.store, (state) => coverEntryKey(state.values.publicMedia));
+  const [uploadErrors, setUploadErrors] = useState<readonly unknown[]>([]);
+  const messages = new Set(
+    uploadErrors.flatMap((error) => {
+      if (error instanceof ApiProblemError) {
+        if (error.status >= 500) return ["上传服务暂时不可用。"];
+        if (error.fieldErrors.length) return error.fieldErrors.map(({ message }) => message);
+      }
+      return [error instanceof Error ? error.message : "上传失败。"];
+    }),
+  );
+  const trace = uploadErrors.find(
+    (error): error is ApiProblemError =>
+      error instanceof ApiProblemError && error.status >= 500 && Boolean(error.traceId),
+  );
 
   return (
     <form.Field name="publicMedia" mode="array">
       {(a) => (
         <RepeatableSection
           title="公开媒体"
-          description="可上传图片（≤ 10MB）或视频（≤ 50MB），也可填写 HTTPS 链接。按排序取第一张图片或视频缩略图作为封面。"
+          description="可一次选多张图片（单张 ≤ 10 MB）和多个视频（单个 ≤ 50 MB），也可填写 HTTPS 链接。按排序取首张图片或视频缩略图作为封面。"
           icon={<ImageIcon className="size-4" />}
           count={a.state.value.length}
           addLabel="手动添加链接"
           headerActions={
             <PublicMediaUploadButton
-              label="上传图片/视频"
+              label="批量上传图片/视频"
               inputLabel="上传公开媒体文件"
               usage="LISTING_PUBLIC"
               variant="default"
               size="sm"
-              onError={setUploadError}
+              multiple
+              onBatchErrors={setUploadErrors}
               onUploaded={(result) => {
-                setUploadError(undefined);
                 a.pushValue({
                   key: crypto.randomUUID(),
                   mediaType: result.mediaType,
@@ -85,6 +99,21 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                 });
               }}
             />
+          }
+          notice={
+            uploadErrors.length > 0 && (
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <FieldError className="min-w-0 text-xs leading-relaxed tabular-nums">
+                  {uploadErrors.length} 个文件未上传。{[...messages].join(" ")}
+                </FieldError>
+                {trace?.traceId && <TraceId value={trace.traceId} />}
+                {uploadErrors.some(isUnauthorizedError) && (
+                  <a href="/login" className="text-xs text-primary underline">
+                    重新登录
+                  </a>
+                )}
+              </div>
+            )
           }
           emptyText="尚未配置公开媒体，车库列表将显示默认占位图。"
           onAdd={() =>
@@ -96,7 +125,6 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
               sortOrder: nextListingRowOrder(form.state.values.publicMedia),
             })
           }
-          error={Boolean(uploadError) && <ProblemNotice error={uploadError} />}
         >
           {a.state.value.map((item, i) => (
             <form.Subscribe key={item.key} selector={(s) => s.values.publicMedia[i]}>
