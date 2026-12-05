@@ -87,12 +87,16 @@ function parseWallClock(raw: string, timeZone: "UTC" | "local", dateOnly: boolea
 /**
  * 将 DatePicker 选中的 Dayjs 转为墙钟字符串。
  *
- * 日历面板仅提供到秒级选择；若用户修改日期或时分秒且原值带毫秒，此处保留原有毫秒位，避免无意清零。
+ * 日历面板仅提供到秒级选择，且 `@rc-component/picker` 默认按 `millisecondStep = 100` 对齐毫秒；
+ * 若用户修改日期或时分秒且原值带毫秒，此处保留原有毫秒位，避免无意清零或被对齐截断。
  */
 function formatPickedValue(picked: Dayjs, dateOnly: boolean, previous: Dayjs | null): string {
   if (dateOnly) return picked.format("YYYY-MM-DD");
+  const snappedMs = previous ? Math.floor(previous.millisecond() / 100) * 100 : 0;
   const preservedMs =
-    picked.millisecond() === 0 && previous && previous.millisecond() !== 0
+    previous &&
+    previous.millisecond() !== 0 &&
+    (picked.millisecond() === 0 || picked.millisecond() === snappedMs)
       ? picked.millisecond(previous.millisecond())
       : picked;
   return preservedMs.format("YYYY-MM-DDTHH:mm:ss.SSS");

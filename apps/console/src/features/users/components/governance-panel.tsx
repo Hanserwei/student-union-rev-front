@@ -56,7 +56,14 @@ export function GovernancePanel({
   };
 
   return (
-    <Card size="small" title="治理操作">
+    <Card
+      size="small"
+      title={
+        <Typography.Title level={4} className="m-0!">
+          治理操作
+        </Typography.Title>
+      }
+    >
       <div className="grid gap-3">
         {self && (
           <Alert

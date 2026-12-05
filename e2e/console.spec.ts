@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { antdSelect, pickAntdSelectOption } from "./fixtures/antd-select";
 import { announcementId, consoleContentFixtures, memberId } from "./fixtures/console-content";
 import { consoleSession } from "./fixtures/console-session";
 
@@ -27,20 +28,19 @@ test("管理员登录后切换授权城市并完成双审核，管理列表仅�
   await expect(page).toHaveURL(/\/admin\/dashboard/);
   await page.getByRole("link", { name: "档案审核", exact: true }).click();
   const city = page.getByRole("combobox", { name: "工作城市" });
-  await expect(city).toHaveText("成都");
-  await city.click();
-  await page.getByRole("option", { name: "重庆", exact: true }).click();
+  const citySelect = antdSelect(page, "工作城市");
+  await expect(citySelect).toContainText("成都");
+  await pickAntdSelectOption(page, page, "工作城市", "重庆");
   await page.getByRole("link", { name: "打开档案" }).click();
   await confirmCompliance(page, "确认档案核验");
   await expect.poll(() => requests.some((s) => s.endsWith("/verify"))).toBe(true);
   await page.getByRole("link", { name: "报告审核", exact: true }).click();
-  await expect(city).toHaveText("重庆");
+  await expect(citySelect).toContainText("重庆");
   await page.getByRole("link", { name: "打开报告" }).click();
   await confirmCompliance(page, "批准报告");
   await expect.poll(() => requests.some((s) => s.endsWith("/approve"))).toBe(true);
   await page.getByRole("link", { name: "车库档案", exact: true }).click();
-  await page.getByRole("combobox", { name: "城市筛选" }).click();
-  await page.getByRole("option", { name: /重庆/ }).click();
+  await pickAntdSelectOption(page, page, "城市筛选", /重庆/);
   await expect(page).toHaveURL(/cityCode=cq/);
   await expect(page.getByRole("link", { name: "CQ-201" })).toBeVisible();
   await page.getByRole("link", { name: "地区站点", exact: true }).click();
@@ -152,13 +152,12 @@ test("公告行菜单打开预约弹窗后，选择时分并按 Escape 可返回
   const dialog = page.getByRole("dialog", { name: "发布夏季服务时间" });
   const field = dialog.getByRole("textbox", { name: "预约发布时间（UTC，可选）" });
   await field.fill("2030-04-15T09:30:12.125");
-  await dialog.getByRole("button", { name: "选择日期时间" }).click();
-  const calendar = page.getByRole("dialog", { name: "选择日期时间" });
-  await calendar.getByRole("combobox", { name: "小时" }).click();
-  await page.getByRole("option", { name: "13", exact: true }).click();
+  const hourList = page.getByRole("listbox", { name: "选择时" });
+  await expect(hourList).toBeVisible();
+  await hourList.getByRole("option", { name: "13小时", exact: true }).click();
   await page.keyboard.press("Escape");
 
-  await expect(calendar).toBeHidden();
+  await expect(hourList).toBeHidden();
   await expect(field).toHaveValue("2030-04-15T13:30:12.125");
   await dialog.getByRole("button", { name: "取消", exact: true }).click();
   await expect(more).toBeFocused();

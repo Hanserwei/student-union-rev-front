@@ -11,8 +11,10 @@
 
   const colors = document.querySelectorAll('meta[name="theme-color"]');
   function syncThemeColor() {
+    const current = root.dataset.theme === "dark" ? "dark" : "light";
+    root.style.colorScheme = current;
     for (const color of colors) {
-      color.media = color.dataset.scheme === root.dataset.theme ? "all" : "not all";
+      color.media = color.dataset.scheme === current ? "all" : "not all";
     }
   }
   syncThemeColor();

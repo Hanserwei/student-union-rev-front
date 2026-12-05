@@ -56,7 +56,7 @@ export function StatCard<T>({
             <Link
               to={to}
               search={cityCode ? { cityCode } : {}}
-              className="group inline-flex items-center gap-1.5 text-inherit hover:text-primary"
+              className="group inline-flex items-center gap-1.5 text-inherit hover:text-[var(--ant-color-primary)]"
             >
               {title}
               <ExportOutlined
