@@ -58,3 +58,20 @@ it("表单重新载入正文时替换源码并关联最新字段错误", async (
     screen.getByText("请补充出处").id,
   );
 });
+
+it("375px 窄屏切换源码与预览页签时保留草稿、编辑区高度达标且无横向溢出", async () => {
+  await page.viewport(375, 812);
+  render(<FormField />);
+
+  const source = screen.getByRole("textbox", { name: "公告正文" });
+  expect(source.getBoundingClientRect().height).toBeGreaterThanOrEqual(200);
+  await page.getByRole("textbox", { name: "公告正文" }).fill("## 窄屏草稿\n\n保留正文内容");
+
+  await page.getByRole("tab", { name: "预览" }).click();
+  const preview = within(screen.getByRole("region", { name: "实时预览" }));
+  expect(await preview.findByRole("heading", { name: "窄屏草稿", level: 2 })).toBeDefined();
+
+  await page.getByRole("tab", { name: "源码" }).click();
+  expect(screen.getByRole("textbox", { name: "公告正文" }).textContent).toContain("保留正文内容");
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+});

@@ -1,5 +1,5 @@
-import { Button } from "@student-union/ui";
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Button, Card, Space, Tag } from "antd";
 import type { ReactElement, ReactNode } from "react";
 
 interface RepeatableItemCardProps {
@@ -32,61 +32,60 @@ export function RepeatableItemCard({
   children,
 }: RepeatableItemCardProps): ReactElement {
   return (
-    <fieldset className="min-w-0 overflow-hidden rounded-xl border border-border/80 bg-surface-subtle/50 transition-colors focus-within:border-primary/40 focus-within:bg-card">
-      <legend className="sr-only">第 {index + 1} 项</legend>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card/70 px-3.5 py-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-5 items-center rounded-md bg-muted px-1.5 font-mono text-[11px] font-medium text-muted-foreground tabular-nums"
-          >
+    <Card
+      size="small"
+      type="inner"
+      role="group"
+      aria-label={`第 ${index + 1} 项`}
+      title={
+        <Space size="small" wrap className="min-w-0">
+          <Tag variant="filled" className="m-0! font-mono text-xs tabular-nums">
             #{index + 1}
-          </span>
-          <div className="min-w-0 truncate text-sm font-medium text-foreground">{summary}</div>
+          </Tag>
+          <span className="min-w-0 truncate text-sm font-medium">{summary}</span>
           {badges}
-        </div>
-        <div className="flex shrink-0 items-center gap-1">
+        </Space>
+      }
+      extra={
+        <Space size={4}>
           {onMoveUp && onMoveDown && (
             <>
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="px-2 text-muted-foreground hover:text-foreground"
+                htmlType="button"
+                type="text"
+                size="small"
+                icon={<ArrowUpOutlined aria-hidden="true" />}
                 disabled={!canMoveUp}
                 aria-label={`上移第 ${index + 1} 项`}
                 title="上移"
                 onClick={onMoveUp}
-              >
-                <ArrowUp className="size-3.5" aria-hidden="true" />
-              </Button>
+              />
               <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="px-2 text-muted-foreground hover:text-foreground"
+                htmlType="button"
+                type="text"
+                size="small"
+                icon={<ArrowDownOutlined aria-hidden="true" />}
                 disabled={!canMoveDown}
                 aria-label={`下移第 ${index + 1} 项`}
                 title="下移"
                 onClick={onMoveDown}
-              >
-                <ArrowDown className="size-3.5" aria-hidden="true" />
-              </Button>
+              />
             </>
           )}
           <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground hover:bg-destructive-soft hover:text-destructive-soft-foreground"
+            htmlType="button"
+            type="text"
+            size="small"
+            danger
+            icon={<DeleteOutlined aria-hidden="true" />}
             onClick={onRemove}
           >
-            <Trash2 className="size-3.5" aria-hidden="true" />
             {removeLabel}
           </Button>
-        </div>
-      </div>
-      <div className="p-3.5">{children}</div>
-    </fieldset>
+        </Space>
+      }
+    >
+      {children}
+    </Card>
   );
 }

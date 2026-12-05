@@ -1,5 +1,6 @@
+import { PictureOutlined, VideoCameraOutlined } from "@ant-design/icons";
 import { safePublicMediaUrl } from "@student-union/domain";
-import { Film, Image as ImageIcon } from "lucide-react";
+import { Image } from "antd";
 import { type ReactElement, useState } from "react";
 import type { PublicMediaType } from "../public-media-upload";
 
@@ -21,19 +22,21 @@ export function PublicMediaThumbnail({
   const thumbnail = safePublicMediaUrl(thumbnailUrl?.trim());
   const src = thumbnail ?? (mediaType === "IMAGE" ? safePublicMediaUrl(url.trim()) : undefined);
   return (
-    <div className="relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/80 bg-muted text-muted-foreground">
+    <div className="relative flex h-24 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-tertiary)] text-[var(--ant-color-text-tertiary)]">
       {src && failedSrc !== src ? (
-        <img
+        <Image
           src={src}
           alt={alt}
+          width={80}
+          height={96}
           loading="lazy"
           className="size-full object-cover"
           onError={() => setFailedSrc(src)}
         />
       ) : mediaType === "VIDEO" ? (
-        <Film className="size-5" aria-hidden="true" />
+        <VideoCameraOutlined className="text-lg" aria-hidden="true" />
       ) : (
-        <ImageIcon className="size-5" aria-hidden="true" />
+        <PictureOutlined className="text-lg" aria-hidden="true" />
       )}
     </div>
   );

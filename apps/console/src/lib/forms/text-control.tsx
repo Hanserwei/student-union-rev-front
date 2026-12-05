@@ -1,4 +1,4 @@
-import { FieldError, Input, Label, Textarea } from "@student-union/ui";
+import { Form, Input } from "antd";
 import { type ReactElement, useId } from "react";
 import { useFieldContext } from "./context";
 import { errorText } from "./field-errors";
@@ -15,6 +15,7 @@ interface TextControlProps {
   className?: string;
   inputClassName?: string;
 }
+
 export function TextControl({
   label,
   type = "text",
@@ -31,42 +32,45 @@ export function TextControl({
   const field = useFieldContext<string>();
   const error = errorText(field.state.meta.errors);
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
-  const props = {
+  const commonProps = {
     id,
     name: field.name,
-    readOnly,
-    disabled,
-    placeholder,
+    readOnly: Boolean(readOnly),
+    disabled: Boolean(disabled),
+    ...(placeholder !== undefined ? { placeholder } : {}),
     value: field.state.value,
+    status: error ? ("error" as const) : ("" as const),
     onBlur: field.handleBlur,
     "aria-invalid": Boolean(error),
-    "aria-describedby": describedBy,
+    ...(describedBy !== undefined ? { "aria-describedby": describedBy } : {}),
   };
   return (
-    <div className={`grid content-start gap-1 ${className ?? ""}`}>
-      <Label htmlFor={id}>{label}</Label>
+    <Form.Item
+      layout="vertical"
+      label={label}
+      htmlFor={id}
+      className={`mb-0! ${className ?? ""}`.trim()}
+      validateStatus={error ? "error" : ""}
+      {...(error ? { help: <span id={`${id}-error`}>{error}</span> } : {})}
+      {...(!error && hint ? { extra: <span id={`${id}-hint`}>{hint}</span> } : {})}
+    >
       {multiline ? (
-        <Textarea
-          {...props}
-          className={inputClassName}
+        <Input.TextArea
+          {...commonProps}
+          autoSize={{ minRows: 3, maxRows: 8 }}
+          {...(inputClassName !== undefined ? { className: inputClassName } : {})}
           onChange={(e) => field.handleChange(e.target.value)}
         />
       ) : (
         <Input
-          {...props}
+          {...commonProps}
           className={`${type === "number" ? "tabular-nums" : ""} ${inputClassName ?? ""}`.trim()}
           type={type}
-          step={step}
-          min={type === "number" ? 0 : undefined}
+          {...(step !== undefined ? { step } : {})}
+          {...(type === "number" ? { min: 0 } : {})}
           onChange={(e) => field.handleChange(e.target.value)}
         />
       )}
-      {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      <FieldError id={`${id}-error`}>{error}</FieldError>
-    </div>
+    </Form.Item>
   );
 }

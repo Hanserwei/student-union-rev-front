@@ -1,7 +1,7 @@
-import { Badge, type BadgeProps } from "@student-union/ui";
+import { Tag, type TagProps, Typography } from "antd";
 import type { ReactElement } from "react";
 
-const tones: Readonly<Record<string, BadgeProps["variant"]>> = {
+const tones: Readonly<Record<string, TagProps["color"]>> = {
   ACTIVE: "success",
   APPROVED: "success",
   OPEN: "success",
@@ -10,10 +10,10 @@ const tones: Readonly<Record<string, BadgeProps["variant"]>> = {
   VERIFIED: "success",
   PENDING: "warning",
   PENDING_REVIEW: "warning",
-  SCHEDULED: "info",
-  REJECTED: "destructive",
-  REVOKED: "destructive",
-  CANCELLED: "secondary",
+  SCHEDULED: "processing",
+  REJECTED: "error",
+  REVOKED: "error",
+  CANCELLED: "default",
   RESTING: "warning",
 };
 
@@ -25,8 +25,10 @@ export function StatusBadge({
   labels: Readonly<Record<string, string>>;
 }): ReactElement {
   return value ? (
-    <Badge variant={tones[value] ?? "secondary"}>{labels[value] ?? value}</Badge>
+    <Tag variant="filled" color={tones[value] ?? "default"}>
+      {labels[value] ?? value}
+    </Tag>
   ) : (
-    <span className="text-muted-foreground">—</span>
+    <Typography.Text type="secondary">—</Typography.Text>
   );
 }

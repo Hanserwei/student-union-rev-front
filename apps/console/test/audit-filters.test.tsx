@@ -2,6 +2,7 @@ import { formatLocal } from "@student-union/domain";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { auditHandlers, auditRecord } from "./audit-fixture";
+import { selectedOptionText } from "./choose-option";
 import { operationsServer } from "./operations-server";
 import { renderRoute } from "./render-route";
 
@@ -26,7 +27,8 @@ it("从审计深链进入时应还原全部条件和页码，并显式按城市�
   await renderRoute(`/admin/audit-logs?${new URLSearchParams(criteria)}`);
 
   await screen.findByText("第 2 / 3 页");
-  expect((await screen.findByRole("combobox", { name: "城市筛选" })).textContent).toBe("成都");
+  await screen.findByRole("combobox", { name: "城市筛选" });
+  expect(selectedOptionText("城市筛选")).toBe("成都");
   for (const [label, value] of [
     ["操作者 ID", criteria.actorUserId],
     ["模块", criteria.module],

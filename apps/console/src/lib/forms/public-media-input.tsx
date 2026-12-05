@@ -1,4 +1,4 @@
-import { FieldError, Input, Label } from "@student-union/ui";
+import { Form, Input, Space } from "antd";
 import { type ReactElement, useId, useState } from "react";
 import { ProblemNotice } from "../problem-notice";
 import type {
@@ -48,38 +48,45 @@ export function PublicMediaInput({
   const [uploadError, setUploadError] = useState<unknown>();
   const issue = errorText(errors);
   return (
-    <div className={`grid min-w-0 content-start gap-1 ${className ?? ""}`}>
-      <Label htmlFor={id}>{label}</Label>
-      <div className="flex min-w-0 items-center gap-2">
-        <Input
-          id={id}
-          name={name}
-          type="text"
-          inputMode="url"
-          value={value}
-          disabled={uploading}
-          placeholder={placeholder}
-          aria-invalid={Boolean(issue)}
-          aria-describedby={issue ? `${id}-error` : undefined}
-          onBlur={onBlur}
-          onChange={(event) => onChange(event.target.value)}
-        />
-        <PublicMediaUploadButton
-          label={uploadLabel}
-          inputLabel={uploadInputLabel ?? `${label}文件上传`}
-          usage={usage}
-          {...(mediaType && { mediaType })}
-          size="default"
-          className="px-3 text-xs"
-          onPendingChange={setUploading}
-          onError={setUploadError}
-          onUploaded={(result) => {
-            if (onUploaded) onUploaded(result);
-            else onChange(result.url);
-          }}
-        />
-      </div>
-      <FieldError id={`${id}-error`}>{issue}</FieldError>
+    <div className={`grid min-w-0 content-start gap-2 ${className ?? ""}`.trim()}>
+      <Form.Item
+        layout="vertical"
+        label={label}
+        htmlFor={id}
+        className="mb-0! min-w-0"
+        validateStatus={issue ? "error" : ""}
+        {...(issue ? { help: <span id={`${id}-error`}>{issue}</span> } : {})}
+      >
+        <Space.Compact className="w-full">
+          <Input
+            id={id}
+            name={name}
+            type="text"
+            inputMode="url"
+            value={value}
+            disabled={uploading}
+            placeholder={placeholder}
+            status={issue ? "error" : ""}
+            aria-invalid={Boolean(issue)}
+            {...(issue ? { "aria-describedby": `${id}-error` } : {})}
+            onBlur={onBlur}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          <PublicMediaUploadButton
+            label={uploadLabel}
+            inputLabel={uploadInputLabel ?? `${label}文件上传`}
+            usage={usage}
+            {...(mediaType && { mediaType })}
+            size="default"
+            onPendingChange={setUploading}
+            onError={setUploadError}
+            onUploaded={(result) => {
+              if (onUploaded) onUploaded(result);
+              else onChange(result.url);
+            }}
+          />
+        </Space.Compact>
+      </Form.Item>
       {Boolean(uploadError) && <ProblemNotice error={uploadError} />}
     </div>
   );

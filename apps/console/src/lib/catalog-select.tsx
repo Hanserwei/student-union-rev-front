@@ -1,4 +1,4 @@
-import { Label, Select } from "@student-union/ui";
+import { Form, Select } from "antd";
 import { type ReactElement, useId } from "react";
 
 interface CatalogSelectProps {
@@ -8,6 +8,7 @@ interface CatalogSelectProps {
   onChange: (value: string) => void;
   disabled?: boolean;
 }
+
 export function CatalogSelect({
   label,
   value,
@@ -16,19 +17,23 @@ export function CatalogSelect({
   disabled,
 }: CatalogSelectProps): ReactElement {
   const id = useId();
+  const hasEmptyOption = options.some((option) => option.value === "");
+  const selectValue = value === "" && !hasEmptyOption ? undefined : value;
   return (
-    <div className="grid min-w-0 gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Select
+    <Form.Item layout="vertical" label={label} htmlFor={id} className="mb-0! min-w-0">
+      <Select<string>
         id={id}
+        className="w-full"
         options={options}
-        value={value}
-        disabled={disabled}
-        onValueChange={onChange}
+        {...(selectValue !== undefined ? { value: selectValue } : {})}
+        disabled={Boolean(disabled)}
+        showSearch={{ optionFilterProp: "label" }}
+        onChange={(next) => onChange(next)}
       />
-    </div>
+    </Form.Item>
   );
 }
+
 export function selectOptions(
   labels: Record<string, string>,
   placeholder?: string,

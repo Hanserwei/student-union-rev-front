@@ -1,5 +1,6 @@
+import { ExpandOutlined, PlayCircleOutlined, RotateRightOutlined } from "@ant-design/icons";
 import { ApiProblemError } from "@student-union/api-client";
-import { Button, Skeleton } from "@student-union/ui";
+import { Alert, Button, Card, Skeleton, Space } from "antd";
 import { type ReactElement, useEffect, useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import Video from "yet-another-react-lightbox/plugins/video";
@@ -14,6 +15,7 @@ interface PreviewProps {
   title: string;
   cityPath?: boolean;
 }
+
 interface Material {
   url: string;
   type: string;
@@ -44,6 +46,7 @@ interface MaterialViewProps {
   title: string;
   cityPath: boolean;
 }
+
 function MaterialView({
   city,
   owner,
@@ -81,72 +84,92 @@ function MaterialView({
       if (url) URL.revokeObjectURL(url);
     };
   }, [city, owner, asset, variant, cityPath, attempt]);
+
   if (error) {
     const missing =
       variant === "evidence" &&
       error instanceof ApiProblemError &&
       (error.status === 404 || error.status === 410);
     return (
-      <div>
-        {missing && <p className="text-sm">凭证已销毁、已过保留期或不在当前城市范围内。</p>}
+      <Space orientation="vertical" size="small" className="w-full">
+        {missing && (
+          <Alert type="warning" showIcon title="凭证已销毁、已过保留期或不在当前城市范围内。" />
+        )}
         <ProblemNotice error={error} onRetry={() => setAttempt(attempt + 1)} />
+      </Space>
+    );
+  }
+  if (!material) {
+    return (
+      <div role="status" aria-label={`正在加载${title}`}>
+        <Skeleton.Node active className="h-56! w-full!" />
       </div>
     );
   }
-  if (!material)
-    return (
-      <div role="status" aria-label={`正在加载${title}`}>
-        <Skeleton className="h-56 w-full" />
-      </div>
-    );
   const video = material.type.startsWith("video/");
   return (
-    <div className="grid gap-2">
-      <div className="grid h-64 place-items-center overflow-hidden rounded-md border border-border bg-muted">
-        {video ? (
-          <video
-            controls
-            preload="metadata"
-            className="max-h-64 max-w-full"
-            aria-label={title}
-            src={material.url}
+    <Card size="small">
+      <Space orientation="vertical" size="small" className="w-full">
+        <div className="grid h-64 place-items-center overflow-hidden rounded-md border border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-tertiary)]">
+          {video ? (
+            <video
+              controls
+              preload="metadata"
+              className="max-h-64 max-w-full"
+              aria-label={title}
+              src={material.url}
+            >
+              <track kind="captions" />
+            </video>
+          ) : (
+            <img
+              className="max-h-64 max-w-full object-contain"
+              style={{ transform: `rotate(${rotation}deg)` }}
+              src={material.url}
+              alt={title}
+            />
+          )}
+        </div>
+        <Space wrap size="small">
+          {!video && (
+            <Button
+              size="small"
+              icon={<RotateRightOutlined aria-hidden="true" />}
+              onClick={() => setRotation((rotation + 90) % 360)}
+            >
+              旋转 90°
+            </Button>
+          )}
+          <Button
+            size="small"
+            icon={
+              video ? (
+                <PlayCircleOutlined aria-hidden="true" />
+              ) : (
+                <ExpandOutlined aria-hidden="true" />
+              )
+            }
+            onClick={() => setExpanded(true)}
           >
-            <track kind="captions" />
-          </video>
-        ) : (
-          <img
-            className="max-h-64 max-w-full object-contain"
-            style={{ transform: `rotate(${rotation}deg)` }}
-            src={material.url}
-            alt={title}
+            {video ? "全屏播放" : "放大查看"}
+          </Button>
+        </Space>
+        {expanded && (
+          <Lightbox
+            open
+            close={() => setExpanded(false)}
+            plugins={[Zoom, Video]}
+            carousel={{ finite: true }}
+            render={{ buttonPrev: () => null, buttonNext: () => null }}
+            labels={{ Close: "关闭", "Zoom in": "放大", "Zoom out": "缩小" }}
+            slides={[
+              video
+                ? { type: "video", sources: [{ src: material.url, type: material.type }] }
+                : { src: material.url, alt: title },
+            ]}
           />
         )}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {!video && (
-          <Button size="sm" variant="outline" onClick={() => setRotation((rotation + 90) % 360)}>
-            旋转 90°
-          </Button>
-        )}
-        <Button size="sm" variant="outline" onClick={() => setExpanded(true)}>
-          {video ? "全屏播放" : "放大查看"}
-        </Button>
-      </div>
-      {expanded && (
-        <Lightbox
-          open
-          close={() => setExpanded(false)}
-          plugins={[Zoom, Video]}
-          carousel={{ finite: true }}
-          render={{ buttonPrev: () => null, buttonNext: () => null }}
-          labels={{ Close: "关闭", "Zoom in": "放大", "Zoom out": "缩小" }}
-          slides={[
-            video
-              ? { type: "video", sources: [{ src: material.url, type: material.type }] }
-              : { src: material.url, alt: title },
-          ]}
-        />
-      )}
-    </div>
+      </Space>
+    </Card>
   );
 }

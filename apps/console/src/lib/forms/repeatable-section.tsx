@@ -1,5 +1,5 @@
-import { Badge, Button } from "@student-union/ui";
-import { Plus } from "lucide-react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Button, Card, Empty, Space, Tag, Typography } from "antd";
 import { type ReactElement, type ReactNode, useId } from "react";
 
 interface RepeatableSectionProps {
@@ -35,47 +35,60 @@ export function RepeatableSection({
 }: RepeatableSectionProps): ReactElement {
   const titleId = useId();
   return (
-    <section
-      aria-labelledby={titleId}
-      className="grid gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs"
-    >
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-3">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <span
-            aria-hidden="true"
-            className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-foreground"
-          >
-            {icon}
-          </span>
-          <div className="grid min-w-0 gap-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 id={titleId} className="text-base font-semibold tracking-tight">
-                {title}
-              </h2>
-              <Badge variant={count > 0 ? "info" : "secondary"} className="tabular-nums">
-                共 {count} 项
-              </Badge>
+    <section aria-labelledby={titleId}>
+      <Card
+        size="small"
+        title={
+          <div className="flex min-w-0 items-start gap-2.5 py-1">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--ant-color-primary-bg)] text-[var(--ant-color-primary)]"
+            >
+              {icon}
+            </span>
+            <div className="grid min-w-0 gap-0.5">
+              <Space size="small" wrap>
+                <h2 id={titleId} className="m-0 text-base font-semibold tracking-tight">
+                  {title}
+                </h2>
+                <Tag
+                  variant="filled"
+                  color={count > 0 ? "processing" : "default"}
+                  className="tabular-nums"
+                >
+                  共 {count} 项
+                </Tag>
+              </Space>
+              <Typography.Text type="secondary" className="text-xs font-normal whitespace-normal">
+                {description}
+              </Typography.Text>
             </div>
-            <p className="text-xs text-muted-foreground">{description}</p>
           </div>
+        }
+        extra={
+          <Space size="small" wrap>
+            {headerActions}
+            <Button
+              htmlType="button"
+              size="small"
+              icon={<PlusOutlined aria-hidden="true" />}
+              onClick={onAdd}
+            >
+              {addLabel}
+            </Button>
+          </Space>
+        }
+      >
+        <div className="grid gap-3">
+          {notice}
+          {count === 0 ? (
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyText} />
+          ) : (
+            <div className="grid gap-3">{children}</div>
+          )}
+          {error}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {headerActions}
-          <Button type="button" variant="outline" size="sm" onClick={onAdd}>
-            <Plus className="size-3.5" aria-hidden="true" />
-            {addLabel}
-          </Button>
-        </div>
-      </header>
-      {notice}
-      {count === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/90 bg-surface-subtle/60 px-4 py-6 text-center">
-          <p className="text-sm text-muted-foreground">{emptyText}</p>
-        </div>
-      ) : (
-        <div className="grid gap-3">{children}</div>
-      )}
-      {error}
+      </Card>
     </section>
   );
 }

@@ -1,5 +1,5 @@
-import { Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "antd";
 import type { ReactElement } from "react";
 import { cityOptions } from "../features/regions";
 import { CatalogSelect } from "./catalog-select";
@@ -19,7 +19,7 @@ export function CatalogCityField({
   emptyLabel?: string;
 }): ReactElement {
   const cities = useQuery(cityOptions());
-  if (cities.isPending) return <Skeleton className="h-10 w-36" />;
+  if (cities.isPending) return <Skeleton.Input active className="w-36!" />;
   if (cities.isError)
     return <ProblemNotice error={cities.error} onRetry={() => void cities.refetch()} />;
   const choices = cities.data.flatMap((c) =>

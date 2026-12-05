@@ -1,4 +1,4 @@
-import { FieldError, Label, Select } from "@student-union/ui";
+import { Form, Select } from "antd";
 import { type ReactElement, useId } from "react";
 import { useFieldContext } from "./context";
 import { errorText } from "./field-errors";
@@ -13,20 +13,29 @@ export function SelectControl({
   const field = useFieldContext<string>();
   const id = useId();
   const issue = errorText(field.state.meta.errors);
+  const hasEmptyOption = options.some((option) => option.value === "");
+  const selectValue = field.state.value === "" && !hasEmptyOption ? undefined : field.state.value;
   return (
-    <div className="grid content-start gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Select
+    <Form.Item
+      layout="vertical"
+      label={label}
+      htmlFor={id}
+      className="mb-0! min-w-0"
+      validateStatus={issue ? "error" : ""}
+      {...(issue ? { help: <span id={`${id}-error`}>{issue}</span> } : {})}
+    >
+      <Select<string>
         id={id}
-        name={field.name}
+        className="w-full"
         options={options}
-        value={field.state.value}
+        {...(selectValue !== undefined ? { value: selectValue } : {})}
+        showSearch={{ optionFilterProp: "label" }}
+        status={issue ? "error" : ""}
         onBlur={field.handleBlur}
-        onValueChange={field.handleChange}
+        onChange={(next) => field.handleChange(next)}
         aria-invalid={Boolean(issue)}
-        aria-describedby={issue ? `${id}-error` : undefined}
+        {...(issue ? { "aria-describedby": `${id}-error` } : {})}
       />
-      <FieldError id={`${id}-error`}>{issue}</FieldError>
-    </div>
+    </Form.Item>
   );
 }

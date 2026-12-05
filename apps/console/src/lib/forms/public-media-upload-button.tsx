@@ -1,5 +1,5 @@
-import { Button } from "@student-union/ui";
-import { LoaderCircle, Upload } from "lucide-react";
+import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
+import { Button } from "antd";
 import { type ReactElement, useContext, useEffect, useRef, useState } from "react";
 import {
   type PublicMediaType,
@@ -95,12 +95,13 @@ export function PublicMediaUploadButton(props: UploadButtonProps): ReactElement 
   }
 
   const busy = Boolean(progress);
-  const disabled = busy || scope?.disabled;
+  const disabled = Boolean(busy || scope?.disabled);
   const buttonLabel = progress
     ? multiple
       ? `上传中 ${progress.current} / ${progress.total}`
       : "上传中…"
     : label;
+  const buttonType = variant === "default" ? "primary" : variant === "ghost" ? "text" : "default";
   return (
     <>
       <input
@@ -118,20 +119,18 @@ export function PublicMediaUploadButton(props: UploadButtonProps): ReactElement 
         }}
       />
       <Button
-        type="button"
-        variant={variant}
-        size={size}
+        htmlType="button"
+        type={buttonType}
+        size={size === "sm" ? "small" : "middle"}
+        icon={
+          busy ? <LoadingOutlined spin aria-hidden="true" /> : <UploadOutlined aria-hidden="true" />
+        }
         disabled={disabled}
-        className={className}
-        aria-label={inputLabel ? `${buttonLabel}（${inputLabel}）` : undefined}
+        {...(className !== undefined ? { className } : {})}
+        {...(inputLabel ? { "aria-label": `${buttonLabel}（${inputLabel}）` } : {})}
         aria-busy={busy}
         onClick={() => inputRef.current?.click()}
       >
-        {busy ? (
-          <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />
-        ) : (
-          <Upload className="size-3.5" aria-hidden="true" />
-        )}
         {buttonLabel}
       </Button>
     </>

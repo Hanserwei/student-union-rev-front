@@ -31,6 +31,7 @@ export function useSourceEditor({
         history(),
         keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap]),
         EditorView.lineWrapping,
+        EditorView.theme({ ".cm-content": { minHeight: "256px" } }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) emitChange(update.state.doc.toString());
         }),
