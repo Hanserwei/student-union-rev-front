@@ -1,5 +1,6 @@
 import { type components, isConflictError } from "@student-union/api-client";
 import { Button, FieldError } from "@student-union/ui";
+import { useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
@@ -7,6 +8,11 @@ import { selectOptions } from "../../../lib/catalog-select";
 import { CatalogTags } from "../../../lib/catalog-tags";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { errorText } from "../../../lib/forms/field-errors";
+import { PublicMediaInput } from "../../../lib/forms/public-media-input";
+import {
+  PublicMediaUploadContext,
+  usePublicMediaUploads,
+} from "../../../lib/forms/public-media-upload-context";
 import { useEditorSave } from "../../../lib/forms/use-editor-save";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { publishCollection, saveCollection } from "../api/collections";
@@ -32,6 +38,7 @@ export function CollectionEditor({
   onSaved,
   onRefresh,
 }: EditorProps): ReactElement {
+  const uploads = usePublicMediaUploads();
   // 固定用户所见资料的版本；发生冲突时仅在显式刷新后替换草稿。
   const [snapshot] = useState(() => ({
     initial: collectionDefaults(cityCode, detail),
@@ -57,13 +64,16 @@ export function CollectionEditor({
     onSubmit: save.submit,
   });
   const error = save.error ?? publication.error;
+  const locked = Boolean(detail && isConflictError(error));
+  const submitting = useStore(form.store, (s) => s.isSubmitting);
+  const writing = submitting || publication.isPending;
   return (
     <form
       className="grid gap-3"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (!form.state.isSubmitting && !(detail && isConflictError(error)))
+        if (!locked && !publication.isPending && !form.state.isSubmitting && !uploads.isPending())
           void form.handleSubmit();
       }}
     >
@@ -88,7 +98,6 @@ export function CollectionEditor({
           [
             ["title", "专区名称"],
             ["slug", "专区路径"],
-            ["coverUrl", "封面链接"],
             ["sortOrder", "展示排序"],
             ["description", "专区简介"],
           ] as const
@@ -97,12 +106,29 @@ export function CollectionEditor({
             {(f) => (
               <f.TextControl
                 label={label}
-                type={key === "sortOrder" ? "number" : key === "coverUrl" ? "url" : "text"}
+                type={key === "sortOrder" ? "number" : "text"}
                 multiline={key === "description"}
               />
             )}
           </form.AppField>
         ))}
+        <PublicMediaUploadContext value={{ begin: uploads.begin, disabled: writing || locked }}>
+          <form.Field name="coverUrl">
+            {(f) => (
+              <PublicMediaInput
+                label="封面链接"
+                name={f.name}
+                value={f.state.value}
+                errors={f.state.meta.errors}
+                usage="COLLECTION_COVER"
+                mediaType="IMAGE"
+                uploadLabel="上传封面"
+                onBlur={f.handleBlur}
+                onChange={f.handleChange}
+              />
+            )}
+          </form.Field>
+        </PublicMediaUploadContext>
         <form.AppField name="ruleMode">
           {(f) => <f.SelectControl label="选档方式" options={selectOptions(modeLabels)} />}
         </form.AppField>
@@ -144,26 +170,20 @@ export function CollectionEditor({
         )}
       </form.Subscribe>
       <ProblemNotice error={error} {...(onRefresh && { onRetry: onRefresh })} />
-      <form.Subscribe selector={(s) => [s.isSubmitting, s.isDirty] as const}>
-        {([busy, dirty]) => (
+      <form.Subscribe selector={(s) => s.isDirty}>
+        {(dirty) => (
           <div className="flex gap-2">
-            <Button
-              type="submit"
-              disabled={busy || publication.isPending || Boolean(detail && isConflictError(error))}
-            >
+            <Button type="submit" disabled={writing || locked || uploads.pending}>
               {detail ? "保存专区" : "创建专区"}
             </Button>
             {detail && (
               <Button
                 type="button"
                 variant="outline"
-                disabled={
-                  busy ||
-                  dirty ||
-                  publication.isPending ||
-                  Boolean(detail && isConflictError(error))
-                }
-                onClick={() => publication.mutate()}
+                disabled={writing || locked || dirty || uploads.pending}
+                onClick={() => {
+                  if (!form.state.isSubmitting && !uploads.isPending()) publication.mutate();
+                }}
               >
                 {detail.publishStatus === "PUBLISHED" ? "下架专区" : "发布专区"}
               </Button>

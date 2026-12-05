@@ -1,8 +1,14 @@
 import { isConflictError } from "@student-union/api-client";
 import { Button, Skeleton } from "@student-union/ui";
+import { useStore } from "@tanstack/react-form";
 import { lazy, type ReactElement, Suspense, useId, useState } from "react";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { errorText } from "../../../lib/forms/field-errors";
+import { PublicMediaInput } from "../../../lib/forms/public-media-input";
+import {
+  PublicMediaUploadContext,
+  usePublicMediaUploads,
+} from "../../../lib/forms/public-media-upload-context";
 import { useEditorSave } from "../../../lib/forms/use-editor-save";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { utcValue } from "../../../lib/utc-input";
@@ -18,6 +24,7 @@ interface Props {
   onRefresh?: () => Promise<void>;
 }
 export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactElement {
+  const uploads = usePublicMediaUploads();
   // 在编辑器首次打开时冻结资料及版本，后台重取不能默许覆盖其他管理员的新版本。
   const [snapshot] = useState(existing);
   const row = snapshot?.row,
@@ -40,13 +47,14 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
     onSubmit: submit,
   });
   const stale = isConflictError(error);
+  const submitting = useStore(form.store, (s) => s.isSubmitting);
   return (
     <form
       noValidate
       className="grid min-w-0 gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!stale && !form.state.isSubmitting) void form.handleSubmit();
+        if (!stale && !form.state.isSubmitting && !uploads.isPending()) void form.handleSubmit();
       }}
     >
       {row && <p className="text-sm text-muted-foreground tabular-nums">版本 {row.version}</p>}
@@ -56,9 +64,23 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
         <form.AppField name="summary">
           {(f) => <f.TextControl label="活动摘要" multiline />}
         </form.AppField>
-        <form.AppField name="coverUrl">
-          {(f) => <f.TextControl label="封面链接（HTTPS，可选）" type="url" />}
-        </form.AppField>
+        <PublicMediaUploadContext value={{ begin: uploads.begin, disabled: submitting || stale }}>
+          <form.Field name="coverUrl">
+            {(f) => (
+              <PublicMediaInput
+                label="封面链接（可选）"
+                name={f.name}
+                value={f.state.value}
+                errors={f.state.meta.errors}
+                usage="ACTIVITY_COVER"
+                mediaType="IMAGE"
+                uploadLabel="上传封面"
+                onBlur={f.handleBlur}
+                onChange={f.handleChange}
+              />
+            )}
+          </form.Field>
+        </PublicMediaUploadContext>
         <form.AppField name="startsAt">
           {(f) => <f.DateControl label="开始时间（UTC，含）" timeZone="UTC" />}
         </form.AppField>
@@ -81,13 +103,13 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
         )}
       </form.Field>
       <ProblemNotice error={error} onRetry={stale ? onRefresh : undefined} />
-      <form.Subscribe selector={(s) => s.isSubmitting}>
-        {(busy) => (
-          <Button className="justify-self-start" type="submit" disabled={busy || stale}>
-            {busy ? "保存中…" : row ? "保存活动" : "创建活动"}
-          </Button>
-        )}
-      </form.Subscribe>
+      <Button
+        className="justify-self-start"
+        type="submit"
+        disabled={submitting || stale || uploads.pending}
+      >
+        {submitting ? "保存中…" : row ? "保存活动" : "创建活动"}
+      </Button>
     </form>
   );
 }

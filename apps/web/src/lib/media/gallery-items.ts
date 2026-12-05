@@ -1,5 +1,5 @@
 import type { components } from "@student-union/api-client";
-import { safeHttps } from "../links";
+import { safePublicMediaUrl } from "@student-union/domain";
 
 type PublicMedia =
   | components["schemas"]["ListingMediaResponse"]
@@ -38,7 +38,7 @@ export function galleryItems(
   media: readonly PublicMedia[],
   access: "public" | "member" = "public",
 ): GalleryItem[] {
-  const resolveUrl = access === "member" ? memberMediaUrl : safeHttps;
+  const resolveUrl = access === "member" ? memberMediaUrl : safePublicMediaUrl;
   return media.flatMap((item) => {
     const src = resolveUrl(item.url);
     if (!src || (item.mediaType !== "IMAGE" && item.mediaType !== "VIDEO")) return [];

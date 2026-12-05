@@ -1,6 +1,6 @@
 import type { components } from "@student-union/api-client";
 import { z } from "zod";
-import { pathSegment, publicUrl } from "../../../lib/catalog-validation";
+import { pathSegment, publicMediaUrl } from "../../../lib/catalog-validation";
 import { position } from "../../../lib/forms/position";
 
 type Schema = components["schemas"];
@@ -11,7 +11,7 @@ export const collectionSchema = z.object({
   slug: pathSegment,
   sortOrder: position.or(z.literal("")),
   description: z.string(),
-  coverUrl: publicUrl.or(z.literal("")),
+  coverUrl: publicMediaUrl.or(z.literal("")),
   ruleMode: z.enum(["MANUAL", "TAG_RULE", "HYBRID"]),
   tagIds: z.array(z.guid()),
   manualListings: z.array(

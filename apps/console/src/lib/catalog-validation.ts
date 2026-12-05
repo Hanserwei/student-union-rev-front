@@ -1,3 +1,4 @@
+import { safePublicMediaUrl } from "@student-union/domain";
 import { z } from "zod";
 
 // 编号与路径保留大小写、加号和组合字符。服务端以完整路径段区分当前编号与历史别名。
@@ -28,3 +29,10 @@ export const publicUrl = z
     const url = URL.parse(value);
     return Boolean(url?.hostname && url.port !== "0");
   }, "请填写无身份凭据、端口有效的完整 HTTPS 地址");
+
+export const publicMediaUrl = z
+  .string()
+  .refine(
+    (value) => Boolean(safePublicMediaUrl(value)),
+    "请填写完整 HTTPS 地址或通过上传获取的本站公开媒体路径",
+  );

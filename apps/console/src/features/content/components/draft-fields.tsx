@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { selectOptions } from "../../../lib/catalog-select";
 import { errorText } from "../../../lib/forms/field-errors";
+import { PublicMediaInput } from "../../../lib/forms/public-media-input";
 import { announcementLabels, type ContentKind, entertainmentLabels } from "../schemas/kinds";
 import type { DraftForm } from "./use-draft-form";
 
@@ -58,9 +59,21 @@ export function DraftFields({ form, kind, editing }: Props): ReactElement {
               />
             )}
           </form.AppField>
-          <form.AppField name="coverUrl">
-            {(f) => <f.TextControl label="封面 HTTPS 地址" type="url" />}
-          </form.AppField>
+          <form.Field name="coverUrl">
+            {(f) => (
+              <PublicMediaInput
+                label="封面地址"
+                name={f.name}
+                value={f.state.value}
+                errors={f.state.meta.errors}
+                usage="CONTENT_COVER"
+                mediaType="IMAGE"
+                uploadLabel="上传封面"
+                onBlur={f.handleBlur}
+                onChange={f.handleChange}
+              />
+            )}
+          </form.Field>
         </>
       )}
       {kind === "announcements" && (
@@ -71,9 +84,21 @@ export function DraftFields({ form, kind, editing }: Props): ReactElement {
           <form.AppField name="sourceAvatarUrl">
             {(f) => <f.TextControl label="来源头像 HTTPS 地址" type="url" />}
           </form.AppField>
-          <form.AppField name="thumbnailUrl">
-            {(f) => <f.TextControl label="缩略图 HTTPS 地址" type="url" />}
-          </form.AppField>
+          <form.Field name="thumbnailUrl">
+            {(f) => (
+              <PublicMediaInput
+                label="缩略图地址"
+                name={f.name}
+                value={f.state.value}
+                errors={f.state.meta.errors}
+                usage="CONTENT_COVER"
+                mediaType="IMAGE"
+                uploadLabel="上传缩略图"
+                onBlur={f.handleBlur}
+                onChange={f.handleChange}
+              />
+            )}
+          </form.Field>
           <form.AppField name="topics">
             {(f) => <f.TextControl label="话题（每行一个）" multiline />}
           </form.AppField>

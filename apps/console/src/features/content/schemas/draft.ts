@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicUrl } from "../../../lib/catalog-validation";
+import { publicMediaUrl, publicUrl } from "../../../lib/catalog-validation";
 import { position } from "../../../lib/forms/position";
 import { announcementCategory, type ContentKind, entertainmentCategory } from "./kinds";
 import { utcInput, utcIso } from "./time";
@@ -7,12 +7,13 @@ import { utcInput, utcIso } from "./time";
 const text = z.string(),
   required = text.refine((v) => Boolean(v.trim()), "请填写此项");
 const optionalUrl = publicUrl.or(z.literal(""));
+const optionalMediaUrl = publicMediaUrl.or(z.literal(""));
 const link = z.object({ key: text, label: required, url: publicUrl });
 const media = z.object({
   key: text,
   mediaType: z.enum(["IMAGE", "VIDEO"]),
-  url: publicUrl,
-  thumbnailUrl: optionalUrl,
+  url: publicMediaUrl,
+  thumbnailUrl: optionalMediaUrl,
 });
 export function draftSchema(kind: ContentKind) {
   const faq = kind === "faqs",
@@ -32,8 +33,8 @@ export function draftSchema(kind: ContentKind) {
         : kind === "entertainments"
           ? entertainmentCategory
           : text,
-      coverUrl: optionalUrl,
-      thumbnailUrl: optionalUrl,
+      coverUrl: optionalMediaUrl,
+      thumbnailUrl: optionalMediaUrl,
       sourceName: announcement ? required : text,
       sourceAvatarUrl: optionalUrl,
       pinOrder: position,

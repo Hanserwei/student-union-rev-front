@@ -1,6 +1,6 @@
 import type { components } from "@student-union/api-client";
 import { z } from "zod";
-import { publicUrl } from "../../../lib/catalog-validation";
+import { publicMediaUrl } from "../../../lib/catalog-validation";
 import { utcInput, utcIso, utcValue } from "../../../lib/utc-input";
 import type { AuctionDetail } from "../api/queries";
 
@@ -17,7 +17,7 @@ export const editorSchema = z
     itemDescription: z.string(),
     rulesText: z.string(),
     noticeText: z.string(),
-    coverUrl: publicUrl.or(z.literal("")),
+    coverUrl: publicMediaUrl.or(z.literal("")),
     startsAt: utcInput,
     scheduledEndsAt: utcInput,
     initialStatus: z.enum(["SCHEDULED", "ACTIVE"]),

@@ -1,6 +1,6 @@
 import type { components } from "@student-union/api-client";
 import { z } from "zod";
-import { displayCodeSchema, publicUrl } from "../../../lib/catalog-validation";
+import { displayCodeSchema, publicMediaUrl, publicUrl } from "../../../lib/catalog-validation";
 import { position } from "../../../lib/forms/position";
 
 const required = z.string().trim().min(1, "请填写此项");
@@ -10,6 +10,20 @@ const positive = z
   .refine((n) => Number(n) > 0, "请输入正整数")
   .refine((n) => Number(n) <= 2147483647, "数值超出范围");
 export const channels = z.enum(["TELEGRAM", "WECHAT", "QQ", "YUNI", "PHONE"]);
+export const channelLabels = {
+  TELEGRAM: "Telegram",
+  WECHAT: "微信",
+  QQ: "QQ",
+  YUNI: "Yuni",
+  PHONE: "电话",
+} as const satisfies Record<z.infer<typeof channels>, string>;
+export const channelPlaceholders = {
+  TELEGRAM: "https://t.me/username",
+  WECHAT: "https://example.com/wechat",
+  QQ: "https://example.com/qq",
+  YUNI: "https://example.com/yuni",
+  PHONE: "https://example.com/contact",
+} as const satisfies Record<z.infer<typeof channels>, string>;
 export const mediaTypes = z.enum(["IMAGE", "VIDEO"]);
 export const listingFormSchema = z.object({
   cityCode: required,
@@ -40,8 +54,9 @@ export const listingFormSchema = z.object({
       priceAmount: positive,
       currency: z
         .string()
-        .regex(/^[A-Z]{3}$/, "请填写三位大写币种代码")
-        .or(z.literal("")),
+        .trim()
+        .toUpperCase()
+        .regex(/^(?:[A-Z]{3})?$/, "请填写三位大写币种代码"),
       serviceCount: positive,
       durationMinutes: positive.or(z.literal("")),
       sortOrder: position,
@@ -66,8 +81,8 @@ export const listingFormSchema = z.object({
     z.object({
       key: z.string(),
       mediaType: mediaTypes,
-      url: publicUrl,
-      thumbnailUrl: publicUrl.or(z.literal("")),
+      url: publicMediaUrl,
+      thumbnailUrl: publicMediaUrl.or(z.literal("")),
       sortOrder: position,
     }),
   ),
@@ -136,7 +151,7 @@ export function listingPayload(v: ListingValues): components["schemas"]["Listing
     offers: v.offers.map((o) => ({
       label: o.label.trim(),
       priceAmount: Number(o.priceAmount),
-      currency: o.currency || null,
+      currency: o.currency.trim().toUpperCase() || null,
       serviceCount: Number(o.serviceCount),
       durationMinutes: o.durationMinutes ? Number(o.durationMinutes) : null,
       sortOrder: Number(o.sortOrder),

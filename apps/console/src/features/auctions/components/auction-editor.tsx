@@ -1,7 +1,13 @@
 import { isConflictError } from "@student-union/api-client";
 import { Button } from "@student-union/ui";
+import { useStore } from "@tanstack/react-form";
 import type { ReactElement } from "react";
 import { useEditorForm } from "../../../lib/forms/editor-form";
+import { PublicMediaInput } from "../../../lib/forms/public-media-input";
+import {
+  PublicMediaUploadContext,
+  usePublicMediaUploads,
+} from "../../../lib/forms/public-media-upload-context";
 import { useEditorSave } from "../../../lib/forms/use-editor-save";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import type { AuctionDetail } from "../api/queries";
@@ -21,6 +27,7 @@ const ruleNumbers = [
   ["maxTotalExtensionSeconds", "累计延时上限（秒）"],
 ] as const;
 export function AuctionEditor({ detail, onSave, onClose, onRefresh }: Props): ReactElement {
+  const uploads = usePublicMediaUploads();
   const { error, submit } = useEditorSave(onSave, (path) => path.replace(/^rules\./, ""));
   const form = useEditorForm({
     defaultValues: editorDefaults(detail),
@@ -28,13 +35,14 @@ export function AuctionEditor({ detail, onSave, onClose, onRefresh }: Props): Re
     onSubmit: submit,
   });
   const locked = Boolean(detail && isConflictError(error));
+  const submitting = useStore(form.store, (s) => s.isSubmitting);
   return (
     <form
       className="grid gap-4 rounded-xl border bg-card p-4 tabular-nums"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (!locked && !form.state.isSubmitting) void form.handleSubmit();
+        if (!locked && !form.state.isSubmitting && !uploads.isPending()) void form.handleSubmit();
       }}
     >
       <fieldset className="grid min-w-0 gap-3 md:grid-cols-2">
@@ -59,9 +67,23 @@ export function AuctionEditor({ detail, onSave, onClose, onRefresh }: Props): Re
         <form.AppField name="scheduledEndsAt">
           {(f) => <f.DateControl label="原定截止时间（UTC）" timeZone="UTC" />}
         </form.AppField>
-        <form.AppField name="coverUrl">
-          {(f) => <f.TextControl label="封面链接（HTTPS，可选）" type="url" />}
-        </form.AppField>
+        <PublicMediaUploadContext value={{ begin: uploads.begin, disabled: submitting || locked }}>
+          <form.Field name="coverUrl">
+            {(f) => (
+              <PublicMediaInput
+                label="封面链接（可选）"
+                name={f.name}
+                value={f.state.value}
+                errors={f.state.meta.errors}
+                usage="AUCTION_COVER"
+                mediaType="IMAGE"
+                uploadLabel="上传封面"
+                onBlur={f.handleBlur}
+                onChange={f.handleChange}
+              />
+            )}
+          </form.Field>
+        </PublicMediaUploadContext>
         <form.AppField name="itemDescription">
           {(f) => <f.TextControl label="标的描述" multiline />}
         </form.AppField>
@@ -87,20 +109,16 @@ export function AuctionEditor({ detail, onSave, onClose, onRefresh }: Props): Re
         </form.AppField>
       </fieldset>
       <ProblemNotice error={error} onRetry={locked ? onRefresh : undefined} />
-      <form.Subscribe selector={(s) => s.isSubmitting}>
-        {(busy) => (
-          <div className="flex justify-end gap-2">
-            {onClose && (
-              <Button variant="ghost" type="button" disabled={busy} onClick={onClose}>
-                放弃修订
-              </Button>
-            )}
-            <Button type="submit" disabled={locked || busy}>
-              {detail ? "保存修订" : "创建场次"}
-            </Button>
-          </div>
+      <div className="flex justify-end gap-2">
+        {onClose && (
+          <Button variant="ghost" type="button" disabled={submitting} onClick={onClose}>
+            放弃修订
+          </Button>
         )}
-      </form.Subscribe>
+        <Button type="submit" disabled={locked || submitting || uploads.pending}>
+          {detail ? "保存修订" : "创建场次"}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1042,6 +1042,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/media/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 上传公开图片或视频
+         * @description 管理员可在创建档案前上传文件。IMAGE 接受 JPEG、PNG、WebP、GIF，默认最多 10MB；VIDEO 接受 MP4、WebM，默认最多 50MB。可选 thumbnail 遵循图片限制。用途默认 LISTING_PUBLIC。外部存储返回无凭据 HTTPS 地址，本地开发默认返回同源路径 /api/v1/public/media/<用途>/<年>/<月>/<UUID>.<扩展名>。
+         */
+        post: operations["uploadPublicMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/media/stats": {
         parameters: {
             query?: never;
@@ -2478,6 +2498,26 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/media/{usage}/{year}/{month}/{fileName}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 读取本站公开媒体
+         * @description 本地适配器按上传时签发的用途、年月和文件名交付图片或视频，支持 Range。
+         */
+        get: operations["getLocalPublicMedia"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4857,6 +4897,19 @@ export interface components {
             sortOrder: number;
             thumbnailUrl?: string | null;
             url: string;
+        };
+        PublicMediaUploadResult: {
+            contentType?: string;
+            /** @enum {string} */
+            mediaType?: "IMAGE" | "VIDEO";
+            objectKey?: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            thumbnailObjectKey?: string | null;
+            thumbnailUrl?: string | null;
+            /** Format: date-time */
+            uploadedAt?: string;
+            url?: string;
         };
         PublicReportDetail: {
             ageBracket?: string;
@@ -11394,6 +11447,105 @@ export interface operations {
             };
         };
     };
+    uploadPublicMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @enum {string} */
+                    mediaType: "IMAGE" | "VIDEO";
+                    /** Format: binary */
+                    thumbnail?: string;
+                    /**
+                     * @default LISTING_PUBLIC
+                     * @enum {string}
+                     */
+                    usage?: "LISTING_PUBLIC" | "CONTENT_COVER" | "COLLECTION_COVER" | "ACTIVITY_COVER" | "AUCTION_COVER";
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicMediaUploadResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     mediaOpsStats: {
         parameters: {
             query?: {
@@ -16723,6 +16875,94 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    getLocalPublicMedia: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 可选字节范围，如 bytes=0-1023。 */
+                Range?: string;
+            };
+            path: {
+                usage: string;
+                year: string;
+                month: string;
+                fileName: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Content-Type-Options"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/gif": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "image/webp": string;
+                    "video/mp4": string;
+                    "video/webm": string;
+                };
+            };
+            /** @description 公开文件片段 */
+            206: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Range"?: string;
+                    "X-Content-Type-Options"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/gif": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "image/webp": string;
+                    "video/mp4": string;
+                    "video/webm": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

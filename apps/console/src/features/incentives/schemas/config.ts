@@ -1,6 +1,6 @@
 import type { components } from "@student-union/api-client";
 import { z } from "zod";
-import { publicUrl } from "../../../lib/catalog-validation";
+import { publicMediaUrl } from "../../../lib/catalog-validation";
 import { utcInput, utcIso } from "../../../lib/utc-input";
 
 const required = z.string().trim().min(1, "请填写此项");
@@ -19,7 +19,7 @@ export const activitySchema = z
     title: required,
     summary: required,
     body: required,
-    coverUrl: publicUrl.or(z.literal("")),
+    coverUrl: publicMediaUrl.or(z.literal("")),
     startsAt: utcInput,
     endsAt: utcInput,
     sortOrder,

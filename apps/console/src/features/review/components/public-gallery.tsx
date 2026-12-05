@@ -1,15 +1,7 @@
 import type { components } from "@student-union/api-client";
+import { safePublicMediaUrl } from "@student-union/domain";
 import { type ReactElement, useState } from "react";
 
-function safeUrl(value: string | null | undefined): string | undefined {
-  if (!value) return;
-  try {
-    const url = new URL(value);
-    if (url.protocol === "https:" && !url.username && !url.password) return url.href;
-  } catch {
-    return;
-  }
-}
 export function PublicGallery({
   items,
 }: {
@@ -24,7 +16,7 @@ export function PublicGallery({
         {items
           .toSorted((a, b) => a.sortOrder - b.sortOrder)
           .map((item) => {
-            const url = safeUrl(item.url);
+            const url = safePublicMediaUrl(item.url);
             if (!url || failed.includes(url))
               return (
                 <p key={item.id ?? item.sortOrder} className="text-sm text-muted-foreground">
@@ -37,7 +29,7 @@ export function PublicGallery({
                 controls
                 preload="metadata"
                 src={url}
-                poster={safeUrl(item.thumbnailUrl)}
+                poster={safePublicMediaUrl(item.thumbnailUrl)}
                 className="max-h-56 w-full"
                 onError={() => setFailed((prev) => [...prev, url])}
               >

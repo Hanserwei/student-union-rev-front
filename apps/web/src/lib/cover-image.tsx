@@ -1,6 +1,6 @@
+import { safePublicMediaUrl } from "@student-union/domain";
 import { Images } from "lucide-react";
 import { type ReactElement, useState } from "react";
-import { safeHttps } from "./links";
 
 export function CoverImage({
   src,
@@ -9,7 +9,7 @@ export function CoverImage({
   src?: string | null | undefined;
   className: string;
 }): ReactElement {
-  const url = safeHttps(src);
+  const url = safePublicMediaUrl(src);
   const [failed, setFailed] = useState<string>();
   return (
     <div
