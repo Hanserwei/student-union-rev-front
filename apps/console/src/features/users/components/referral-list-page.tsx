@@ -1,22 +1,28 @@
 import { formatLocal } from "@student-union/domain";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Typography } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
+import { StatusBadge } from "../../../lib/status-badge";
 import { referralListOptions } from "../api/queries";
 import { referralLabels, referralSearch } from "../schemas/search";
 import { MemberLink } from "./member-link";
 import { ReferralFilters } from "./referral-filters";
 
 const route = getRouteApi("/admin/referrals");
+
 export function ReferralListPage(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const records = useQuery(referralListOptions(search));
+
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <h1 className="text-xl font-semibold tracking-tight">邀请台账</h1>
+      <Typography.Title level={3} className="m-0!">
+        邀请台账
+      </Typography.Title>
       <ReferralFilters
         key={JSON.stringify(search)}
         search={search}
@@ -43,7 +49,10 @@ export function ReferralListPage(): ReactElement {
             header: "使用邀请码",
             cell: (r) => <span className="font-mono">{r.inviteCodeUsed}</span>,
           },
-          { header: "邀请状态", cell: (r) => (r.status ? referralLabels[r.status] : "未知") },
+          {
+            header: "邀请状态",
+            cell: (r) => <StatusBadge labels={referralLabels} value={r.status} />,
+          },
           { header: "创建时间", cell: (r) => (r.createdAt ? formatLocal(r.createdAt) : "未知") },
           {
             header: "生效时间",

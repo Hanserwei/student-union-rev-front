@@ -1,4 +1,4 @@
-import { Button } from "@student-union/ui";
+import { Button, Card, Col, Row, Space } from "antd";
 import type { ReactElement } from "react";
 import { z } from "zod";
 import { selectOptions } from "../../../lib/catalog-select";
@@ -33,38 +33,56 @@ export function ReferralFilters({
     onSubmit: ({ value }) =>
       onChange(referralSearch.parse({ ...value, page: 0, size: search.size })),
   });
+
   return (
-    <form
-      className="grid gap-3 rounded-xl border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
-      <form.AppField name="inviterUserId">
-        {(f) => <f.TextControl label="邀请人 ID" />}
-      </form.AppField>
-      <form.AppField name="inviteeUserId">
-        {(f) => <f.TextControl label="受邀人 ID" />}
-      </form.AppField>
-      <form.AppField name="status">
-        {(f) => (
-          <f.SelectControl label="邀请状态" options={selectOptions(referralLabels, "全部状态")} />
-        )}
-      </form.AppField>
-      <div className="flex items-end gap-2">
-        <Button type="submit">筛选</Button>
-        <Button
-          variant="ghost"
-          type="button"
-          onClick={() => {
-            form.reset({ inviterUserId: "", inviteeUserId: "", status: "" });
-            onChange(referralSearch.parse({}));
-          }}
-        >
-          清空筛选
-        </Button>
-      </div>
-    </form>
+    <Card size="small">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <Row gutter={[12, 12]} align="bottom">
+          <Col xs={24} sm={12} lg={6}>
+            <form.AppField name="inviterUserId">
+              {(f) => <f.TextControl label="邀请人 ID" />}
+            </form.AppField>
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <form.AppField name="inviteeUserId">
+              {(f) => <f.TextControl label="受邀人 ID" />}
+            </form.AppField>
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <form.AppField name="status">
+              {(f) => (
+                <f.SelectControl
+                  label="邀请状态"
+                  options={selectOptions(referralLabels, "全部状态")}
+                />
+              )}
+            </form.AppField>
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <Space size="small">
+              <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+                筛选
+              </Button>
+              <Button
+                type="text"
+                htmlType="button"
+                autoInsertSpace={false}
+                onClick={() => {
+                  form.reset({ inviterUserId: "", inviteeUserId: "", status: "" });
+                  onChange(referralSearch.parse({}));
+                }}
+              >
+                清空筛选
+              </Button>
+            </Space>
+          </Col>
+        </Row>
+      </form>
+    </Card>
   );
 }

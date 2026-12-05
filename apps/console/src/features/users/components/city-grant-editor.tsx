@@ -1,5 +1,5 @@
-import { Button, Dialog, DialogContent, DialogTitle, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
+import { Button, Modal, Skeleton } from "antd";
 import type { ComponentProps, ReactElement } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { cityOptions } from "../../regions";
@@ -9,27 +9,31 @@ export function CityGrantEditor(
   props: Omit<ComponentProps<typeof GrantEditor>, "kind" | "cities">,
 ): ReactElement {
   const sites = useQuery(cityOptions());
-  if (sites.isError || sites.isPending)
+  if (sites.isError || sites.isPending) {
     return (
-      <Dialog
+      <Modal
         open
-        onOpenChange={(open) => {
-          if (!open) props.onClose();
-        }}
+        title="替换动态分城"
+        destroyOnHidden
+        mask={{ closable: false }}
+        footer={null}
+        onCancel={props.onClose}
       >
-        <DialogContent>
-          <DialogTitle>替换动态分城</DialogTitle>
+        <div className="grid gap-3 pt-2">
           {sites.isPending ? (
-            <Skeleton className="h-24" />
+            <Skeleton active paragraph={{ rows: 3 }} />
           ) : (
             <ProblemNotice error={sites.error} onRetry={() => void sites.refetch()} />
           )}
-          <Button variant="outline" onClick={props.onClose}>
-            取消
-          </Button>
-        </DialogContent>
-      </Dialog>
+          <div className="flex justify-end">
+            <Button autoInsertSpace={false} onClick={props.onClose}>
+              取消
+            </Button>
+          </div>
+        </div>
+      </Modal>
     );
+  }
   const cities = sites.data.flatMap((c) =>
     c.enabled && c.code ? [{ value: c.code, label: c.name ?? c.code }] : [],
   );

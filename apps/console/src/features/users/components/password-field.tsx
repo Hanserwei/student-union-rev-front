@@ -1,26 +1,32 @@
-import { FieldError, Input, Label } from "@student-union/ui";
+import { Form, Input } from "antd";
 import { type ReactElement, useId } from "react";
 import { useFieldContext } from "../../../lib/forms/context";
 import { errorText } from "../../../lib/forms/field-errors";
 
 export function PasswordField({ label }: { label: string }): ReactElement {
-  const id = useId(),
-    field = useFieldContext<string>(),
-    issue = errorText(field.state.meta.errors);
+  const id = useId();
+  const field = useFieldContext<string>();
+  const issue = errorText(field.state.meta.errors);
+
   return (
-    <div className="grid gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
+    <Form.Item
+      layout="vertical"
+      label={label}
+      htmlFor={id}
+      className="mb-0!"
+      validateStatus={issue ? "error" : ""}
+      {...(issue ? { help: <span id={`${id}-error`}>{issue}</span> } : {})}
+    >
+      <Input.Password
         id={id}
-        type="password"
         autoComplete="new-password"
         value={field.state.value}
+        status={issue ? "error" : ""}
         onBlur={field.handleBlur}
         onChange={(e) => field.handleChange(e.target.value)}
         aria-invalid={Boolean(issue)}
-        aria-describedby={issue ? `${id}-error` : undefined}
+        {...(issue ? { "aria-describedby": `${id}-error` } : {})}
       />
-      <FieldError id={`${id}-error`}>{issue}</FieldError>
-    </div>
+    </Form.Item>
   );
 }

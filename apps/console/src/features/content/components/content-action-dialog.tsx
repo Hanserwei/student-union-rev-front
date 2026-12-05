@@ -1,6 +1,7 @@
+import { LoadingOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@student-union/ui";
-import type { ReactElement } from "react";
+import { Button, Modal, Typography } from "antd";
+import { type ReactElement, useEffect, useState } from "react";
 import { z } from "zod";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { position } from "../../../lib/forms/position";
@@ -15,12 +16,14 @@ export interface ActionSelection {
   action: ContentAction;
   row: ContentRow;
 }
+
 interface Props extends ActionSelection {
   kind: ContentKind;
   onClose: () => void;
   onRefresh: () => Promise<void>;
   onSaved: () => Promise<void>;
 }
+
 export function ContentActionDialog({
   kind,
   action,
@@ -29,8 +32,27 @@ export function ContentActionDialog({
   onRefresh,
   onSaved,
 }: Props): ReactElement {
+  // 弹窗通过外层条件挂载控制开关，直接卸载会跳过 Modal 的 afterClose；
+  // 在 Modal 接管焦点前记录触发元素，关闭卸载后把键盘焦点还原给仍挂在文档上的入口控件。
+  const [trigger] = useState<HTMLElement | null>(() =>
+    typeof document !== "undefined" && document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null,
+  );
+  useEffect(
+    () => () => {
+      if (trigger?.isConnected) {
+        queueMicrotask(() => {
+          if (trigger.isConnected) trigger.focus();
+        });
+      }
+    },
+    [trigger],
+  );
+
   const schedule = action === "publish" && kind !== "faqs";
   const label = actionLabel(action, row);
+  const destructive = action === "unpublish" || (action === "status" && row.enabled);
   const { error, submit } = useEditorSave(async (v: { publishedAt: string; pinOrder: string }) => {
     await changeContent(
       kind,
@@ -48,58 +70,66 @@ export function ContentActionDialog({
     },
     onSubmit: submit,
   });
+
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !form.state.isSubmitting) onClose();
-      }}
-    >
-      <DialogContent>
-        <DialogTitle className="font-semibold">
-          {label}
-          {row.title}
-        </DialogTitle>
-        <DialogDescription>
-          {row.city || "全站"} · 版本 {row.version}
-          {schedule && "。留空立即发布，预约时间是公开可见的起点。"}
-        </DialogDescription>
-        <form
-          className="grid gap-3"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!form.state.isSubmitting && !isConflictError(error)) void form.handleSubmit();
+    <form.Subscribe selector={(s) => s.isSubmitting}>
+      {(busy) => (
+        <Modal
+          open
+          title={`${label}${row.title}`}
+          destroyOnHidden
+          closable={!busy}
+          keyboard={!busy}
+          mask={{ closable: false }}
+          footer={null}
+          onCancel={() => {
+            if (!busy) onClose();
           }}
         >
-          {schedule && (
-            <form.AppField name="publishedAt">
-              {(f) => <f.DateControl timeZone="UTC" label="预约发布时间（UTC，可选）" />}
-            </form.AppField>
-          )}
-          {action === "pin" && (
-            <form.AppField name="pinOrder">
-              {(f) => <f.TextControl label="置顶顺序" type="number" />}
-            </form.AppField>
-          )}
-          <ProblemNotice
-            error={error}
-            onRetry={isConflictError(error) ? () => void onRefresh() : undefined}
-          />
-          <form.Subscribe selector={(s) => s.isSubmitting}>
-            {(busy) => (
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
-                  取消
-                </Button>
-                <Button type="submit" disabled={busy || isConflictError(error)}>
-                  确认{label}
-                </Button>
-              </div>
+          <Typography.Paragraph type="secondary" className="mb-3! tabular-nums">
+            {row.city || "全站"} · 版本 {row.version}
+            {schedule && "。留空立即发布，预约时间是公开可见的起点。"}
+          </Typography.Paragraph>
+          <form
+            className="grid gap-3"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy && !isConflictError(error)) void form.handleSubmit();
+            }}
+          >
+            {schedule && (
+              <form.AppField name="publishedAt">
+                {(f) => <f.DateControl timeZone="UTC" label="预约发布时间（UTC，可选）" />}
+              </form.AppField>
             )}
-          </form.Subscribe>
-        </form>
-      </DialogContent>
-    </Dialog>
+            {action === "pin" && (
+              <form.AppField name="pinOrder">
+                {(f) => <f.TextControl label="置顶顺序" type="number" />}
+              </form.AppField>
+            )}
+            <ProblemNotice
+              error={error}
+              onRetry={isConflictError(error) ? () => void onRefresh() : undefined}
+            />
+            <div className="flex justify-end gap-2 pt-1">
+              <Button htmlType="button" autoInsertSpace={false} disabled={busy} onClick={onClose}>
+                取消
+              </Button>
+              <Button
+                type="primary"
+                danger={destructive}
+                htmlType="submit"
+                autoInsertSpace={false}
+                {...(busy ? { icon: <LoadingOutlined spin aria-hidden="true" /> } : {})}
+                disabled={busy || isConflictError(error)}
+              >
+                确认{label}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
+    </form.Subscribe>
   );
 }

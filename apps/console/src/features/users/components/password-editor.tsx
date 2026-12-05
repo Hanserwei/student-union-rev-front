@@ -1,4 +1,5 @@
 import { useStore } from "@tanstack/react-form";
+import { Typography } from "antd";
 import type { ReactElement } from "react";
 import type { z } from "zod";
 import { EditorDialog } from "../../../lib/forms/editor-dialog";
@@ -15,6 +16,7 @@ interface Props {
   onRefresh: () => Promise<void>;
   onSuccess: (message: string) => Promise<void>;
 }
+
 export function PasswordEditor({
   userId,
   version,
@@ -38,6 +40,7 @@ export function PasswordEditor({
     onSubmit: submit,
   });
   const busy = useStore(form.store, (s) => s.isSubmitting);
+
   return (
     <EditorDialog
       title="重置密码"
@@ -47,9 +50,9 @@ export function PasswordEditor({
       onRefresh={onRefresh}
       onSave={() => form.handleSubmit()}
     >
-      <p className="text-sm text-muted-foreground">
+      <Typography.Paragraph type="secondary" className="mb-0!">
         新密码至少 8 位，包含字母和数字，最多 72 字节。保存后将吊销该会员的全部设备会话。
-      </p>
+      </Typography.Paragraph>
       <form.AppField name="newPassword">{() => <PasswordField label="新密码" />}</form.AppField>
       <form.AppField name="confirmation">
         {() => <PasswordField label="确认新密码" />}

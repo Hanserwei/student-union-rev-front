@@ -1,6 +1,7 @@
+import { LoadingOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
-import { Button, Skeleton } from "@student-union/ui";
 import { useStore } from "@tanstack/react-form";
+import { Button, Card, Skeleton, Space, Tag, Typography } from "antd";
 import { lazy, type ReactElement, Suspense, useId, useState } from "react";
 import { errorText } from "../../../lib/forms/field-errors";
 import {
@@ -27,6 +28,7 @@ interface Props {
   onRefresh?: () => void;
   onSaved: () => Promise<void>;
 }
+
 export function DraftEditor({ kind, existing, onRefresh, onSaved }: Props): ReactElement {
   const editorId = useId();
   // 编辑期间保留打开时的版本与草稿，仅在用户确认重新加载后接受服务端新版。
@@ -42,6 +44,7 @@ export function DraftEditor({ kind, existing, onRefresh, onSaved }: Props): Reac
   const submitting = useStore(form.store, (s) => s.isSubmitting);
   const blocked = Boolean(existing) && isConflictError(error);
   const bodyName = kind === "faqs" ? "answer" : kind === "notices" ? "content" : "body";
+
   return (
     <PublicMediaUploadContext value={{ begin: uploads.begin, disabled: submitting }}>
       <form
@@ -49,19 +52,29 @@ export function DraftEditor({ kind, existing, onRefresh, onSaved }: Props): Reac
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (!blocked && !uploads.isPending() && !form.state.isSubmitting)
+          if (!blocked && !uploads.isPending() && !form.state.isSubmitting) {
             void form.handleSubmit();
+          }
         }}
       >
         {snapshot.revision && (
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {snapshot.initial.cityCode || "全站"} · 版本 {snapshot.revision.version}
-          </p>
+          <Space size="small" wrap>
+            <Tag variant="filled">{snapshot.initial.cityCode || "全站"}</Tag>
+            <Tag variant="filled" color="processing" className="tabular-nums">
+              版本 {snapshot.revision.version}
+            </Tag>
+          </Space>
         )}
         <DraftFields form={form} kind={kind} editing={Boolean(existing)} />
         <form.Field name={bodyName}>
           {(field) => (
-            <Suspense fallback={<Skeleton className="h-72" />}>
+            <Suspense
+              fallback={
+                <Card size="small">
+                  <Skeleton active paragraph={{ rows: 6 }} />
+                </Card>
+              }
+            >
               <CommonMarkEditor
                 id={editorId}
                 label={kind === "faqs" ? "答案" : "正文"}
@@ -78,16 +91,19 @@ export function DraftEditor({ kind, existing, onRefresh, onSaved }: Props): Reac
         )}
         {kind === "entertainments" && <MediaFields form={form} />}
         {existing && (
-          <p className="text-sm text-muted-foreground">
+          <Typography.Text type="secondary">
             {kind === "notices"
               ? "保存修订会暂停通知，可在列表重新启用。"
               : "保存修订会回到草稿状态，可在列表重新发布。"}
-          </p>
+          </Typography.Text>
         )}
         <ProblemNotice error={error} onRetry={blocked ? onRefresh : undefined} />
         <Button
           className="justify-self-start"
-          type="submit"
+          type="primary"
+          htmlType="submit"
+          autoInsertSpace={false}
+          {...(submitting ? { icon: <LoadingOutlined spin aria-hidden="true" /> } : {})}
           disabled={submitting || blocked || uploads.pending}
         >
           {submitting ? "保存中…" : `${existing ? "保存" : "创建"}${contentLabels[kind]}`}

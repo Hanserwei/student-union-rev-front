@@ -12,7 +12,7 @@ export function MemberLink({
     <Link
       to="/admin/users/$userId"
       params={{ userId }}
-      className="break-all text-primary underline underline-offset-2"
+      className="break-all font-medium text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
     >
       {label ?? userId}
     </Link>

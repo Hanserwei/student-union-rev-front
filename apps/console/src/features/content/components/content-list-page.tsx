@@ -1,7 +1,8 @@
+import { PlusOutlined } from "@ant-design/icons";
 import { formatLocal } from "@student-union/domain";
-import { Badge } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Button, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
@@ -19,27 +20,35 @@ interface Props {
   search: ContentSearch;
   onSearch: (next: ContentSearch) => void;
 }
+
 function actions(kind: ContentKind, row: ContentRow): ContentAction[] {
   if (kind === "notices") return ["status"];
   const publish = row.published ? "unpublish" : "publish";
   return kind === "announcements" ? ["pin", publish] : [publish];
 }
+
 export function ContentListPage({ kind, search, onSearch }: Props): ReactElement {
-  const query = useQuery(contentListOptions(kind, search)),
-    client = useQueryClient();
+  const query = useQuery(contentListOptions(kind, search));
+  const client = useQueryClient();
+  const navigate = useNavigate();
   const [selection, setSelection] = useState<ActionSelection | null>(null);
   const label = contentLabels[kind];
+
   return (
     <div className="grid min-w-0 gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight">{label}管理</h1>
-        <Link
-          to={newPath(kind)}
-          className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3 text-sm text-primary-foreground md:min-h-8"
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Typography.Title level={3} className="m-0!">
+          {label}管理
+        </Typography.Title>
+        <Button
+          type="primary"
+          autoInsertSpace={false}
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => void navigate({ to: newPath(kind) })}
         >
           新建{label}
-        </Link>
-      </div>
+        </Button>
+      </header>
       <ContentStats cityCode={search.cityCode} />
       <ContentFilters
         key={JSON.stringify(search)}
@@ -67,7 +76,7 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
             cell: (r) =>
               r.id ? (
                 <Link
-                  className="inline-flex min-h-11 items-center font-medium text-primary underline md:min-h-0"
+                  className="font-medium text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
                   to={editPath(kind)}
                   params={{ id: r.id }}
                 >
@@ -84,13 +93,25 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
           {
             header: "状态",
             cell: (r) => (
-              <span className="inline-flex flex-wrap items-center gap-1.5">
-                <Badge variant={r.published || r.enabled ? "success" : "secondary"}>
+              <Space size={[4, 4]} wrap>
+                <Tag
+                  variant="filled"
+                  color={r.published || r.enabled ? "success" : "default"}
+                  className="m-0!"
+                >
                   {r.status}
-                </Badge>
-                {r.pinned && <Badge variant="warning">置顶</Badge>}
-                {r.featured && <Badge variant="info">精选</Badge>}
-              </span>
+                </Tag>
+                {r.pinned && (
+                  <Tag variant="filled" color="warning" className="m-0!">
+                    置顶
+                  </Tag>
+                )}
+                {r.featured && (
+                  <Tag variant="filled" color="processing" className="m-0!">
+                    精选
+                  </Tag>
+                )}
+              </Space>
             ),
           },
           ...(kind === "notices"
