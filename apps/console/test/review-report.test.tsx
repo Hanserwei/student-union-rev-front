@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
 import { renderRoute } from "./render-route";
-import { confirmCompliance, reportId, reviewServer } from "./review-fixture";
+import { confirmCompliance, report, reportId, reviewServer } from "./review-fixture";
 
 const server = reviewServer();
 it.each([
@@ -50,4 +50,39 @@ it("驳回报告时空白理由应禁用确认并阻止提交", async () => {
   fireEvent.change(reason, { target: { value: "    " } });
 
   expect(screen.getByRole("button", { name: "确认驳回报告" })).toHaveProperty("disabled", true);
+});
+
+it.each([
+  {
+    action: "驳回报告",
+    endpoint: "reject",
+    detail: { ...report, version: 0 },
+    reason: "报告内容与凭证不符",
+  },
+  {
+    action: "撤销报告核验",
+    endpoint: "revoke",
+    detail: { ...report, status: "APPROVED", complianceStatus: "VERIFIED" },
+    reason: "发布授权已撤回",
+  },
+])("$action 时应提交操作理由和所读版本", async ({ action, endpoint, detail, reason }) => {
+  const received = vi.fn();
+  const path = `*/api/v1/review/reports/${reportId}`;
+  server.use(
+    http.get(path, () => HttpResponse.json(detail)),
+    http.post(`${path}/${endpoint}`, async ({ request }) => {
+      received(await request.json());
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  await renderRoute(`/review/reports/${reportId}`);
+
+  fireEvent.click(await screen.findByRole("button", { name: action }));
+  fireEvent.change(await screen.findByRole("textbox", { name: "操作理由" }), {
+    target: { value: reason },
+  });
+  fireEvent.click(screen.getByRole("button", { name: `确认${action}` }));
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(received).toHaveBeenCalledWith({ expectedVersion: detail.version, reason });
 });

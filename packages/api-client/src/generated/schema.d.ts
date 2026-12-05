@@ -3682,7 +3682,8 @@ export interface components {
             authorizedMediaBonus: boolean;
             contentLawful: boolean;
             evidenceVerified: boolean;
-            expectedVersion?: number | null;
+            /** Format: int64 */
+            expectedVersion: number;
             publicSignatureAuthorized: boolean;
             publicVerifierLabel?: string | null;
             publicationAuthorized: boolean;
@@ -3991,7 +3992,8 @@ export interface components {
             statDate?: string;
         };
         DecisionReason: {
-            expectedVersion?: number | null;
+            /** Format: int64 */
+            expectedVersion: number;
             reason: string;
         };
         DistrictCreation: {
@@ -4117,10 +4119,10 @@ export interface components {
         };
         FaqDraft: {
             answer: string;
-            category?: string | null;
+            category: string;
             cityCode?: string | null;
             expectedVersion?: number | null;
-            keywords?: string[] | null;
+            keywords: string[];
             question: string;
             /** Format: int32 */
             sortOrder: number;

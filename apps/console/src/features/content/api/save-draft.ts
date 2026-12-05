@@ -95,7 +95,7 @@ export async function saveDraft(
         cityCode: values.cityCode || null,
         question: values.question,
         answer: values.answer,
-        category: values.category || null,
+        category: values.category.trim(),
         sortOrder: Number(values.sortOrder),
         keywords: lines(values.keywords),
       } satisfies Schema["FaqDraft"];

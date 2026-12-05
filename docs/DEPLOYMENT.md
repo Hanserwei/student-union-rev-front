@@ -120,7 +120,10 @@ install -d -o student-union -g student-union -m 0700 /var/lib/student-union{,/re
 server:
   address: 127.0.0.1
   port: 8080
-  forward-headers-strategy: native
+  request:
+    header:
+      forwarded:
+        strategy: web-server
   tomcat:
     remoteip:
       internal-proxies: "127.0.0.1/32"
