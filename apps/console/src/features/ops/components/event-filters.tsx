@@ -42,7 +42,10 @@ export function EventFilters(): ReactElement {
       </form.AppField>
       <form.AppField name="eventType">{(f) => <f.TextControl label="事件类型" />}</form.AppField>
       <form.AppField name="listenerId">{(f) => <f.TextControl label="监听器 ID" />}</form.AppField>
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+          筛选
+        </Button>
         <Button
           type="text"
           htmlType="button"
@@ -53,9 +56,6 @@ export function EventFilters(): ReactElement {
           }}
         >
           清空筛选
-        </Button>
-        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
-          筛选
         </Button>
       </div>
     </form>

@@ -53,7 +53,13 @@ it("冲突后重新加载并再次确认时只使用更新后的版本", async (
   let version = 7;
   const writes: unknown[] = [];
   server.use(
-    http.get(`*/api/v1/admin/users/${targetId}`, () => HttpResponse.json({ ...account, version })),
+    http.get(`*/api/v1/admin/users/${targetId}`, () =>
+      HttpResponse.json({
+        ...account,
+        version,
+        displayName: version === 9 ? "东桥读者（已更新）" : account.displayName,
+      }),
+    ),
     http.post("*/api/v1/admin/users/:id/suspend", async ({ request }) => {
       writes.push(await request.json());
       if (version === 7) {
@@ -73,7 +79,7 @@ it("冲突后重新加载并再次确认时只使用更新后的版本", async (
   expect(screen.getByRole("button", { name: "确认停用账号" })).toHaveProperty("disabled", true);
   fireEvent.click(refresh);
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  await screen.findByText("9");
+  await screen.findByText("东桥读者（已更新）");
   await openAction("停用账号");
   submitReason("停用账号", "重新确认");
 

@@ -117,7 +117,6 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
           { header: "开始时间（UTC）", cell: (r) => r.startsAt && formatUtc(r.startsAt) },
           { header: "截止时间（UTC）", cell: (r) => r.endsAt && formatUtc(r.endsAt) },
           { header: "排序", cell: (r) => r.sortOrder },
-          { header: "版本", cell: (r) => r.version },
           {
             header: "操作",
             cell: (r) => {
@@ -138,7 +137,7 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
         <ConfirmAction
           title={`${actionLabel}活动`}
           confirm={`确认${actionLabel}`}
-          description={`《${selection.title}》 · 版本 ${selection.version}。 ${selection.action === "publish" ? "发布后，会员可在活动窗口内查看。" : "归档后，会员端将停止展示。"}`}
+          description={`《${selection.title}》。${selection.action === "publish" ? "发布后，会员可在活动窗口内查看。" : "归档后，会员端将停止展示。"}`}
           onConfirm={async () => {
             await publishActivity(selection.id, selection.version, selection.action);
             await client.invalidateQueries({ queryKey: configKey });

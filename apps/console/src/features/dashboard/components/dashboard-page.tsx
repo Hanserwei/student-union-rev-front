@@ -28,13 +28,15 @@ export function DashboardPage(): ReactElement {
   return (
     <div className="grid gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <Typography.Title level={3} className="m-0!">
-          工作台总览
-        </Typography.Title>
-        <div className="flex flex-wrap items-end gap-3">
-          <Typography.Text type="secondary" className="pb-1 text-xs">
+        <div className="grid gap-1">
+          <Typography.Title level={3} className="m-0!">
+            工作台总览
+          </Typography.Title>
+          <Typography.Text type="secondary" className="text-xs">
             城市筛选适用于车库、内容和私有凭证统计
           </Typography.Text>
+        </div>
+        <div className="w-full sm:w-44">
           <CatalogCityField
             filter
             value={cityCode}

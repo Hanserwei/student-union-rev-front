@@ -56,22 +56,30 @@ export function RegionsPage(): ReactElement {
         <ProblemNotice error={stats.error} onRetry={() => void stats.refetch()} />
       ) : (
         <Row gutter={[12, 12]}>
-          <Col xs={12} sm={8} lg={6}>
+          <Col xs={24} sm={12}>
             <Card size="small">
               <Statistic
                 title="启用站点"
                 value={stats.data.enabledCities}
-                suffix={`/ ${stats.data.totalCities}`}
+                suffix={
+                  <span className="ml-1 text-base font-normal text-[var(--ant-color-text-secondary)]">
+                    / {stats.data.totalCities}
+                  </span>
+                }
                 classNames={{ content: "tabular-nums" }}
               />
             </Card>
           </Col>
-          <Col xs={12} sm={8} lg={6}>
+          <Col xs={24} sm={12}>
             <Card size="small">
               <Statistic
                 title="启用行政区"
                 value={stats.data.enabledDistricts}
-                suffix={`/ ${stats.data.totalDistricts}`}
+                suffix={
+                  <span className="ml-1 text-base font-normal text-[var(--ant-color-text-secondary)]">
+                    / {stats.data.totalDistricts}
+                  </span>
+                }
                 classNames={{ content: "tabular-nums" }}
               />
             </Card>

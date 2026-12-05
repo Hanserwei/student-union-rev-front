@@ -1,7 +1,7 @@
 import { LoadingOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
 import { useStore } from "@tanstack/react-form";
-import { Button, Card, Skeleton, Typography } from "antd";
+import { Button, Card, Skeleton } from "antd";
 import { lazy, type ReactElement, Suspense, useId, useState } from "react";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { errorText } from "../../../lib/forms/field-errors";
@@ -61,11 +61,6 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
         if (!stale && !form.state.isSubmitting && !uploads.isPending()) void form.handleSubmit();
       }}
     >
-      {row && (
-        <Typography.Text type="secondary" className="tabular-nums">
-          版本 {row.version}
-        </Typography.Text>
-      )}
       <Card size="small">
         <div className="grid gap-3 md:grid-cols-2">
           <form.AppField name="title">{(f) => <f.TextControl label="活动标题" />}</form.AppField>

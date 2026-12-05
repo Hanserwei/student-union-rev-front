@@ -35,7 +35,6 @@ export function UserDetailPage(): ReactElement {
           ["用户名", user.username],
           ["会员 ID", user.userId ?? userId, true],
           ["邀请码", user.inviteCode, true],
-          ["资料版本", user.version],
           ["注册时间", user.createdAt ? formatLocal(user.createdAt) : undefined],
           ["资料更新时间", user.modifiedAt ? formatLocal(user.modifiedAt) : undefined],
           ["角色", user.roles?.map((r) => roleLabels[r]).join("、") || "未分配"],

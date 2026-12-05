@@ -55,6 +55,9 @@ export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElem
         {(field) => <field.DateControl label="结束时间（本地，不含）" timeZone="local" />}
       </form.AppField>
       <div className="col-span-full flex flex-wrap justify-end gap-2">
+        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+          筛选
+        </Button>
         <Button
           type="text"
           htmlType="button"
@@ -65,9 +68,6 @@ export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElem
           }}
         >
           清空筛选
-        </Button>
-        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
-          筛选
         </Button>
       </div>
     </form>

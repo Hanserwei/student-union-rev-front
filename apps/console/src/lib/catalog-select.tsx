@@ -1,3 +1,4 @@
+import { InfoCircleOutlined } from "@ant-design/icons";
 import { Form, Select } from "antd";
 import { type ReactElement, useId } from "react";
 
@@ -7,6 +8,7 @@ interface CatalogSelectProps {
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  tooltip?: string;
 }
 
 export function CatalogSelect({
@@ -15,12 +17,26 @@ export function CatalogSelect({
   options,
   onChange,
   disabled,
+  tooltip,
 }: CatalogSelectProps): ReactElement {
   const id = useId();
   const hasEmptyOption = options.some((option) => option.value === "");
   const selectValue = value === "" && !hasEmptyOption ? undefined : value;
   return (
-    <Form.Item layout="vertical" label={label} htmlFor={id} className="mb-0! min-w-0">
+    <Form.Item
+      layout="vertical"
+      label={label}
+      htmlFor={id}
+      className="mb-0! min-w-0"
+      {...(tooltip
+        ? {
+            tooltip: {
+              title: tooltip,
+              icon: <InfoCircleOutlined aria-hidden="true" />,
+            },
+          }
+        : {})}
+    >
       <Select<string>
         id={id}
         className="w-full"

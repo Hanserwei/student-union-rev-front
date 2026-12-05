@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Card, Skeleton, Space, Tag, Typography } from "antd";
+import { Card, Skeleton, Space, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { publishLabels } from "../../../lib/catalog-search";
 import { ProblemNotice } from "../../../lib/problem-notice";
@@ -34,14 +34,11 @@ export function CollectionDetailPage(): ReactElement {
   return (
     <div className="grid gap-4">
       <header className="grid gap-1">
-        <Typography.Title level={3} className="m-0!">
-          {query.data.title ?? "编辑专区"}
-        </Typography.Title>
-        <Space size="small" wrap>
+        <Space size="small" wrap align="center">
+          <Typography.Title level={3} className="m-0!">
+            {query.data.title ?? "编辑专区"}
+          </Typography.Title>
           <StatusBadge labels={publishLabels} value={query.data.publishStatus} />
-          <Tag variant="filled" color="processing" className="tabular-nums">
-            版本 {query.data.version}
-          </Tag>
         </Space>
       </header>
       <CollectionEditor

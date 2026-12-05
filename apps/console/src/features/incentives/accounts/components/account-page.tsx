@@ -24,7 +24,6 @@ export function AccountPage(): ReactElement {
         ["冻结积分", account.data.frozenPoints],
         ["信誉分", account.data.reputationScore],
         ["已通过报告", account.data.approvedReportCount],
-        ["账户版本", account.data.version],
       ] as const)
     : [];
 
@@ -62,7 +61,7 @@ export function AccountPage(): ReactElement {
         <Card size="small">
           <Row gutter={[12, 12]}>
             {metrics.map(([label, value]) => (
-              <Col key={label} xs={12} sm={8} md={{ flex: "20%" }}>
+              <Col key={label} xs={12} sm={6}>
                 {/* 使用自定义 formatter 透传原始字符串，防止超安全整数（int64）在千分位格式化时丢精度。 */}
                 <Statistic
                   title={label}

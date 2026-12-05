@@ -79,8 +79,8 @@ export function ConsoleShell({
   ];
 
   const headerActions = (
-    <Space size="small">
-      <Typography.Text strong className="hidden max-w-32 truncate sm:inline-block">
+    <Space size="small" align="center" className="leading-normal">
+      <Typography.Text strong className="hidden max-w-32 truncate leading-normal sm:block">
         {session.displayName || session.username || "当前用户"}
       </Typography.Text>
       <Tooltip title={theme === "dark" ? "切换为亮色" : "切换为暗色"}>
@@ -162,7 +162,7 @@ export function ConsoleShell({
             className="border-inline-end-0!"
           />
         </Drawer>
-        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl p-4">
+        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl overflow-x-clip p-4">
           {children}
         </Layout.Content>
       </Layout>
@@ -242,7 +242,7 @@ export function ConsoleShell({
           <Breadcrumb items={breadcrumbItems} />
           {headerActions}
         </Layout.Header>
-        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl p-4 lg:p-6">
+        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl overflow-x-clip p-4 lg:p-6">
           {children}
         </Layout.Content>
       </Layout>

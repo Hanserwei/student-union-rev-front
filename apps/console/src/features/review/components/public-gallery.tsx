@@ -42,7 +42,7 @@ export function PublicGallery({
                     preload="metadata"
                     src={url}
                     poster={safePublicMediaUrl(item.thumbnailUrl)}
-                    className="max-h-56 w-full rounded-md border border-[var(--ant-color-border-secondary)] bg-black/5"
+                    className="max-h-56 w-full rounded-md border border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-tertiary)]"
                     onError={() => setFailed((prev) => [...prev, url])}
                   >
                     <track kind="captions" />

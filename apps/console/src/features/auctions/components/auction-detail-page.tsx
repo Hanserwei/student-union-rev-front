@@ -53,17 +53,12 @@ function DetailWorkspace({ auctionId }: { auctionId: string }): ReactElement {
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="grid gap-1">
-          <Space size={8} wrap align="center">
-            <Typography.Title level={3} className="m-0!">
-              {detail.title ?? "竞拍场次详情"}
-            </Typography.Title>
-            <StatusBadge labels={statusLabels} value={detail.status} />
-          </Space>
-          <Typography.Text type="secondary" className="text-sm tabular-nums">
-            {detail.status && statusLabels[detail.status]} · 版本 {detail.version}
-          </Typography.Text>
-        </div>
+        <Space size={8} wrap align="center">
+          <Typography.Title level={3} className="m-0!">
+            {detail.title ?? "竞拍场次详情"}
+          </Typography.Title>
+          <StatusBadge labels={statusLabels} value={detail.status} />
+        </Space>
         {!restricted && !draft && (
           <Button autoInsertSpace={false} onClick={() => setDraft(detail)}>
             修订场次

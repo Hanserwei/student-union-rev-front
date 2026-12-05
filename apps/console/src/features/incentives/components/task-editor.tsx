@@ -51,12 +51,9 @@ export function TaskEditor({ existing, onClose, onSaved, onRefresh }: Props): Re
       {row && (
         <Descriptions
           size="small"
-          column={2}
+          column={1}
           className="tabular-nums"
-          items={[
-            { key: "version", label: "版本", children: row.version },
-            { key: "claimedCount", label: "已领取", children: `${row.claimedCount} 人` },
-          ]}
+          items={[{ key: "claimedCount", label: "已领取", children: `${row.claimedCount} 人` }]}
         />
       )}
       {isConflictError(error) && (

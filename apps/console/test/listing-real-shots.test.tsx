@@ -86,7 +86,7 @@ it("原件和缩略图应以 multipart 上传，删除时应使用上传回执�
   );
   fireEvent.click(await screen.findByRole("button", { name: "删除实拍" }));
   await waitFor(() => expect(removed).toHaveBeenCalledWith("4"));
-  expect(await screen.findByText(/版本 5/)).toBeDefined();
+  expect(await screen.findByText("此档案暂无会员实拍。")).toBeDefined();
 });
 it("删除回执的新版本先于详情可见时，应等到刷新取得完整新版才恢复编辑", async () => {
   let latest = false;

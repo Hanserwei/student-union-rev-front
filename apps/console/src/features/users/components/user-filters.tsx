@@ -1,5 +1,5 @@
 import { roleLabels } from "@student-union/domain";
-import { Button, Card, Col, Row, Space, Typography } from "antd";
+import { Button, Card, Col, Row, Space } from "antd";
 import type { ReactElement } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { selectOptions } from "../../../lib/catalog-select";
@@ -68,12 +68,12 @@ export function UserFilters({
           <Col xs={24} sm={12} lg={4}>
             <form.Field name="reviewCityCode">
               {(f) => (
-                <div className="grid gap-1">
-                  <CatalogCityField filter value={f.state.value} onChange={f.handleChange} />
-                  <Typography.Text type="secondary" className="text-xs">
-                    审核员分城
-                  </Typography.Text>
-                </div>
+                <CatalogCityField
+                  filter
+                  tooltip="按审核员分城筛选"
+                  value={f.state.value}
+                  onChange={f.handleChange}
+                />
               )}
             </form.Field>
           </Col>

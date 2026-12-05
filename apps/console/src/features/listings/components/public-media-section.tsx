@@ -165,6 +165,7 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                         mediaType={entry.mediaType}
                         url={entry.url}
                         thumbnailUrl={entry.thumbnailUrl}
+                        className="sm:mt-[30px]"
                       />
                       <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-3">
                         <form.AppField name={`publicMedia[${i}].mediaType`}>
@@ -179,6 +180,7 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                               value={f.state.value}
                               errors={f.state.meta.errors}
                               usage="LISTING_PUBLIC"
+                              preview={false}
                               uploadLabel="上传文件"
                               uploadInputLabel={`上传第 ${i + 1} 项公开媒体`}
                               placeholder="https://... 或点击右侧上传图片/视频"
@@ -203,6 +205,7 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                               errors={f.state.meta.errors}
                               usage="LISTING_PUBLIC"
                               mediaType="IMAGE"
+                              preview={false}
                               uploadLabel="上传缩略图"
                               uploadInputLabel={`上传第 ${i + 1} 项缩略图`}
                               placeholder={

@@ -60,9 +60,6 @@ export function DraftEditor({ kind, existing, onRefresh, onSaved }: Props): Reac
         {snapshot.revision && (
           <Space size="small" wrap>
             <Tag variant="filled">{snapshot.initial.cityCode || "全站"}</Tag>
-            <Tag variant="filled" color="processing" className="tabular-nums">
-              版本 {snapshot.revision.version}
-            </Tag>
           </Space>
         )}
         <DraftFields form={form} kind={kind} editing={Boolean(existing)} />

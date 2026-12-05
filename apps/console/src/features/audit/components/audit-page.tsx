@@ -75,44 +75,55 @@ export function AuditPage(): ReactElement {
           {
             header: "操作者 / 当时角色",
             cell: (r) => (
-              <>
-                <code className="text-xs">{r.actorUserId ?? "未记录"}</code>
-                <Typography.Text type="secondary" className="block">
+              <div className="max-w-44">
+                <code className="block break-all text-xs">{r.actorUserId ?? "未记录"}</code>
+                <Typography.Text type="secondary" className="block text-xs">
                   {r.actorRoles?.join("、") || "未记录角色"}
                 </Typography.Text>
-              </>
+              </div>
             ),
           },
           {
             header: "模块 / 动作",
             cell: (r) => (
-              <>
-                {r.module ?? "未记录模块"}
-                <div className="font-medium">{r.action ?? "未记录动作"}</div>
-              </>
+              <div className="max-w-40">
+                <div className="text-xs text-[var(--ant-color-text-secondary)]">
+                  {r.module ?? "未记录模块"}
+                </div>
+                <div className="font-medium break-all">{r.action ?? "未记录动作"}</div>
+              </div>
             ),
           },
           {
             header: "目标",
             cell: (r) => (
-              <>
-                {r.targetType ?? "未记录类型"}
-                <div className="font-mono text-xs">{r.targetId ?? "未记录 ID"}</div>
-              </>
+              <div className="max-w-44">
+                <div className="text-xs text-[var(--ant-color-text-secondary)]">
+                  {r.targetType ?? "未记录类型"}
+                </div>
+                <div className="font-mono text-xs break-all">{r.targetId ?? "未记录 ID"}</div>
+              </div>
             ),
           },
           { header: "审计城市", cell: (r) => r.cityCode ?? "全站" },
           {
             header: "操作理由",
             cell: (r) => (
-              <span className="line-clamp-3" title={r.reason ?? undefined}>
+              <span className="block max-w-52 line-clamp-3" title={r.reason ?? undefined}>
                 {r.reason ?? "未记录"}
               </span>
             ),
           },
           {
             header: "追踪编号",
-            cell: (r) => (r.traceId ? <TraceId value={r.traceId} /> : "未记录"),
+            cell: (r) =>
+              r.traceId ? (
+                <div className="max-w-44">
+                  <TraceId value={r.traceId} />
+                </div>
+              ) : (
+                "未记录"
+              ),
           },
           {
             header: "详情",

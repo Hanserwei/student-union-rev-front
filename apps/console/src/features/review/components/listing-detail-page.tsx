@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Alert, Card, Divider, Grid, Skeleton, Space, Splitter, Tag, Typography } from "antd";
+import { Alert, Card, Divider, Grid, Skeleton, Space, Splitter, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -47,15 +47,7 @@ export function ListingDetailPage(): ReactElement {
   ) : null;
 
   const rightPane = listing ? (
-    <Card
-      size="small"
-      title="合规核验决定"
-      extra={
-        <Tag variant="filled" color="processing">
-          资料版本 {listing.version}
-        </Tag>
-      }
-    >
+    <Card size="small" title="合规核验决定">
       {listing.complianceStatus === "VERIFIED" ? (
         <div className="grid gap-3">
           <Alert type="success" showIcon title="此档案已通过合规核验" />

@@ -57,5 +57,6 @@ it("上架后尚未开拍且无人出价时可修订，版本冲突后重新核�
   expect(write).toMatchObject({ title: "新标题", expectedVersion: 8, rules });
   expect(screen.getByRole("button", { name: "保存修订" })).toHaveProperty("disabled", true);
   fireEvent.click(reload);
-  await screen.findByText("已上架 · 版本 9");
+  expect(await screen.findByRole("button", { name: "修订场次" })).toBeDefined();
+  expect(screen.queryByRole("button", { name: "保存修订" })).toBeNull();
 });

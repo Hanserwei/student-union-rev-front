@@ -97,7 +97,10 @@ export function MediaFilters(): ReactElement {
           )}
         </form.AppField>
       )}
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap gap-2">
+        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+          筛选
+        </Button>
         <Button
           type="text"
           htmlType="button"
@@ -108,9 +111,6 @@ export function MediaFilters(): ReactElement {
           }}
         >
           清空筛选
-        </Button>
-        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
-          筛选
         </Button>
       </div>
     </form>

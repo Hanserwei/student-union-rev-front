@@ -58,7 +58,7 @@ it("过期档案版本应保留冲突提示并在手动刷新后重新要求三�
   expect(save).toHaveProperty("disabled", true);
   fireEvent.click(screen.getByRole("button", { name: "重新加载最新版本" }));
 
-  expect(await screen.findByText("资料版本 5")).toBeDefined();
+  await waitFor(() => expect(screen.queryByText("数据版本已过期，已被他人修改")).toBeNull());
   expect(
     screen.getAllByRole("checkbox").every((box) => box.getAttribute("aria-checked") === "false"),
   ).toBe(true);

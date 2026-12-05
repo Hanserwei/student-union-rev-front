@@ -54,7 +54,6 @@ export function BadgesPage(): ReactElement {
               </Tag>
             ),
           },
-          { header: "版本", cell: (r) => r.version },
           {
             header: "操作",
             cell: (r) => (

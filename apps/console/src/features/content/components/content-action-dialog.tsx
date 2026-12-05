@@ -86,8 +86,8 @@ export function ContentActionDialog({
             if (!busy) onClose();
           }}
         >
-          <Typography.Paragraph type="secondary" className="mb-3! tabular-nums">
-            {row.city || "全站"} · 版本 {row.version}
+          <Typography.Paragraph type="secondary" className="mb-3!">
+            {row.city || "全站"}
             {schedule && "。留空立即发布，预约时间是公开可见的起点。"}
           </Typography.Paragraph>
           <form

@@ -98,6 +98,7 @@ export function MediaFields({ form }: { form: DraftForm }): ReactElement {
                           mediaType={entry.mediaType}
                           url={entry.url}
                           thumbnailUrl={entry.thumbnailUrl}
+                          className="sm:mt-[30px]"
                         />
                         <Row gutter={[12, 12]} className="min-w-0 flex-1">
                           <Col xs={24} sm={8}>
@@ -122,6 +123,7 @@ export function MediaFields({ form }: { form: DraftForm }): ReactElement {
                                   value={f.state.value}
                                   errors={f.state.meta.errors}
                                   usage="CONTENT_COVER"
+                                  preview={false}
                                   uploadLabel="上传文件"
                                   uploadInputLabel={`上传第 ${i + 1} 项附加媒体`}
                                   placeholder="https://... 或点击右侧上传图片/视频"
@@ -142,6 +144,7 @@ export function MediaFields({ form }: { form: DraftForm }): ReactElement {
                                   errors={f.state.meta.errors}
                                   usage="CONTENT_COVER"
                                   mediaType="IMAGE"
+                                  preview={false}
                                   uploadLabel="上传缩略图"
                                   uploadInputLabel={`上传第 ${i + 1} 项附加媒体缩略图`}
                                   placeholder="选填，视频建议上传或填写封面图片地址"

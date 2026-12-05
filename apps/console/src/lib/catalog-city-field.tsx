@@ -11,12 +11,14 @@ export function CatalogCityField({
   filter = false,
   locked = false,
   emptyLabel,
+  tooltip,
 }: {
   value: string;
   onChange: (v: string) => void;
   filter?: boolean;
   locked?: boolean;
   emptyLabel?: string;
+  tooltip?: string;
 }): ReactElement {
   const cities = useQuery(cityOptions());
   if (cities.isPending) return <Skeleton.Input active className="w-36!" />;
@@ -31,6 +33,7 @@ export function CatalogCityField({
       label={filter ? "城市筛选" : "所属城市"}
       value={value}
       disabled={locked}
+      {...(tooltip ? { tooltip } : {})}
       onChange={onChange}
       options={[
         { value: "", label: emptyLabel ?? (filter ? "全部城市" : "请选择城市") },

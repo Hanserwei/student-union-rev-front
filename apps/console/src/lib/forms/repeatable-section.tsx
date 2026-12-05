@@ -1,5 +1,5 @@
-import { PlusOutlined } from "@ant-design/icons";
-import { Button, Card, Empty, Space, Tag, Typography } from "antd";
+import { InfoCircleOutlined, PlusOutlined } from "@ant-design/icons";
+import { Button, Card, Empty, Space, Tag, Tooltip } from "antd";
 import { type ReactElement, type ReactNode, useId } from "react";
 
 interface RepeatableSectionProps {
@@ -17,8 +17,8 @@ interface RepeatableSectionProps {
 }
 
 /**
- * B 端动态列表区块容器：统一提供标题、数量徽标、说明文案、空态引导与右上角新增入口，
- * 避免多个可增删列表各自散落裸按钮与无层次分隔线。
+ * B 端动态列表区块容器：统一提供标题、数量徽标、悬浮说明、空态引导与右上角新增入口，
+ * 避免多个可增删列表各自散落裸按钮或堆砌大段说明文字。
  */
 export function RepeatableSection({
   title,
@@ -38,31 +38,35 @@ export function RepeatableSection({
     <section aria-labelledby={titleId}>
       <Card
         size="small"
+        classNames={{ header: "gap-4" }}
         title={
-          <div className="flex min-w-0 items-start gap-2.5 py-1">
+          <div className="flex min-w-0 items-center gap-2.5 py-0.5 pr-3">
             <span
               aria-hidden="true"
-              className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--ant-color-primary-bg)] text-[var(--ant-color-primary)]"
+              className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--ant-color-primary-bg)] text-[var(--ant-color-primary)]"
             >
               {icon}
             </span>
-            <div className="grid min-w-0 gap-0.5">
-              <Space size="small" wrap>
-                <h2 id={titleId} className="m-0 text-base font-semibold tracking-tight">
-                  {title}
-                </h2>
-                <Tag
-                  variant="filled"
-                  color={count > 0 ? "processing" : "default"}
-                  className="tabular-nums"
-                >
-                  共 {count} 项
-                </Tag>
-              </Space>
-              <Typography.Text type="secondary" className="text-xs font-normal whitespace-normal">
-                {description}
-              </Typography.Text>
-            </div>
+            <Space size="small" wrap align="center">
+              <h2 id={titleId} className="m-0 text-base font-semibold tracking-tight">
+                {title}
+              </h2>
+              <Tag
+                variant="filled"
+                color={count > 0 ? "processing" : "default"}
+                className="m-0! tabular-nums"
+              >
+                共 {count} 项
+              </Tag>
+              {description && (
+                <Tooltip title={description}>
+                  <InfoCircleOutlined
+                    aria-label={description}
+                    className="cursor-help text-sm text-[var(--ant-color-text-secondary)]"
+                  />
+                </Tooltip>
+              )}
+            </Space>
           </div>
         }
         extra={

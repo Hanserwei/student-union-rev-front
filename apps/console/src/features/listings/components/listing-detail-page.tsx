@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Alert, Button, Card, Skeleton, Space, Tabs, Tag, Typography } from "antd";
+import { Alert, Button, Card, Skeleton, Tabs, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { listingDetailOptions, listingKey } from "../api/queries";
@@ -57,7 +57,7 @@ export function ListingDetailPage(): ReactElement {
         <Alert
           type="info"
           showIcon
-          title={`已保存版本 ${receipt.version}，请刷新最新资料后继续。`}
+          title="资料已保存，请刷新最新资料后继续。"
           action={
             <Button size="small" autoInsertSpace={false} onClick={() => void refresh()}>
               重新加载最新版本
@@ -98,16 +98,11 @@ export function ListingDetailPage(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-4">
-      <header className="grid gap-1">
+      <header className="flex flex-wrap items-center gap-2">
         <Typography.Title level={3} className="m-0!">
           {detail.displayCode} · {detail.stageName ?? "档案详情"}
         </Typography.Title>
-        <Space size="small" wrap>
-          {detail.cityCode && <Tag variant="filled">{detail.cityCode}</Tag>}
-          <Tag variant="filled" color="processing" className="tabular-nums">
-            版本 {detail.version}
-          </Tag>
-        </Space>
+        {detail.cityCode && <Tag variant="filled">{detail.cityCode}</Tag>}
       </header>
       <Tabs activeKey={tab} items={tabItems} className="[&_.ant-tabs-nav]:mb-0!" />
       {tab === "profile" ? (

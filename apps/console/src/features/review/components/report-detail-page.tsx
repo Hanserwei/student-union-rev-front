@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Card, Grid, Skeleton, Space, Splitter, Tag, Typography } from "antd";
+import { Card, Grid, Skeleton, Space, Splitter, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -64,15 +64,7 @@ export function ReportDetailPage(): ReactElement {
   ) : null;
 
   const rightPane = report ? (
-    <Card
-      size="small"
-      title="报告审核决定"
-      extra={
-        <Tag variant="filled" color="processing">
-          报告版本 {report.version}
-        </Tag>
-      }
-    >
+    <Card size="small" title="报告审核决定">
       {pending ? (
         <div className="grid gap-3">
           <DecisionForm

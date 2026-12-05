@@ -33,7 +33,7 @@ it("待上架场次激活时提交当前版本并刷新状态", async () => {
   await renderRoute(auctionPath);
   fireEvent.click(await screen.findByRole("button", { name: "上架场次" }));
 
-  await screen.findByText("已上架 · 版本 9");
+  await screen.findByText("已上架");
   expect(write).toEqual({ expectedVersion: 8 });
 });
 it("确认取消后显示服务端退回持仓数与积分总额", async () => {

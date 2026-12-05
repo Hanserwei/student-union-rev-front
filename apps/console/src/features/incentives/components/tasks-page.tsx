@@ -73,7 +73,6 @@ export function TasksPage(): ReactElement {
               </Tag>
             ),
           },
-          { header: "版本", cell: (r) => r.version },
           {
             header: "操作",
             cell: (r) => (
@@ -124,7 +123,7 @@ export function TasksPage(): ReactElement {
         <ConfirmAction
           title={selection.task.enabled ? "停用任务" : "启用任务"}
           confirm={selection.task.enabled ? "确认停用" : "确认启用"}
-          description={`《${selection.task.title ?? selection.id}》 · 版本 ${selection.task.version}。${selection.task.enabled ? "停用后会员将无法继续领取。" : "启用后会员可按规则领取奖励。"}`}
+          description={`《${selection.task.title ?? selection.id}》。${selection.task.enabled ? "停用后会员将无法继续领取。" : "启用后会员可按规则领取奖励。"}`}
           onClose={close}
           onRefresh={refresh}
           onConfirm={async () => {
