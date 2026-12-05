@@ -12,8 +12,10 @@
 - **运行时与包管理**：Node.js **26 LTS**、**pnpm v12**（启用 Workspace 与 `catalog:` 统一依赖版本）、**Turborepo**（增量缓存与任务编排）。
 - **核心框架与语言**：**React 19.3+**（全面启用 **React Compiler 1.0**）、**TypeScript 7.0**（原生 Go 编译器内核）。
 - **构建与检查**：**Vite 8**（统一 **Rolldown 1.0 + Oxc** 打包内核，通过 `@rolldown/plugin-babel` 挂载 `reactCompilerPreset()`）、**Biome v2**（单二进制统一 Linter / Formatter / Import 排序）。
-- **设计系统与组件底座**：**Tailwind CSS v4**（纯 CSS-first `@theme` 配置，OKLCH 语义化 CSS 变量）、**Base UI (`@base-ui/react`)** + **shadcn/ui（Base UI 预设）**、**Lucide React**、**Sonner**。
-- **路由、状态与数据层**：**TanStack Router v1**、**TanStack Query v5**、**TanStack Form v1**、**TanStack Table v9**、**TanStack Virtual v3**、**Zustand v5**、**Zod v4**（Standard Schema）。
+- **设计系统与组件底座**：
+  - **C 端（`apps/web`）**：**Tailwind CSS v4**（纯 CSS-first `@theme` 配置，OKLCH 语义化 CSS 变量）、**Base UI (`@base-ui/react`)** + **shadcn/ui（Base UI 预设）** + **`@student-union/ui`**、**Lucide React**、**Sonner**。
+  - **B 端（`apps/console`）**：**Ant Design v6 (`antd`)** + **`@ant-design/icons`** + **`@ant-design/cssinjs`**（搭配 `<StyleProvider layer>` 与 **Tailwind CSS v4** 布局辅助），通过 **`@ant-design/cli`**（`antd design.md` / `antd info` / `antd doctor` / `antd lint`）校验组件与主题规范。
+- **路由、状态与数据层**：**TanStack Router v1**、**TanStack Query v5**、**TanStack Form v1**、**Zustand v5**、**Zod v4**（Standard Schema）；数据表格在 B 端统一采用 **Ant Design `Table`**（TanStack Table v9 / TanStack Virtual v3 仅用于非 Ant Design 场景或按需虚拟化）。
 - **契约与通信**：**`openapi-typescript` + `openapi-fetch` + `openapi-react-query`**（底层基于原生 `fetch`）。
 - **专项能力**：**Motion**（C 端动效）、**Recharts v3**（经 shadcn/ui Charts 封装）、**Yet Another React Lightbox**（图集/视频预览）、**react-markdown + remark-gfm + rehype-sanitize**（CommonMark 安全渲染）、**CodeMirror 6**（B 端 CommonMark 编辑）、**`@marsidev/react-turnstile`**（注册人机验证）、**date-fns v4 + `@date-fns/tz`**（UTC 与本地时区处理）。
 - **测试体系**：**Vitest 5**（含 Browser Mode）、**Testing Library**、**MSW v3**、**Playwright (v1.65+)**。
@@ -22,7 +24,7 @@
 - ❌ 禁止引入 **Webpack / Create React App / Umi / Dva**。
 - ❌ 禁止引入 **Axios**（统一使用原生 `fetch` + `openapi-fetch` 中间件）。
 - ❌ 禁止引入 **ESLint / Prettier** 拼接配置体系（统一使用 Biome v2）。
-- ❌ 禁止引入运行时 CSS-in-JS（**styled-components / Emotion**）以及 **Less / Sass**（统一使用 Tailwind CSS v4 与原生 CSS 变量）。
+- ❌ 禁止引入第三方运行时 CSS-in-JS（**styled-components / Emotion**）以及 **Less / Sass**（C 端统一使用 Tailwind CSS v4 与原生 CSS 变量；B 端仅允许 Ant Design v6 官方配套的 `@ant-design/cssinjs` 并通过 `<StyleProvider layer>` 与 Tailwind v4 协同）。
 - ❌ 禁止引入 **Redux / Redux Toolkit / MobX**（服务端状态一律走 TanStack Query，客户端极简状态走 Zustand）。
 - ❌ 禁止引入 **React Hook Form**（在 React Compiler 下存在 `watch()` 等兼容摩擦，统一使用 TanStack Form + Zod v4）。
 - ❌ 禁止引入 **Moment.js** 或任何缺乏显式时区模型的日期库。
@@ -49,10 +51,10 @@
 frontend/
 ├── apps/
 │   ├── web/            # C 端应用（游客与会员，移动优先 + 桌面响应式，对应 54 个公开/会员接口）
-│   └── console/        # B 端工作台（审核端 14 接口 + 管理端 106 接口，桌面高密度）
+│   └── console/        # B 端工作台（审核端 14 接口 + 管理端 106 接口，Ant Design v6 桌面高密度）
 ├── packages/
 │   ├── api-client/     # OpenAPI 3.1 生成类型、隔离客户端实例、CSRF 与 RFC 9457 中间件
-│   ├── ui/             # Tailwind v4 Tokens、shadcn/ui (Base UI) 共享原子组件
+│   ├── ui/             # Tailwind v4 Tokens、shadcn/ui (Base UI) 共享原子组件（服务 C 端，B 端迁移完成后移除依赖）
 │   └── domain/         # UTC 时间、CommonMark 净化渲染、业务枚举与纯领域格式化函数
 └── specs/
     └── openapi-v1.json # 后端导出的 OpenAPI 3.1.0 契约快照（单一事实来源）
@@ -62,9 +64,9 @@ frontend/
 | --- | --- | --- | --- |
 | `packages/domain` | 纯领域格式化、UTC 时间、业务常量、CommonMark 渲染 | 无 | 禁止依赖路由、TanStack Query、`api-client` 或具体应用 |
 | `packages/api-client` | 契约类型生成、Fetch 客户端、CSRF/城市/错误中间件 | 无 | 禁止依赖 React UI 组件、路由或具体业务页面 |
-| `packages/ui` | 通用无业务语义原子组件与设计 Token | 无 | 禁止引入业务接口、业务文案、认证态或城市上下文 |
+| `packages/ui` | C 端通用无业务语义原子组件与设计 Token | 无 | 禁止引入业务接口、业务文案、认证态或城市上下文 |
 | `apps/web` | C 端页面、路由与会员交互 | `api-client`、`ui`、`domain` | 禁止引用 `apps/console` 任何代码或调用 `/api/v1/admin/**`、`/api/v1/review/**` |
-| `apps/console` | 审核工作台与管理后台 | `api-client`、`ui`、`domain` | 禁止引用 `apps/web` 任何代码；管理端请求禁止注入 `X-City-Code` |
+| `apps/console` | 审核工作台与管理后台（Ant Design v6） | `api-client`、`domain`（过渡期暂含 `ui`，迁移完成后不再依赖 `packages/ui`） | 禁止引用 `apps/web` 任何代码；管理端请求禁止注入 `X-City-Code` |
 
 ### 2. 应用内部分层约定（按业务特性垂直切片）
 `apps/web` 与 `apps/console` 均按功能域组织代码，避免按文件类型把整个应用摊平在巨型 `components/` 与 `hooks/` 抽屉目录下：
@@ -105,7 +107,7 @@ src/
 ### 2. 文件拆分与组件粒度规范
 - **拒绝“上帝组件”**：单个 `.tsx` 文件超过约 200–250 行或同时承担“数据请求 + 复杂表单逻辑 + 大段渲染模板”时，必须按职责拆分为容器组件、展示子组件与自定义 Hook。
 - **一文件一主组件**：禁止在一个文件中堆叠多个可独立复用的导出组件；跨文件引用的类型、Schema、辅助子组件必须拆为独立文件。
-- **无头组件风格**：UI 组件优先使用 Base UI 的原生 `render` prop 与 `data-slot` 属性进行组合和样式扩展；避免深层布尔值 prop 爆炸（如同时传 8 个 `isXxx` 标志位）。
+- **组件组合风格**：C 端 UI 组件优先使用 Base UI 的原生 `render` prop 与 `data-slot` 属性进行组合和样式扩展；B 端遵循 `antd design.md` 与 Ant Design v6 API 规范（优先通过 `ConfigProvider` Token、语义化 `classNames`/`styles` 与 v6 属性组合，避免 v5 废弃属性，并通过 `@ant-design/cli` 校验）；两端均避免深层布尔值 prop 爆炸（如同时传 8 个 `isXxx` 标志位）。
 - **路由文件保持薄层**：`routes/` 下的文件只负责 `validateSearch`、`beforeLoad` 权限/登录检查、`loader` 数据预取及渲染对应 `features/` 页面入口，严禁在路由文件中堆砌业务表单或长列表渲染逻辑。
 - **克制使用隐式类型推导**：公开函数、Hook 返回值、共享工具和跨文件 props 必须有清晰的显式类型声明，确保在无 IDE 的 Code Review 中依然一目了然。
 
@@ -172,6 +174,7 @@ src/
    - `pnpm api:check`（OpenAPI 契约同步检查）
    - `pnpm lint`（Biome v2 静态检查与格式校验）
    - `pnpm typecheck`（TypeScript 7 全仓严格类型检查）
+   - `antd doctor` 与 `antd lint`（B 端 `apps/console` 的 Ant Design v6 规范与废弃属性检查）
 2. **纯单元测试（`*.test.ts`，Vitest 5，毫秒级）**：
    - 覆盖 `packages/domain`（UTC 边界、倒计时、CommonMark XSS 净化）、`packages/api-client`（CSRF 中间件、RFC 9457 解码、城市头隔离）、Zod Schema 与复杂状态转换。
 3. **组件与交互集成测试（`*.test.tsx`，Vitest 5 + Testing Library + MSW v3）**：

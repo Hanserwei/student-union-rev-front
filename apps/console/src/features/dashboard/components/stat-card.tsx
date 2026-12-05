@@ -1,7 +1,17 @@
-import { Button, Card, Skeleton, Tooltip } from "@student-union/ui";
+import { ExportOutlined, ReloadOutlined } from "@ant-design/icons";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, RefreshCw } from "lucide-react";
+import {
+  theme as antdTheme,
+  Button,
+  Card,
+  Col,
+  Row,
+  Skeleton,
+  Statistic,
+  Tooltip,
+  Typography,
+} from "antd";
 import { type ReactElement, useId } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 
@@ -10,6 +20,7 @@ interface Metric {
   value: number | string | null | undefined;
   warning?: boolean;
 }
+
 interface StatCardProps<T> {
   title: string;
   to:
@@ -33,69 +44,72 @@ export function StatCard<T>({
   query,
   metrics,
 }: StatCardProps<T>): ReactElement {
+  const { token } = antdTheme.useToken();
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="min-w-0">
-      <Card className="h-full space-y-3 shadow-xs">
-        <header className="flex items-center justify-between gap-3 border-b border-border/65 pb-2.5">
-          <h2 id={titleId}>
+    <section aria-labelledby={titleId} className="h-full min-w-0">
+      <Card
+        size="small"
+        className="h-full"
+        title={
+          <h2 id={titleId} className="m-0 text-sm font-semibold">
             <Link
               to={to}
               search={cityCode ? { cityCode } : {}}
-              className="group flex items-center gap-1.5 text-sm font-semibold tracking-tight hover:text-primary"
+              className="group inline-flex items-center gap-1.5 text-inherit hover:text-primary"
             >
               {title}
-              <ArrowUpRight
+              <ExportOutlined
                 aria-hidden="true"
-                size={15}
-                className="text-muted-foreground transition-transform group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-primary"
+                className="text-xs opacity-60 transition-opacity group-hover:opacity-100"
               />
             </Link>
           </h2>
-          <Tooltip
-            trigger={
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={`刷新${title}`}
-                disabled={query.isFetching}
-                onClick={() => void query.refetch()}
-              >
-                <RefreshCw
-                  className={query.isFetching ? "motion-safe:animate-spin" : undefined}
-                  size={15}
-                  aria-hidden="true"
-                />
-              </Button>
-            }
-          >
-            刷新{title}
+        }
+        extra={
+          <Tooltip title={`刷新${title}`}>
+            <Button
+              type="text"
+              size="small"
+              aria-label={`刷新${title}`}
+              loading={query.isFetching}
+              icon={<ReloadOutlined aria-hidden="true" />}
+              onClick={() => void query.refetch()}
+            />
           </Tooltip>
-        </header>
+        }
+      >
         {query.isError ? (
           <ProblemNotice error={query.error} onRetry={() => void query.refetch()} />
         ) : query.isPending ? (
-          <Skeleton className="h-28" />
+          <Skeleton active paragraph={{ rows: 3 }} />
         ) : query.data == null ? (
-          <p className="text-sm text-muted-foreground">暂无统计数据</p>
+          <Typography.Text type="secondary">暂无统计数据</Typography.Text>
         ) : (
-          <dl className="grid grid-cols-2 gap-x-3 gap-y-3">
+          <Row gutter={[12, 12]}>
             {metrics(query.data).map(({ label, value, warning }, index) => (
-              <div
-                key={label}
-                className={
-                  index < 2 ? "min-w-0 rounded-lg bg-surface-subtle px-2.5 py-2" : "min-w-0 px-2.5"
-                }
-              >
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd
-                  className={`wrap-anywhere tabular-nums ${index < 2 ? "mt-1 text-xl font-semibold tracking-tight" : "text-sm font-medium"} ${warning ? "text-warning-soft-foreground" : "text-foreground"}`}
+              <Col span={12} key={label}>
+                <div
+                  className={index < 2 ? "rounded-md px-2.5 py-2" : "px-2.5 py-0.5"}
+                  style={index < 2 ? { background: token.colorFillAlter } : undefined}
                 >
-                  {typeof value === "number" ? value.toLocaleString("zh-CN") : (value ?? "未提供")}
-                </dd>
-              </div>
+                  <Statistic
+                    title={label}
+                    value={value ?? "未提供"}
+                    classNames={{ content: "tabular-nums wrap-anywhere" }}
+                    styles={{
+                      title: { fontSize: 12, marginBottom: 4 },
+                      content: {
+                        fontSize: index < 2 ? 20 : 14,
+                        fontWeight: index < 2 ? 600 : 500,
+                        ...(warning ? { color: token.colorWarningText } : {}),
+                      },
+                    }}
+                  />
+                </div>
+              </Col>
             ))}
-          </dl>
+          </Row>
         )}
       </Card>
     </section>

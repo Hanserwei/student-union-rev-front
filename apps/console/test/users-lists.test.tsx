@@ -84,9 +84,10 @@ it("按邀请双方和生效状态查询时显示可跳转的双方账号与邀�
       page: 1,
     }),
   );
+  await waitFor(() => expect(requests.at(-1)?.searchParams.get("page")).toBe("1"));
   expect(await screen.findByText("INV-19")).toBeDefined();
   for (const id of [actorId, targetId])
-    expect(screen.getByRole("link", { name: id }).getAttribute("href")).toContain(
+    expect((await screen.findByRole("link", { name: id })).getAttribute("href")).toContain(
       `/admin/users/${id}`,
     );
 });

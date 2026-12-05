@@ -10,6 +10,7 @@ export default defineConfig({
           name: "console-components",
           include: ["test/**/*.test.{ts,tsx}"],
           exclude: ["test/**/*.browser.test.tsx"],
+          setupFiles: ["./test/setup.ts"],
           environment: "jsdom",
           environmentOptions: { jsdom: { url: "http://localhost:5174/" } },
         },

@@ -1,12 +1,51 @@
-import { Button } from "@student-union/ui";
-import { Link, useRouterState, useSearch } from "@tanstack/react-router";
-import { Building2, Layers2, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
-import type { ReactElement, ReactNode } from "react";
+import {
+  AppstoreOutlined,
+  BankOutlined,
+  MenuFoldOutlined,
+  MenuOutlined,
+  MenuUnfoldOutlined,
+  MoonOutlined,
+  SunOutlined,
+} from "@ant-design/icons";
+import { useRouterState, useSearch } from "@tanstack/react-router";
+import {
+  theme as antdTheme,
+  Breadcrumb,
+  Button,
+  Drawer,
+  Layout,
+  Menu,
+  Space,
+  Tooltip,
+  Typography,
+} from "antd";
+import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { LogoutButton } from "../features/identity";
 import { useAppearance } from "../lib/appearance";
 import type { ConsoleAccount } from "../lib/session";
 import { useSidebar } from "../lib/sidebar";
-import { adminGroups, reviewGroup } from "./console-navigation";
+import {
+  buildGroupedMenuItems,
+  buildHorizontalMenuItems,
+  matchConsoleNav,
+} from "./console-nav-menu";
+import { adminGroups, type ConsoleNavGroup, reviewGroup } from "./console-navigation";
+
+const NARROW_VIEWPORT_QUERY = "(max-width: 767.98px)";
+
+function useNarrowViewport(): boolean {
+  const [narrow, setNarrow] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(NARROW_VIEWPORT_QUERY).matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia(NARROW_VIEWPORT_QUERY);
+    const sync = (event: MediaQueryListEvent): void => setNarrow(event.matches);
+    setNarrow(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  return narrow;
+}
 
 export function ConsoleShell({
   session,
@@ -15,106 +54,198 @@ export function ConsoleShell({
   session: ConsoleAccount;
   children: ReactNode;
 }): ReactElement {
+  const { token } = antdTheme.useToken();
   const { collapsed, toggle } = useSidebar();
   const { theme, toggle: toggleTheme } = useAppearance();
+  const narrow = useNarrowViewport();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   const admin = session.roles?.includes("ADMIN");
-  const groups = admin ? adminGroups : [reviewGroup];
+  const groups: readonly ConsoleNavGroup[] = admin ? adminGroups : [reviewGroup];
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const search = useSearch({ strict: false });
-  const accountPage = path.startsWith("/admin/incentives/accounts/");
-  const currentItem = groups
-    .flatMap((group) => [...group.items])
-    .filter((item) =>
-      accountPage ? item.to === "/admin/users" : path === item.to || path.startsWith(`${item.to}/`),
-    )
-    .sort((a, b) => b.to.length - a.to.length)[0];
-  const title = accountPage ? "会员双账本" : currentItem?.label;
-  return (
-    <div className="min-h-dvh md:flex">
-      <aside
-        aria-label="工作台侧栏"
-        className={`border-b border-border/70 bg-surface-subtle/65 md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 md:flex-col md:border-r md:border-b-0 ${collapsed ? "md:w-16" : "md:w-52"}`}
-      >
-        <div className="flex items-center gap-3 border-b border-border/65 px-4 py-4">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-            <Layers2 size={18} />
-          </span>
-          <div className={collapsed ? "md:hidden" : ""}>
-            <strong className="block leading-tight">Student Union</strong>
-            <span className="text-xs text-muted-foreground">运营控制台</span>
-          </div>
-        </div>
+  const reviewCity = useSearch({ strict: false, select: (s) => s.reviewCity });
+  const match = matchConsoleNav(groups, path);
+
+  const breadcrumbItems = [
+    {
+      title: (
+        <Space size={6}>
+          <BankOutlined aria-hidden="true" />
+          <span>工作台</span>
+        </Space>
+      ),
+    },
+    ...(match.pageTitle ? [{ title: match.pageTitle }] : []),
+  ];
+
+  const headerActions = (
+    <Space size="small">
+      <Typography.Text strong className="hidden max-w-32 truncate sm:inline-block">
+        {session.displayName || session.username || "当前用户"}
+      </Typography.Text>
+      <Tooltip title={theme === "dark" ? "切换为亮色" : "切换为暗色"}>
+        <Button
+          type="text"
+          aria-label={theme === "dark" ? "切换为亮色" : "切换为暗色"}
+          icon={
+            theme === "dark" ? (
+              <SunOutlined aria-hidden="true" />
+            ) : (
+              <MoonOutlined aria-hidden="true" />
+            )
+          }
+          onClick={toggleTheme}
+        />
+      </Tooltip>
+      <LogoutButton />
+    </Space>
+  );
+
+  if (narrow) {
+    return (
+      <Layout className="min-h-dvh">
+        <Layout.Header
+          className="flex items-center justify-between gap-2 px-3!"
+          style={{
+            background: token.colorBgContainer,
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+          }}
+        >
+          <Space size="small" className="min-w-0">
+            <Button
+              type="text"
+              aria-label="打开导航菜单"
+              icon={<MenuOutlined aria-hidden="true" />}
+              onClick={() => setDrawerOpen(true)}
+            />
+            <Typography.Text strong className="truncate">
+              {match.pageTitle || "Student Union"}
+            </Typography.Text>
+          </Space>
+          {headerActions}
+        </Layout.Header>
+        {/* 窄屏保留水平快捷导航栏，确保常用入口可一键直达且页面不发生横向溢出。 */}
         <nav
           aria-label="工作台"
-          className="flex gap-3 overflow-x-auto px-2 pb-2 md:grid md:min-h-0 md:gap-4 md:overflow-y-auto md:pt-3"
+          className="overflow-x-auto scrollbar-none"
+          style={{
+            background: token.colorBgContainer,
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+          }}
         >
-          {groups.map(({ title, items }) => (
-            <div key={title}>
-              {title && (
-                <h2
-                  className={`mb-2 hidden px-2 text-xs font-medium text-muted-foreground ${collapsed ? "" : "md:block"}`}
-                >
-                  {title}
-                </h2>
-              )}
-              <div className="flex md:grid md:gap-1">
-                {items.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    search={
-                      to.startsWith("/review/") && search.reviewCity
-                        ? { reviewCity: search.reviewCity }
-                        : {}
-                    }
-                    activeOptions={{ exact: currentItem?.to !== to, includeSearch: false }}
-                    inactiveProps={
-                      accountPage && to === "/admin/users" ? { "aria-current": "location" } : {}
-                    }
-                    aria-label={label}
-                    title={label}
-                    className="flex min-h-11 items-center gap-3 whitespace-nowrap rounded-lg border border-transparent px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:border-primary/15 aria-[current=page]:bg-primary-soft aria-[current=page]:font-semibold aria-[current=page]:text-primary-soft-foreground aria-[current=page]:shadow-xs aria-[current=location]:border-primary/15 aria-[current=location]:bg-primary-soft aria-[current=location]:font-semibold aria-[current=location]:text-primary-soft-foreground md:min-h-9"
-                  >
-                    <Icon size={17} aria-hidden="true" />
-                    <span className={collapsed ? "md:hidden" : ""}>{label}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
+          <Menu
+            mode="horizontal"
+            disabledOverflow
+            selectedKeys={match.selectedKeys}
+            items={buildHorizontalMenuItems({ groups, match, reviewCity })}
+            className="min-w-max border-b-0!"
+          />
         </nav>
-        <Button
-          variant="ghost"
-          className="m-2 mt-auto hidden md:inline-flex"
-          aria-label={collapsed ? "展开侧栏" : "收起侧栏"}
-          onClick={toggle}
+        <Drawer
+          title="运营控制台"
+          placement="left"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          destroyOnHidden
+          size={260}
+          styles={{ body: { padding: 8 } }}
         >
-          {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-        </Button>
-      </aside>
-      <div className="min-w-0 grow">
-        <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 lg:px-7">
-          <div className="flex items-center gap-2 text-sm">
-            <Building2 size={16} className="text-muted-foreground" />
-            工作台 <span className="text-muted-foreground">/</span> {title}
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="max-w-32 truncate font-medium">
-              {session.displayName || session.username || "当前用户"}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={theme === "dark" ? "切换为亮色" : "切换为暗色"}
-              onClick={toggleTheme}
+          <Menu
+            mode="inline"
+            selectedKeys={match.selectedKeys}
+            items={buildGroupedMenuItems({
+              groups,
+              match,
+              reviewCity,
+              onNavigate: () => setDrawerOpen(false),
+            })}
+            className="border-inline-end-0!"
+          />
+        </Drawer>
+        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl p-4">
+          {children}
+        </Layout.Content>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout hasSider className="min-h-dvh">
+      <Layout.Sider
+        theme="light"
+        collapsible
+        collapsed={collapsed}
+        trigger={null}
+        width={220}
+        collapsedWidth={64}
+        aria-label="工作台侧栏"
+        className="sticky! top-0 h-dvh shrink-0"
+        style={{ borderInlineEnd: `1px solid ${token.colorBorderSecondary}` }}
+      >
+        <div className="flex h-full flex-col">
+          <div
+            className="flex h-14 shrink-0 items-center gap-3 px-4"
+            style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}
+          >
+            <span
+              className="grid size-8 shrink-0 place-items-center rounded-md text-base"
+              style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}
             >
-              {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-            </Button>
-            <LogoutButton />
+              <AppstoreOutlined aria-hidden="true" />
+            </span>
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <Typography.Text strong className="block truncate">
+                  Student Union
+                </Typography.Text>
+                <Typography.Text type="secondary" className="text-xs">
+                  运营控制台
+                </Typography.Text>
+              </div>
+            )}
           </div>
-        </header>
-        <main className="mx-auto min-w-0 max-w-screen-2xl p-4 lg:p-7">{children}</main>
-      </div>
-    </div>
+          <nav aria-label="工作台" className="min-h-0 flex-1 overflow-y-auto py-2 scrollbar-thin">
+            <Menu
+              mode="inline"
+              selectedKeys={match.selectedKeys}
+              items={buildGroupedMenuItems({ groups, match, reviewCity })}
+              className="border-inline-end-0!"
+            />
+          </nav>
+          <div className="p-2" style={{ borderTop: `1px solid ${token.colorBorderSecondary}` }}>
+            <Tooltip title={collapsed ? "展开侧栏" : "收起侧栏"} placement="right">
+              <Button
+                type="text"
+                block
+                aria-label={collapsed ? "展开侧栏" : "收起侧栏"}
+                icon={
+                  collapsed ? (
+                    <MenuUnfoldOutlined aria-hidden="true" />
+                  ) : (
+                    <MenuFoldOutlined aria-hidden="true" />
+                  )
+                }
+                onClick={toggle}
+              />
+            </Tooltip>
+          </div>
+        </div>
+      </Layout.Sider>
+      <Layout className="min-w-0">
+        <Layout.Header
+          className="flex items-center justify-between gap-3"
+          style={{
+            background: token.colorBgContainer,
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+          }}
+        >
+          <Breadcrumb items={breadcrumbItems} />
+          {headerActions}
+        </Layout.Header>
+        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl p-4 lg:p-6">
+          {children}
+        </Layout.Content>
+      </Layout>
+    </Layout>
   );
 }

@@ -1,7 +1,7 @@
-import { Button } from "@student-union/ui";
+import { LogoutOutlined } from "@ant-design/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { Button } from "antd";
 import type { ReactElement } from "react";
 import { publicClient } from "../../lib/clients";
 import { ProblemNotice } from "../../lib/problem-notice";
@@ -21,8 +21,12 @@ export function LogoutButton(): ReactElement {
   });
   return (
     <div>
-      <Button variant="ghost" disabled={logout.isPending} onClick={() => logout.mutate()}>
-        <LogOut size={16} />
+      <Button
+        type="text"
+        loading={logout.isPending}
+        icon={<LogoutOutlined aria-hidden="true" />}
+        onClick={() => logout.mutate()}
+      >
         退出登录
       </Button>
       {logout.isError && <ProblemNotice error={logout.error} />}

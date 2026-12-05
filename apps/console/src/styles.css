@@ -1,3 +1,5 @@
+/* 声明 CSS Layer 顺序：让 @ant-design/cssinjs 的 layer 位于 Tailwind base 之上、utilities 之下，保障过渡期共存且工具类不被覆盖。 */
+@layer theme, base, antd, components, utilities;
 @import "@student-union/ui/styles.css";
 @source "./";
 
