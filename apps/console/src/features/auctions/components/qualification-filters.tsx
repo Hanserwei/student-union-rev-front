@@ -1,4 +1,4 @@
-import { Button } from "@student-union/ui";
+import { Button, Card } from "antd";
 import type { ReactElement } from "react";
 import { z } from "zod";
 import { useEditorForm } from "../../../lib/forms/editor-form";
@@ -13,6 +13,7 @@ const id = z
   .string()
   .trim()
   .pipe(z.guid("请输入有效的 UUID").or(z.literal("")));
+
 export function QualificationFilters({
   search,
   onChange,
@@ -40,33 +41,39 @@ export function QualificationFilters({
         }),
       ),
   });
+
   return (
-    <form
-      aria-label="筛选中标资格"
-      className="grid gap-3 rounded-xl border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void form.handleSubmit();
-      }}
-    >
-      {fields.map(([name, label]) => (
-        <form.AppField key={name} name={name}>
-          {(f) => <f.TextControl label={label} />}
-        </form.AppField>
-      ))}
-      <div className="flex items-end gap-2">
-        <Button type="submit">筛选</Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => {
-            form.reset({ auctionId: "", userId: "", qualificationCode: "" });
-            onChange(qualificationSearch.parse({}));
-          }}
-        >
-          清空筛选
-        </Button>
-      </div>
-    </form>
+    <Card size="small">
+      <form
+        aria-label="筛选中标资格"
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        {fields.map(([name, label]) => (
+          <form.AppField key={name} name={name}>
+            {(f) => <f.TextControl label={label} />}
+          </form.AppField>
+        ))}
+        <div className="flex items-end gap-2">
+          <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+            筛选
+          </Button>
+          <Button
+            type="text"
+            htmlType="button"
+            autoInsertSpace={false}
+            onClick={() => {
+              form.reset({ auctionId: "", userId: "", qualificationCode: "" });
+              onChange(qualificationSearch.parse({}));
+            }}
+          >
+            清空筛选
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }

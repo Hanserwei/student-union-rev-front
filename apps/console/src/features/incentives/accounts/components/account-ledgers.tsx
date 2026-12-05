@@ -1,7 +1,7 @@
 import { formatLocal } from "@student-union/domain";
-import { Tabs, TabsList, TabsPanel, TabsTab } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Tabs } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../../lib/catalog-search";
 import { DataTable, type TableColumn } from "../../../../lib/data-table";
@@ -32,6 +32,7 @@ const reputationColumns: TableColumn<ReputationRow>[] = [
   { header: "变动后信誉", cell: (r) => r.balanceAfter },
 ];
 const route = getRouteApi("/admin/incentives/accounts/$userId");
+
 export function AccountLedgers(): ReactElement {
   const { userId } = route.useParams();
   const { tab, page, size } = route.useSearch();
@@ -45,46 +46,53 @@ export function AccountLedgers(): ReactElement {
       (tab === "points" ? points.data : reputation.data)?.totalElements ?? 0,
       size,
     ),
-    onChange: (page: number, size: number) => void navigate({ search: { tab, page, size } }),
+    onChange: (nextPage: number, nextSize: number) =>
+      void navigate({ search: { tab, page: nextPage, size: nextSize } }),
   };
 
   return (
     <Tabs
-      value={tab}
-      onValueChange={(value) =>
+      destroyOnHidden
+      activeKey={tab}
+      onChange={(value) =>
         void navigate({
           search: { tab: value === "reputation" ? "reputation" : "points", page: 0, size },
         })
       }
-    >
-      <TabsList aria-label="会员账本" className="mb-3">
-        <TabsTab value="points">积分流水</TabsTab>
-        <TabsTab value="reputation">信誉事件流水</TabsTab>
-      </TabsList>
-      <TabsPanel value="points">
-        <DataTable
-          columns={pointsColumns}
-          rows={points.data?.items ?? []}
-          rowKey={(r) => r.id ?? String(r.occurredAt)}
-          loading={points.isPending}
-          error={points.error}
-          onRetry={() => void points.refetch()}
-          pagination={pagination}
-          emptyText="暂无积分流水"
-        />
-      </TabsPanel>
-      <TabsPanel value="reputation">
-        <DataTable
-          columns={reputationColumns}
-          rows={reputation.data?.items ?? []}
-          rowKey={(r) => r.id ?? String(r.occurredAt)}
-          loading={reputation.isPending}
-          error={reputation.error}
-          onRetry={() => void reputation.refetch()}
-          pagination={pagination}
-          emptyText="暂无信誉事件"
-        />
-      </TabsPanel>
-    </Tabs>
+      items={[
+        {
+          key: "points",
+          label: "积分流水",
+          children: (
+            <DataTable
+              columns={pointsColumns}
+              rows={points.data?.items ?? []}
+              rowKey={(r) => r.id ?? String(r.occurredAt)}
+              loading={points.isPending}
+              error={points.error}
+              onRetry={() => void points.refetch()}
+              pagination={pagination}
+              emptyText="暂无积分流水"
+            />
+          ),
+        },
+        {
+          key: "reputation",
+          label: "信誉事件流水",
+          children: (
+            <DataTable
+              columns={reputationColumns}
+              rows={reputation.data?.items ?? []}
+              rowKey={(r) => r.id ?? String(r.occurredAt)}
+              loading={reputation.isPending}
+              error={reputation.error}
+              onRetry={() => void reputation.refetch()}
+              pagination={pagination}
+              emptyText="暂无信誉事件"
+            />
+          ),
+        },
+      ]}
+    />
   );
 }

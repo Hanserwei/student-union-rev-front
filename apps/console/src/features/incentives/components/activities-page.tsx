@@ -1,7 +1,8 @@
+import { PlusOutlined } from "@ant-design/icons";
 import { formatUtc } from "@student-union/domain";
-import { Badge } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Button, Card, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
@@ -26,36 +27,50 @@ interface Publication {
   version: number;
   action: "publish" | "archive";
 }
+
 export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
-  const list = useQuery(activitiesOptions(search)),
-    client = useQueryClient();
+  const list = useQuery(activitiesOptions(search));
+  const client = useQueryClient();
+  const navigate = useNavigate();
   const [selection, setSelection] = useState<Publication>();
+
   function select(row: Activity, action: Publication["action"]): void {
     if (row.id)
       setSelection({ id: row.id, version: row.version, title: row.title ?? "活动", action });
   }
   const actionLabel = selection?.action === "publish" ? "发布" : "归档";
+
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">限时活动</h1>
-        <Link
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground md:min-h-8"
-          to="/admin/incentives/activities/new"
+        <Typography.Title level={3} className="m-0!">
+          限时活动
+        </Typography.Title>
+        <Button
+          type="primary"
+          autoInsertSpace={false}
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => void navigate({ to: "/admin/incentives/activities/new" })}
         >
           新建活动
-        </Link>
+        </Button>
       </header>
-      <div className="max-w-48">
-        <CatalogSelect
-          label="发布状态"
-          value={search.publishStatus}
-          options={selectOptions(activityLabels, "全部状态")}
-          onChange={(v) =>
-            onSearch({ ...search, publishStatus: activityStatus.safeParse(v).data ?? "", page: 0 })
-          }
-        />
-      </div>
+      <Card size="small">
+        <div className="max-w-52">
+          <CatalogSelect
+            label="发布状态"
+            value={search.publishStatus}
+            options={selectOptions(activityLabels, "全部状态")}
+            onChange={(v) =>
+              onSearch({
+                ...search,
+                publishStatus: activityStatus.safeParse(v).data ?? "",
+                page: 0,
+              })
+            }
+          />
+        </div>
+      </Card>
       <DataTable
         rows={list.data?.items ?? []}
         rowKey={(r) => r.id ?? r.title ?? r.sortOrder}
@@ -76,7 +91,7 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
             cell: (r) =>
               r.id ? (
                 <Link
-                  className="inline-flex min-h-11 items-center font-medium text-primary underline md:min-h-8"
+                  className="font-medium text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
                   to="/admin/incentives/activities/$id"
                   params={{ id: r.id }}
                 >
@@ -90,9 +105,13 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
             header: "发布状态",
             cell: (r) =>
               r.publishStatus && (
-                <Badge variant={r.publishStatus === "PUBLISHED" ? "success" : "secondary"}>
+                <Tag
+                  variant="filled"
+                  color={r.publishStatus === "PUBLISHED" ? "success" : "default"}
+                  className="m-0!"
+                >
                   {activityLabels[r.publishStatus]}
-                </Badge>
+                </Tag>
               ),
           },
           { header: "开始时间（UTC）", cell: (r) => r.startsAt && formatUtc(r.startsAt) },

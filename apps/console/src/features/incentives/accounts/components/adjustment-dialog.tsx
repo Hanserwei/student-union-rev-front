@@ -1,6 +1,7 @@
+import { LoadingOutlined } from "@ant-design/icons";
 import { isConflictError, isForbiddenError, isUnauthorizedError } from "@student-union/api-client";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@student-union/ui";
 import { useStore } from "@tanstack/react-form";
+import { Alert, Button, Modal, Typography } from "antd";
 import { type ReactElement, useRef, useState } from "react";
 import type { z } from "zod";
 import { useEditorForm } from "../../../../lib/forms/editor-form";
@@ -69,98 +70,122 @@ export function AdjustmentDialog({
   });
   const previousAttempt = key === lastSentKey;
   const busy = useStore(form.store, (s) => s.isSubmitting);
+
   return (
-    <Dialog
+    <Modal
       open
-      onOpenChange={(open) => {
-        if (!open && !busy) onClose();
+      title="人工调账"
+      width={540}
+      destroyOnHidden
+      closable={!busy}
+      keyboard={!busy}
+      mask={{ closable: false }}
+      footer={null}
+      onCancel={() => {
+        if (!busy) onClose();
       }}
     >
-      <DialogContent>
-        <DialogTitle className="text-lg font-semibold">人工调账</DialogTitle>
-        <DialogDescription className="break-all text-sm text-muted-foreground">
-          目标会员 {userId}
-        </DialogDescription>
-        <form
-          noValidate
-          className="grid gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!busy) void form.handleSubmit();
-          }}
-        >
-          <fieldset disabled={busy} className="grid gap-3">
-            <div className="grid grid-cols-2 gap-3">
-              <form.AppField name="kind">
-                {(f) => (
-                  <f.SelectControl
-                    label="账本"
-                    options={[
-                      { value: "POINTS", label: "积分" },
-                      { value: "REPUTATION", label: "信誉" },
-                    ]}
-                  />
-                )}
-              </form.AppField>
-              <form.AppField name="direction">
-                {(f) => (
-                  <f.SelectControl
-                    label="方向"
-                    options={[
-                      { value: "CREDIT", label: "调增" },
-                      { value: "DEBIT", label: "调减" },
-                    ]}
-                  />
-                )}
-              </form.AppField>
-            </div>
-            <form.Subscribe selector={(s) => s.values.kind}>
-              {(kind) => (
-                <p className="text-xs text-muted-foreground">
-                  {kind === "POINTS"
-                    ? "积分调减仅扣可用余额，冻结额保持原值。"
-                    : "人工调整信誉不会触发里程碑积分奖励。"}
-                </p>
+      <Typography.Paragraph type="secondary" className="mb-3! break-all">
+        目标会员 {userId}
+      </Typography.Paragraph>
+      <form
+        noValidate
+        className="grid gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!busy) void form.handleSubmit();
+        }}
+      >
+        <fieldset disabled={busy} className="m-0 grid gap-3 border-0 p-0">
+          <div className="grid grid-cols-2 gap-3">
+            <form.AppField name="kind">
+              {(f) => (
+                <f.SelectControl
+                  label="账本"
+                  options={[
+                    { value: "POINTS", label: "积分" },
+                    { value: "REPUTATION", label: "信誉" },
+                  ]}
+                />
               )}
-            </form.Subscribe>
-            <form.AppField name="amount">
-              {(f) => <f.TextControl label="调账数额" type="number" step={1} />}
             </form.AppField>
-            <form.AppField name="reason">
-              {(f) => <f.TextControl label="操作理由" multiline />}
+            <form.AppField name="direction">
+              {(f) => (
+                <f.SelectControl
+                  label="方向"
+                  options={[
+                    { value: "CREDIT", label: "调增" },
+                    { value: "DEBIT", label: "调减" },
+                  ]}
+                />
+              )}
             </form.AppField>
-            <p className="text-xs text-muted-foreground">
-              请填写 1–500 字。理由含凭据或联系方式等敏感内容时，服务端将整条隐去。
-            </p>
-          </fieldset>
-          <label className="grid gap-1 rounded-md bg-muted p-2 text-xs">
-            幂等键
-            <output className="break-all font-mono">{key}</output>
-          </label>
-          {lastSentKey && !replaying && (
-            <p className="text-sm text-muted-foreground">
-              已更改资金指令。请先核对上一笔流水，再确认这笔调账。
-            </p>
-          )}
-          {previousAttempt && <ProblemNotice error={error} />}
-          {previousAttempt && isConflictError(error) && (
-            <p className="text-sm">如该键已用于另一笔调账，请先核对流水，再新建一笔调账。</p>
-          )}
-          <div className="flex flex-wrap justify-end gap-2">
-            {Boolean(error) && (
-              <Button variant="ghost" type="button" disabled={busy} onClick={onNew}>
-                新建一笔调账
-              </Button>
-            )}
-            <Button variant="outline" type="button" disabled={busy} onClick={onClose}>
-              取消
-            </Button>
-            <Button type="submit" disabled={busy}>
-              {busy ? "提交中…" : replaying ? "重试调账" : "确认调账"}
-            </Button>
           </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+          <form.Subscribe selector={(s) => s.values.kind}>
+            {(kind) => (
+              <Typography.Text type="secondary" className="text-xs">
+                {kind === "POINTS"
+                  ? "积分调减仅扣可用余额，冻结额保持原值。"
+                  : "人工调整信誉不会触发里程碑积分奖励。"}
+              </Typography.Text>
+            )}
+          </form.Subscribe>
+          <form.AppField name="amount">
+            {(f) => <f.TextControl label="调账数额" type="number" step={1} />}
+          </form.AppField>
+          <form.AppField name="reason">
+            {(f) => <f.TextControl label="操作理由" multiline />}
+          </form.AppField>
+          <Typography.Text type="secondary" className="text-xs">
+            请填写 1–500 字。理由含凭据或联系方式等敏感内容时，服务端将整条隐去。
+          </Typography.Text>
+        </fieldset>
+        {/* 幂等键必须在失败重试期间保持稳定，通过 label 显式关联 output 供操作员核对与无障碍读取。 */}
+        <label className="grid gap-1 rounded-md bg-[var(--ant-color-fill-quaternary)] px-3 py-2 text-xs text-[var(--ant-color-text-secondary)]">
+          幂等键
+          <output aria-label="幂等键" className="break-all font-mono text-[var(--ant-color-text)]">
+            {key}
+          </output>
+        </label>
+        {lastSentKey && !replaying && (
+          <Alert
+            type="info"
+            showIcon
+            title="已更改资金指令。请先核对上一笔流水，再确认这笔调账。"
+          />
+        )}
+        {previousAttempt && <ProblemNotice error={error} />}
+        {previousAttempt && isConflictError(error) && (
+          <Typography.Paragraph className="mb-0! text-sm">
+            如该键已用于另一笔调账，请先核对流水，再新建一笔调账。
+          </Typography.Paragraph>
+        )}
+        <div className="flex flex-wrap justify-end gap-2 border-t border-[var(--ant-color-border-secondary)] pt-3">
+          {Boolean(error) && (
+            <Button
+              type="text"
+              htmlType="button"
+              autoInsertSpace={false}
+              disabled={busy}
+              onClick={onNew}
+            >
+              新建一笔调账
+            </Button>
+          )}
+          <Button htmlType="button" autoInsertSpace={false} disabled={busy} onClick={onClose}>
+            取消
+          </Button>
+          <Button
+            type="primary"
+            htmlType="submit"
+            autoInsertSpace={false}
+            {...(busy ? { icon: <LoadingOutlined spin aria-hidden="true" /> } : {})}
+            disabled={busy}
+          >
+            {busy ? "提交中…" : replaying ? "重试调账" : "确认调账"}
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }

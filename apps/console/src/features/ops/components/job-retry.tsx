@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Typography } from "antd";
 import { type ReactElement, useEffect, useState } from "react";
 import { ReasonDialog } from "../../../lib/reason-dialog";
 import { refreshOperations } from "../api/invalidate";
@@ -11,6 +12,7 @@ function unavailable(job: MediaJob, now: number): string | undefined {
   if (!(Date.parse(job.retentionExpiresAt ?? "") > now)) return "已超过有效保留期";
   return undefined;
 }
+
 export function JobRetry({ job }: { job: MediaJob }): ReactElement {
   const cache = useQueryClient();
   const [now, setNow] = useState(Date.now);
@@ -26,6 +28,7 @@ export function JobRetry({ job }: { job: MediaJob }): ReactElement {
     return () => window.clearTimeout(timer);
   }, [job.status, job.purgedAt, job.retentionExpiresAt, now]);
   const issue = unavailable(job, now);
+
   return (
     <div className="grid justify-items-start gap-1">
       <ReasonDialog
@@ -35,13 +38,17 @@ export function JobRetry({ job }: { job: MediaJob }): ReactElement {
         disabled={Boolean(issue)}
         onRefresh={() => void refreshOperations(cache, mediaKey)}
         onConfirm={async (reason) => {
-          const issue = unavailable(job, Date.now());
-          if (issue || !job.jobId) throw new Error(issue ?? "缺少任务 ID");
+          const currentIssue = unavailable(job, Date.now());
+          if (currentIssue || !job.jobId) throw new Error(currentIssue ?? "缺少任务 ID");
           await retryJob(job.jobId, reason);
           await refreshOperations(cache, mediaKey);
         }}
       />
-      {issue && <span className="text-xs text-muted-foreground">{issue}</span>}
+      {issue && (
+        <Typography.Text type="secondary" className="text-xs">
+          {issue}
+        </Typography.Text>
+      )}
     </div>
   );
 }

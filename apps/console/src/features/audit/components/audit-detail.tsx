@@ -1,11 +1,5 @@
-import {
-  Button,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerTitle,
-} from "@student-union/ui";
-import type { ReactElement } from "react";
+import { Button, Drawer, Typography } from "antd";
+import { type ReactElement, useId } from "react";
 import type { AuditRecord } from "../api/audit-logs";
 
 function formatDetail(value: unknown): string {
@@ -20,20 +14,42 @@ function formatDetail(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
-export function AuditDetail({ record }: { record: AuditRecord }): ReactElement {
+interface AuditDetailProps {
+  record: AuditRecord | undefined;
+  onClose: () => void;
+}
+
+export function AuditDetail({ record, onClose }: AuditDetailProps): ReactElement {
+  const titleId = useId();
+
   return (
-    <DrawerContent>
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        <DrawerTitle className="text-base font-semibold">审计详情</DrawerTitle>
-        <DrawerClose render={<Button size="sm" variant="outline" />}>关闭</DrawerClose>
-      </div>
-      <DrawerDescription className="text-sm text-muted-foreground wrap-anywhere">
-        {record.module ?? "未知模块"} / {record.action ?? "未知动作"} ·{" "}
-        {record.targetId ?? "未记录目标"}
-      </DrawerDescription>
-      <pre className="min-w-0 overflow-auto rounded-lg bg-muted p-3 font-mono text-sm whitespace-pre-wrap wrap-anywhere">
-        {formatDetail(record.detailJson)}
-      </pre>
-    </DrawerContent>
+    <Drawer
+      open={Boolean(record)}
+      placement="right"
+      size="large"
+      destroyOnHidden
+      title={<span id={titleId}>审计详情</span>}
+      aria-labelledby={titleId}
+      closable={false}
+      extra={
+        <Button size="small" autoInsertSpace={false} onClick={onClose}>
+          关闭
+        </Button>
+      }
+      onClose={onClose}
+    >
+      {record && (
+        <div className="grid min-w-0 gap-3">
+          <Typography.Text type="secondary" className="wrap-anywhere text-sm">
+            {record.module ?? "未知模块"} / {record.action ?? "未知动作"} ·{" "}
+            {record.targetId ?? "未记录目标"}
+          </Typography.Text>
+          {/* 以纯文本节点渲染详情内容（含旧版非 JSON 文本），严禁使用 dangerouslySetInnerHTML。 */}
+          <pre className="m-0 min-w-0 overflow-auto rounded-lg bg-[var(--ant-color-fill-quaternary)] p-3 font-mono text-sm whitespace-pre-wrap wrap-anywhere">
+            {formatDetail(record.detailJson)}
+          </pre>
+        </div>
+      )}
+    </Drawer>
   );
 }

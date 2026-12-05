@@ -1,7 +1,8 @@
+import { PlusOutlined } from "@ant-design/icons";
 import { formatLocal, formatUtc } from "@student-union/domain";
-import { Badge, Button, Tooltip } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { Button, Tag, Tooltip, Typography } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
@@ -13,20 +14,29 @@ import { AuctionFilters } from "./auction-filters";
 import { AuctionStats } from "./auction-stats";
 
 const route = getRouteApi("/admin/auctions/");
+
 export function AuctionListPage(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const list = useQuery(auctionsOptions(search));
   const rows = list.data?.items ?? [];
   const now = useAuctionClock(
     rows.map((r) => r.effectiveEndsAt),
     list.data?.serverOffset ?? 0,
   );
+
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">竞拍场次</h1>
-        <Button nativeButton={false} render={<Link to="/admin/auctions/new" />}>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Typography.Title level={3} className="m-0!">
+          竞拍场次
+        </Typography.Title>
+        <Button
+          type="primary"
+          autoInsertSpace={false}
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => void navigate({ to: "/admin/auctions/new" })}
+        >
           新建场次
         </Button>
       </header>
@@ -56,7 +66,7 @@ export function AuctionListPage(): ReactElement {
             cell: (r) =>
               r.auctionId ? (
                 <Link
-                  className="font-medium text-primary underline"
+                  className="font-medium text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
                   to="/admin/auctions/$auctionId"
                   params={{ auctionId: r.auctionId }}
                 >
@@ -70,7 +80,9 @@ export function AuctionListPage(): ReactElement {
             header: "状态",
             cell: (r) =>
               r.status === "ACTIVE" && Date.parse(r.effectiveEndsAt ?? "") <= now ? (
-                <Badge variant="warning">到期待交割</Badge>
+                <Tag variant="filled" color="warning" className="m-0!">
+                  到期待交割
+                </Tag>
               ) : (
                 <StatusBadge labels={statusLabels} value={r.status} />
               ),
@@ -80,17 +92,10 @@ export function AuctionListPage(): ReactElement {
             header: "实际截止",
             cell: (r) =>
               r.effectiveEndsAt && (
-                <Tooltip
-                  trigger={
-                    <button
-                      type="button"
-                      className="rounded-sm whitespace-nowrap decoration-dotted underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <time dateTime={r.effectiveEndsAt}>{formatLocal(r.effectiveEndsAt)}</time>
-                    </button>
-                  }
-                >
-                  {formatUtc(r.effectiveEndsAt)} UTC
+                <Tooltip title={`${formatUtc(r.effectiveEndsAt)} UTC`}>
+                  <span className="cursor-help whitespace-nowrap underline decoration-dotted underline-offset-4">
+                    <time dateTime={r.effectiveEndsAt}>{formatLocal(r.effectiveEndsAt)}</time>
+                  </span>
                 </Tooltip>
               ),
           },

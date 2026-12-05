@@ -1,6 +1,7 @@
 import { formatLocal } from "@student-union/domain";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { Typography } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
@@ -10,13 +11,17 @@ import { qualificationSearch } from "../schemas/search";
 import { QualificationFilters } from "./qualification-filters";
 
 const route = getRouteApi("/admin/auctions/qualifications");
+
 export function QualificationsPage(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const query = useQuery(qualificationOptions(search));
+
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <h1 className="text-xl font-semibold">中标资格台账</h1>
+      <Typography.Title level={3} className="m-0!">
+        中标资格台账
+      </Typography.Title>
       <QualificationFilters
         key={JSON.stringify(search)}
         search={search}
@@ -45,7 +50,7 @@ export function QualificationsPage(): ReactElement {
             cell: (r) =>
               r.auctionId && (
                 <Link
-                  className="text-primary underline"
+                  className="text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
                   to="/admin/auctions/$auctionId"
                   params={{ auctionId: r.auctionId }}
                 >

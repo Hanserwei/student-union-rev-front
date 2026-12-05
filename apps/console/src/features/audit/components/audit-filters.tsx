@@ -1,4 +1,4 @@
-import { Button } from "@student-union/ui";
+import { Button } from "antd";
 import type { ReactElement } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { useEditorForm } from "../../../lib/forms/editor-form";
@@ -28,6 +28,7 @@ export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElem
     validators: { onSubmit: auditFilterSchema(search) },
     onSubmit: ({ value }) => onChange(applyAuditFilters(value, search)),
   });
+
   return (
     <form
       aria-label="筛选审计日志"
@@ -55,8 +56,9 @@ export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElem
       </form.AppField>
       <div className="col-span-full flex flex-wrap justify-end gap-2">
         <Button
-          type="button"
-          variant="ghost"
+          type="text"
+          htmlType="button"
+          autoInsertSpace={false}
           onClick={() => {
             form.reset(auditFilterValues({}));
             onChange({});
@@ -64,7 +66,9 @@ export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElem
         >
           清空筛选
         </Button>
-        <Button type="submit">筛选</Button>
+        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+          筛选
+        </Button>
       </div>
     </form>
   );

@@ -1,11 +1,12 @@
 import type { components } from "@student-union/api-client";
 import { formatUtc } from "@student-union/domain";
-import { Badge, Button, DatePicker } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Alert, Button, Card, Form, Space, Statistic, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
+import { ConsoleDatePicker } from "../../../lib/date-picker";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
 import { previousUtcDay, type RankingSearch, rankingSearch } from "../schemas/search";
 import { ConfirmAction } from "./confirm-action";
@@ -15,66 +16,100 @@ interface Props {
   search: RankingSearch;
   onSearch: (next: RankingSearch) => void;
 }
+
 export function RankingsPage({ search, onSearch }: Props): ReactElement {
-  const query = useQuery(rankingOptions(search)),
-    client = useQueryClient();
+  const query = useQuery(rankingOptions(search));
+  const client = useQueryClient();
   const [dialog, setDialog] = useState<"sample" | "settle">();
   const [receipt, setReceipt] = useState<components["schemas"]["RankingSettlement"]>();
   const [sampledDay, setSampledDay] = useState("");
+  // 日榜按 UTC 自然日结算，仅已结束的 UTC 统计日允许手动补结。
   const past = search.statDate < formatUtc(Date.now(), "yyyy-MM-dd");
   const close = () => setDialog(undefined);
   const eligible = query.data && !query.error && !query.data.settled && past;
+
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">发言日榜</h1>
-        <Button variant="outline" onClick={() => setDialog("sample")}>
+        <Typography.Title level={3} className="m-0!">
+          发言日榜
+        </Typography.Title>
+        <Button autoInsertSpace={false} onClick={() => setDialog("sample")}>
           补录 Telegram 发言采样
         </Button>
       </header>
-      <div className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4">
-        <div className="grid gap-1 text-sm font-medium">
-          <label htmlFor="ranking-stat-date">统计日期（UTC 自然日）</label>
-          <DatePicker
-            id="ranking-stat-date"
-            commitOnBlur
-            timeZone="UTC"
-            value={search.statDate}
-            onValueChange={(value) => {
-              close();
-              onSearch({ ...search, statDate: value || previousUtcDay(), page: 0 });
-            }}
-          />
+      <Card size="small">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <Form.Item
+            layout="vertical"
+            label="统计日期（UTC 自然日）"
+            htmlFor="ranking-stat-date"
+            className="mb-0! w-56"
+          >
+            <ConsoleDatePicker
+              id="ranking-stat-date"
+              dateOnly
+              commitOnBlur
+              timeZone="UTC"
+              value={search.statDate}
+              onValueChange={(value) => {
+                close();
+                onSearch({ ...search, statDate: value || previousUtcDay(), page: 0 });
+              }}
+            />
+          </Form.Item>
+          {query.data && !query.error && (
+            <Space size={24} wrap align="center">
+              <Statistic
+                title="参榜人数"
+                value={query.data.participantCount}
+                formatter={(raw) => String(raw)}
+                classNames={{ content: "tabular-nums" }}
+              />
+              <Space size={8} wrap align="center">
+                <Tag
+                  variant="filled"
+                  color={query.data.settled ? "success" : "warning"}
+                  className="m-0!"
+                >
+                  {query.data.settled ? "已结算" : "未结算"}
+                </Tag>
+                {query.data.settledAt && (
+                  <Typography.Text type="secondary" className="text-sm tabular-nums">
+                    {formatUtc(query.data.settledAt)} UTC
+                  </Typography.Text>
+                )}
+              </Space>
+              {eligible && (
+                <Button type="primary" autoInsertSpace={false} onClick={() => setDialog("settle")}>
+                  手动补结
+                </Button>
+              )}
+              {!past && !query.data.settled && (
+                <Typography.Text type="secondary" className="text-sm">
+                  UTC 统计日结束后可补结。
+                </Typography.Text>
+              )}
+            </Space>
+          )}
         </div>
-        {query.data && !query.error && (
-          <div className="flex flex-wrap items-center gap-4 text-sm">
-            <span>
-              参榜人数 <strong>{query.data.participantCount}</strong>
-            </span>
-            <span>
-              <Badge variant={query.data.settled ? "success" : "warning"}>
-                {query.data.settled ? "已结算" : "未结算"}
-              </Badge>
-              {query.data.settledAt && ` · ${formatUtc(query.data.settledAt)} UTC`}
-            </span>
-            {eligible && <Button onClick={() => setDialog("settle")}>手动补结</Button>}
-            {!past && !query.data.settled && (
-              <span className="text-muted-foreground">UTC 统计日结束后可补结。</span>
-            )}
-          </div>
-        )}
-      </div>
+      </Card>
       {receipt && receipt.statDate === search.statDate && (
-        <p role="status" className="rounded-md border bg-card p-3 text-sm">
-          {receipt.alreadySettled ? "该日已结算，沿用首次结算结果。" : "补结完成。"} 结算人数{" "}
-          {receipt.settledCount}
-          {receipt.settledAt && ` · 首次结算时间 ${formatUtc(receipt.settledAt)} UTC`}
-        </p>
+        <Alert
+          role="status"
+          type="success"
+          showIcon
+          title={
+            <>
+              {receipt.alreadySettled ? "该日已结算，沿用首次结算结果。" : "补结完成。"} 结算人数{" "}
+              {receipt.settledCount}
+              {receipt.settledAt && ` · 首次结算时间 ${formatUtc(receipt.settledAt)} UTC`}
+            </>
+          }
+        />
       )}
       {sampledDay && (
-        <p role="status" className="text-sm text-muted-foreground">
-          已提交 {sampledDay} 的发言采样。
-        </p>
+        <Alert role="status" type="info" showIcon title={`已提交 ${sampledDay} 的发言采样。`} />
       )}
       <DataTable
         rows={query.data?.rankings?.items ?? []}
@@ -97,7 +132,7 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
             cell: (r) =>
               r.userId && (
                 <Link
-                  className="text-primary underline"
+                  className="text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
                   to="/admin/users/$userId"
                   params={{ userId: r.userId }}
                 >

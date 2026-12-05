@@ -1,4 +1,4 @@
-import { Card } from "@student-union/ui";
+import { Card, Col, Row, Statistic } from "antd";
 import type { ReactElement } from "react";
 
 interface Metric {
@@ -6,19 +6,32 @@ interface Metric {
   value: number;
   highlight?: boolean;
 }
-export function StatsGrid({ metrics }: { metrics: readonly Metric[] }): ReactElement {
+
+export function StatsGrid({
+  metrics,
+  loading = false,
+}: {
+  metrics: readonly Metric[];
+  loading?: boolean;
+}): ReactElement {
   return (
-    <dl className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
+    <Row gutter={[12, 12]}>
       {metrics.map(({ label, value, highlight }) => (
-        <Card key={label}>
-          <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd
-            className={`text-lg font-semibold tabular-nums ${highlight && value > 0 ? "text-destructive" : ""}`}
-          >
-            {value}
-          </dd>
-        </Card>
+        <Col key={label} xs={12} md={8} xl={4}>
+          <Card size="small">
+            <Statistic
+              title={label}
+              value={value}
+              loading={loading}
+              formatter={(raw) => String(raw)}
+              classNames={{ content: "tabular-nums" }}
+              {...(highlight && value > 0
+                ? { styles: { content: { color: "var(--ant-color-error)" } } }
+                : {})}
+            />
+          </Card>
+        </Col>
       ))}
-    </dl>
+    </Row>
   );
 }

@@ -1,4 +1,5 @@
 import { useStore } from "@tanstack/react-form";
+import { Typography } from "antd";
 import type { ReactElement } from "react";
 import type { z } from "zod";
 import { EditorDialog } from "../../../lib/forms/editor-dialog";
@@ -14,6 +15,7 @@ interface Props {
   onClose: () => void;
   onRefresh: () => Promise<void>;
 }
+
 export function BadgeEditor({ code, row, ladder, onClose, onRefresh }: Props): ReactElement {
   const schema = badgeSchema(row.tierLevel, ladder);
   const { submit, error } = useEditorSave<z.input<typeof schema>>(async (v) => {
@@ -38,6 +40,7 @@ export function BadgeEditor({ code, row, ladder, onClose, onRefresh }: Props): R
     validators: { onSubmit: schema },
     onSubmit: submit,
   });
+
   return (
     <EditorDialog
       title={`编辑第 ${row.tierLevel} 级徽章`}
@@ -47,7 +50,9 @@ export function BadgeEditor({ code, row, ladder, onClose, onRefresh }: Props): R
       onSave={() => form.handleSubmit()}
       onRefresh={onRefresh}
     >
-      <p className="text-sm text-muted-foreground">{thresholdHint}。</p>
+      <Typography.Paragraph type="secondary" className="mb-0!">
+        {thresholdHint}。
+      </Typography.Paragraph>
       <form.AppField name="name">{(f) => <f.TextControl label="徽章名称" />}</form.AppField>
       <form.AppField name="description">
         {(f) => <f.TextControl label="徽章说明" multiline />}

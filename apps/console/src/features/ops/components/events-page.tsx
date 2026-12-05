@@ -1,7 +1,7 @@
 import { formatUtc } from "@student-union/domain";
-import { Card } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Card, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
@@ -12,22 +12,43 @@ import { EventResubmit } from "./event-resubmit";
 import { EventStats } from "./event-stats";
 
 const route = getRouteApi("/admin/ops/events");
+
+const eventStatusColor = (status: string | undefined): string => {
+  switch (status) {
+    case "FAILED":
+      return "error";
+    case "PROCESSING":
+      return "processing";
+    case "RESUBMITTED":
+      return "warning";
+    case "COMPLETED":
+      return "success";
+    default:
+      return "default";
+  }
+};
+
 export function EventsPage(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const query = useQuery(publicationOptions(search));
   const { page = 0, size = 20 } = search;
+
   return (
     <div className="grid min-w-0 gap-4 tabular-nums">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">事件投递运维</h1>
+        <Typography.Title level={3} className="m-0!">
+          事件投递运维
+        </Typography.Title>
         <EventBatch />
       </header>
       <EventStats />
-      <Card>
+      <Card size="small">
         <EventFilters key={JSON.stringify(search)} />
       </Card>
-      <h2 className="font-semibold">未完成投递</h2>
+      <Typography.Title level={5} className="m-0!">
+        未完成投递
+      </Typography.Title>
       <DataTable<EventRecord>
         rows={query.data?.items ?? []}
         rowKey={(r) => r.id ?? [r.publicationDate, r.eventType, r.listenerId].join("/")}
@@ -40,7 +61,8 @@ export function EventsPage(): ReactElement {
           page,
           size,
           totalPages: catalogPageCount(query.data?.totalElements ?? 0, size),
-          onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+          onChange: (nextPage, nextSize) =>
+            void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
         }}
         columns={[
           {
@@ -53,9 +75,9 @@ export function EventsPage(): ReactElement {
           {
             header: "状态",
             cell: (r) => (
-              <span className={r.status === "FAILED" ? "text-destructive" : undefined}>
+              <Tag variant="filled" color={eventStatusColor(r.status)} className="m-0!">
                 {r.status ?? "未知"}
-              </span>
+              </Tag>
             ),
           },
           { header: "投递尝试次数", cell: (r) => r.completionAttempts },

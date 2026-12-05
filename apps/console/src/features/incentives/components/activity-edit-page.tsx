@@ -1,26 +1,29 @@
-import { Skeleton } from "@student-union/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Card, Skeleton, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { activityOptions, configKey } from "../api/config";
 import { ActivityEditor } from "./activity-editor";
 
 export function ActivityEditPage({ id }: { id?: string }): ReactElement {
-  const query = useQuery(activityOptions(id ?? "")),
-    client = useQueryClient(),
-    navigate = useNavigate();
+  const query = useQuery(activityOptions(id ?? ""));
+  const client = useQueryClient();
+  const navigate = useNavigate();
   const [generation, setGeneration] = useState(0);
   const saved = async () => {
     await client.invalidateQueries({ queryKey: configKey, refetchType: "none" });
     await navigate({ to: "/admin/incentives/activities", search: {} });
   };
+
   return (
     <section className="grid min-w-0 gap-4">
       <header className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">{id ? "编辑活动" : "新建活动"}</h1>
+        <Typography.Title level={3} className="m-0!">
+          {id ? "编辑活动" : "新建活动"}
+        </Typography.Title>
         <Link
-          className="inline-flex min-h-11 items-center text-sm text-primary underline md:min-h-8"
+          className="text-sm text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
           to="/admin/incentives/activities"
           search={{}}
         >
@@ -41,7 +44,9 @@ export function ActivityEditPage({ id }: { id?: string }): ReactElement {
           }}
         />
       ) : (
-        <Skeleton className="h-96" />
+        <Card size="small">
+          <Skeleton active paragraph={{ rows: 8 }} />
+        </Card>
       )}
     </section>
   );

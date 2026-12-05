@@ -1,5 +1,5 @@
-import { Button } from "@student-union/ui";
 import { getRouteApi } from "@tanstack/react-router";
+import { Button } from "antd";
 import type { ReactElement } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { useEditorForm } from "../../../lib/forms/editor-form";
@@ -13,6 +13,7 @@ import {
 } from "../schemas/search";
 
 const route = getRouteApi("/admin/ops/media");
+
 export function MediaFilters(): ReactElement {
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -33,6 +34,7 @@ export function MediaFilters(): ReactElement {
       });
     },
   });
+
   return (
     <form
       className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4"
@@ -97,8 +99,9 @@ export function MediaFilters(): ReactElement {
       )}
       <div className="flex flex-wrap justify-end gap-2">
         <Button
-          type="button"
-          variant="ghost"
+          type="text"
+          htmlType="button"
+          autoInsertSpace={false}
           onClick={() => {
             form.reset(mediaFilterValues({}));
             void navigate({ search: { tab: search.tab } });
@@ -106,7 +109,9 @@ export function MediaFilters(): ReactElement {
         >
           清空筛选
         </Button>
-        <Button type="submit">筛选</Button>
+        <Button type="primary" htmlType="submit" autoInsertSpace={false}>
+          筛选
+        </Button>
       </div>
     </form>
   );

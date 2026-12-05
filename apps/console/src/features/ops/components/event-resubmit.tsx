@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Typography } from "antd";
 import type { ReactElement } from "react";
 import { ReasonDialog } from "../../../lib/reason-dialog";
 import { type EventRecord, eventKey, resubmitEvent } from "../api/events";
@@ -18,9 +19,11 @@ function resubmitIssue(row: EventRecord): string | undefined {
       return "当前状态无法重投";
   }
 }
+
 export function EventResubmit({ row }: { row: EventRecord }): ReactElement {
   const cache = useQueryClient();
   const issue = resubmitIssue(row);
+
   return (
     <div className="grid justify-items-start gap-1">
       <ReasonDialog
@@ -35,7 +38,11 @@ export function EventResubmit({ row }: { row: EventRecord }): ReactElement {
           await refreshOperations(cache, eventKey);
         }}
       />
-      {issue && <span className="text-xs text-muted-foreground">{issue}</span>}
+      {issue && (
+        <Typography.Text type="secondary" className="text-xs">
+          {issue}
+        </Typography.Text>
+      )}
     </div>
   );
 }

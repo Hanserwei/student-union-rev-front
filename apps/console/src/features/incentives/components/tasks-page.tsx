@@ -1,5 +1,6 @@
-import { Badge, Button } from "@student-union/ui";
+import { PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Alert, Button, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { RowActions } from "../../../lib/row-actions";
@@ -10,11 +11,12 @@ import { TaskEditor } from "./task-editor";
 import { TaskProgressDialog } from "./task-progress-dialog";
 
 type Selection = { kind: "new" } | { kind: "edit" | "status" | "progress"; id: string; task: Task };
+
 export function TasksPage(): ReactElement {
-  const list = useQuery(tasksOptions),
-    client = useQueryClient();
-  const [selection, setSelection] = useState<Selection>(),
-    [receipt, setReceipt] = useState("");
+  const list = useQuery(tasksOptions);
+  const client = useQueryClient();
+  const [selection, setSelection] = useState<Selection>();
+  const [receipt, setReceipt] = useState("");
   const close = () => setSelection(undefined);
   const refresh = async () => {
     await client.invalidateQueries({ queryKey: configKey });
@@ -23,17 +25,23 @@ export function TasksPage(): ReactElement {
   const select = (kind: "edit" | "status" | "progress", task: Task) => {
     if (task.id) setSelection({ kind, id: task.id, task });
   };
+
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
       <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">任务规则</h1>
-        <Button onClick={() => setSelection({ kind: "new" })}>新建任务</Button>
+        <Typography.Title level={3} className="m-0!">
+          任务规则
+        </Typography.Title>
+        <Button
+          type="primary"
+          autoInsertSpace={false}
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => setSelection({ kind: "new" })}
+        >
+          新建任务
+        </Button>
       </header>
-      {receipt && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {receipt}
-        </p>
-      )}
+      {receipt && <Alert role="status" type="success" showIcon title={receipt} />}
       <DataTable
         rows={list.data ?? []}
         rowKey={(r) => r.id ?? r.code ?? r.sortOrder}
@@ -47,7 +55,9 @@ export function TasksPage(): ReactElement {
             cell: (r) => (
               <div className="grid">
                 <strong>{r.title}</strong>
-                <span className="font-mono text-xs text-muted-foreground">{r.code}</span>
+                <Typography.Text type="secondary" className="font-mono text-xs">
+                  {r.code}
+                </Typography.Text>
               </div>
             ),
           },
@@ -58,19 +68,19 @@ export function TasksPage(): ReactElement {
           {
             header: "状态",
             cell: (r) => (
-              <Badge variant={r.enabled ? "success" : "secondary"}>
+              <Tag variant="filled" color={r.enabled ? "success" : "default"} className="m-0!">
                 {r.enabled ? "已启用" : "已停用"}
-              </Badge>
+              </Tag>
             ),
           },
           { header: "版本", cell: (r) => r.version },
           {
             header: "操作",
             cell: (r) => (
-              <div className="flex items-center gap-1">
+              <Space size={4}>
                 <Button
-                  size="sm"
-                  variant="outline"
+                  size="small"
+                  autoInsertSpace={false}
                   disabled={!r.id}
                   onClick={() => select("edit", r)}
                 >
@@ -89,7 +99,7 @@ export function TasksPage(): ReactElement {
                     },
                   ]}
                 />
-              </div>
+              </Space>
             ),
           },
         ]}
@@ -102,6 +112,7 @@ export function TasksPage(): ReactElement {
         <TaskProgressDialog
           taskId={selection.id}
           title={selection.task.title ?? selection.id}
+          targetValue={selection.task.targetValue}
           onClose={close}
           onSaved={() => {
             setReceipt(`已提交「${selection.task.title ?? selection.id}」会员累计进度。`);

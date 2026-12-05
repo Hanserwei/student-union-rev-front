@@ -1,7 +1,7 @@
 import type { components } from "@student-union/api-client";
-import { Button } from "@student-union/ui";
 import { useStore } from "@tanstack/react-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Alert, Button, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import type { z } from "zod";
 import { EditorDialog } from "../../../lib/forms/editor-dialog";
@@ -14,6 +14,7 @@ import { batchFormSchema } from "../schemas/maintenance";
 
 type BatchRequest = components["schemas"]["FailedResubmissionRequest"];
 type BatchResult = components["schemas"]["FailedResubmissionResult"];
+
 export function EventBatch(): ReactElement {
   const cache = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -26,10 +27,11 @@ export function EventBatch(): ReactElement {
       await refreshOperations(cache, eventKey);
     },
   });
+
   return (
     <div className="grid justify-items-start gap-2">
       <Button
-        variant="outline"
+        autoInsertSpace={false}
         disabled={batch.isPending}
         onClick={() => {
           batch.reset();
@@ -39,23 +41,31 @@ export function EventBatch(): ReactElement {
         批量重投失败事件
       </Button>
       {lastBatch && (
-        <div className="grid justify-items-start gap-2 rounded-md border bg-card p-3 text-sm tabular-nums">
-          <p role="status">
-            本批匹配 {lastBatch.receipt.matchedCount} 条，实际接受重投{" "}
-            {lastBatch.receipt.resubmittedCount} 条。
-            {lastBatch.receipt.hasMore ? "仍有后续候选。" : "已处理到最后一批。"}
-          </p>
-          {lastBatch.receipt.hasMore && (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={batch.isPending}
-              onClick={() => batch.mutate(lastBatch.request)}
-            >
-              继续下一批
-            </Button>
-          )}
-        </div>
+        <Alert
+          role="status"
+          type="success"
+          showIcon
+          className="tabular-nums"
+          title={
+            <>
+              本批匹配 {lastBatch.receipt.matchedCount} 条，实际接受重投{" "}
+              {lastBatch.receipt.resubmittedCount} 条。
+              {lastBatch.receipt.hasMore ? "仍有后续候选。" : "已处理到最后一批。"}
+            </>
+          }
+          action={
+            lastBatch.receipt.hasMore ? (
+              <Button
+                size="small"
+                autoInsertSpace={false}
+                disabled={batch.isPending}
+                onClick={() => batch.mutate(lastBatch.request)}
+              >
+                继续下一批
+              </Button>
+            ) : undefined
+          }
+        />
       )}
       {!open && batch.error && <ProblemNotice error={batch.error} />}
       {open && (
@@ -69,6 +79,7 @@ export function EventBatch(): ReactElement {
     </div>
   );
 }
+
 function BatchDialog({
   onClose,
   send,
@@ -85,6 +96,7 @@ function BatchDialog({
     onSubmit: submit,
   });
   const busy = useStore(form.store, (s) => s.isSubmitting);
+
   return (
     <EditorDialog
       confirmLabel="确认重投"
@@ -94,9 +106,9 @@ function BatchDialog({
       busy={busy}
       error={error}
     >
-      <p className="text-sm text-muted-foreground">
+      <Typography.Paragraph type="secondary" className="mb-0!">
         按发布时间从早到晚重投全站失败事件，单批最多 100 条。
-      </p>
+      </Typography.Paragraph>
       <form.AppField name="olderThanSeconds">
         {(f) => <f.TextControl label="至少已发布秒数（0–86400）" type="number" />}
       </form.AppField>

@@ -1,5 +1,5 @@
-import { Button, Dialog, DialogContent, DialogTitle, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
+import { Button, Modal, Skeleton } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { taskOptions } from "../api/config";
@@ -29,23 +29,19 @@ export function TaskDetailDialog({
       />
     );
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent>
-        <DialogTitle>编辑任务规则</DialogTitle>
+    <Modal open title="编辑任务规则" width={560} destroyOnHidden footer={null} onCancel={onClose}>
+      <div className="mt-3 grid gap-3">
         {query.error ? (
           <ProblemNotice error={query.error} onRetry={() => void query.refetch()} />
         ) : (
-          <Skeleton className="h-52" />
+          <Skeleton active paragraph={{ rows: 5 }} />
         )}
-        <Button variant="outline" onClick={onClose}>
-          关闭
-        </Button>
-      </DialogContent>
-    </Dialog>
+        <div className="flex justify-end">
+          <Button htmlType="button" autoInsertSpace={false} onClick={onClose}>
+            关闭
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }

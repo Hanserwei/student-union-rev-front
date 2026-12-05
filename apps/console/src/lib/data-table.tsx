@@ -7,7 +7,7 @@ import {
   type TableColumnsType,
   type TablePaginationConfig,
 } from "antd";
-import type { ReactElement, ReactNode } from "react";
+import { type ReactElement, type ReactNode, useId } from "react";
 import { ProblemNotice } from "./problem-notice";
 
 export interface TableColumn<T> {
@@ -48,6 +48,9 @@ export function DataTable<T extends object>({
   onReset,
   pagination,
 }: TableProps<T>): ReactElement {
+  // 为分页条数选择器显式提供唯一 id，避免 @rc-component/util 在测试环境下退化为重复的 "test-id"
+  // 从而劫持后续 Modal / Drawer 的 aria-labelledby 解析。
+  const sizeChangerId = useId();
   if (error) return <ProblemNotice error={error} onRetry={onRetry} />;
 
   const tableColumns: TableColumnsType<T> = columns.map((column) => ({
@@ -62,7 +65,7 @@ export function DataTable<T extends object>({
         current: pagination.page + 1,
         pageSize: pagination.size,
         total: Math.max(1, pagination.totalPages) * pagination.size,
-        showSizeChanger: true,
+        showSizeChanger: { id: sizeChangerId },
         pageSizeOptions: Array.from(new Set([10, 20, 50, pagination.size])).sort((a, b) => a - b),
         size: "small",
         showTotal: () => `第 ${pagination.page + 1} / ${Math.max(1, pagination.totalPages)} 页`,

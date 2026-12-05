@@ -1,7 +1,7 @@
 import { formatUtc } from "@student-union/domain";
-import { Badge } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Tag } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
@@ -9,11 +9,13 @@ import { TraceId } from "../../../lib/trace-id";
 import { type AccessEntry, accessOptions } from "../api/media";
 
 const route = getRouteApi("/admin/ops/media");
+
 export function AccessTable(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const query = useQuery(accessOptions(search));
   const { page = 0, size = 20 } = search;
+
   return (
     <DataTable<AccessEntry>
       rows={query.data?.items ?? []}
@@ -27,15 +29,16 @@ export function AccessTable(): ReactElement {
         page,
         size,
         totalPages: catalogPageCount(query.data?.totalElements ?? 0, size),
-        onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+        onChange: (nextPage, nextSize) =>
+          void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
       }}
       columns={[
         {
           header: "访问结果",
           cell: (r) => (
-            <Badge variant={r.granted ? "success" : "destructive"}>
+            <Tag variant="filled" color={r.granted ? "success" : "error"} className="m-0!">
               {r.granted ? "允许" : "拒绝访问"}
-            </Badge>
+            </Tag>
           ),
         },
         {

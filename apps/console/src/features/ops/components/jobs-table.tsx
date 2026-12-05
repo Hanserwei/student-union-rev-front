@@ -1,6 +1,7 @@
 import { formatUtc } from "@student-union/domain";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
@@ -8,11 +9,28 @@ import { jobOptions, type MediaJob } from "../api/media";
 import { JobRetry } from "./job-retry";
 
 const route = getRouteApi("/admin/ops/media");
+
+const jobStatusColor = (status: string | undefined): string => {
+  switch (status) {
+    case "FAILED":
+      return "error";
+    case "PROCESSING":
+      return "processing";
+    case "PENDING":
+      return "warning";
+    case "COMPLETED":
+      return "success";
+    default:
+      return "default";
+  }
+};
+
 export function JobsTable(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const query = useQuery(jobOptions(search));
   const { page = 0, size = 20 } = search;
+
   return (
     <DataTable<MediaJob>
       rows={query.data?.items ?? []}
@@ -26,7 +44,8 @@ export function JobsTable(): ReactElement {
         page,
         size,
         totalPages: catalogPageCount(query.data?.totalElements ?? 0, size),
-        onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+        onChange: (nextPage, nextSize) =>
+          void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
       }}
       columns={[
         {
@@ -34,7 +53,9 @@ export function JobsTable(): ReactElement {
           cell: (r) => (
             <>
               <span className="font-mono text-xs">{r.jobId}</span>
-              <div className="text-xs text-muted-foreground">{r.assetId}</div>
+              <Typography.Text type="secondary" className="block text-xs">
+                {r.assetId}
+              </Typography.Text>
             </>
           ),
         },
@@ -50,9 +71,9 @@ export function JobsTable(): ReactElement {
         {
           header: "状态",
           cell: (r) => (
-            <span className={r.status === "FAILED" ? "font-medium text-destructive" : undefined}>
+            <Tag variant="filled" color={jobStatusColor(r.status)} className="m-0!">
               {r.status ?? "未知"}
-            </span>
+            </Tag>
           ),
         },
         { header: "尝试次数", cell: (r) => `${r.attempts} / ${r.maxAttempts}` },

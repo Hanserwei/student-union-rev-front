@@ -1,6 +1,7 @@
+import { LoadingOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle } from "@student-union/ui";
 import { useMutation } from "@tanstack/react-query";
+import { Alert, Button, Modal, Space, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -13,6 +14,7 @@ interface Props {
   now: number;
   refresh: () => Promise<void>;
 }
+
 export function AuctionActions({ auctionId, detail, now, refresh }: Props): ReactElement {
   const [settleVersion, setSettleVersion] = useState<number | null>(null);
   const [receipt, setReceipt] = useState("");
@@ -28,19 +30,23 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
     },
   });
   const blocked = action.isPending || isConflictError(action.error);
+
   function recover(): void {
     setSettleVersion(null);
     action.reset();
     void refresh();
   }
+
   const reversible = detail.status === "ACTIVE" || detail.status === "SCHEDULED";
   const due = now >= Date.parse(detail.effectiveEndsAt ?? "");
+
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap items-center gap-2">
+      <Space wrap align="center">
         {detail.status === "SCHEDULED" && (
           <Button
-            variant="outline"
+            type="primary"
+            autoInsertSpace={false}
             disabled={blocked || !(now < Date.parse(detail.scheduledEndsAt ?? ""))}
             onClick={() => action.mutate({ kind: "activate", version: detail.version })}
           >
@@ -50,7 +56,8 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
         {detail.status === "ACTIVE" && (
           <>
             <Button
-              variant="outline"
+              type="primary"
+              autoInsertSpace={false}
               disabled={blocked || !due}
               onClick={() => {
                 action.reset();
@@ -59,7 +66,11 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
             >
               手动交割
             </Button>
-            {!due && <span className="text-xs text-muted-foreground">实际截止后可手动交割</span>}
+            {!due && (
+              <Typography.Text type="secondary" className="text-xs">
+                实际截止后可手动交割
+              </Typography.Text>
+            )}
           </>
         )}
         {reversible && (
@@ -77,38 +88,43 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
             onRefresh={() => void refresh()}
           />
         )}
-      </div>
-      {receipt && (
-        <p role="status" className="text-sm font-medium">
-          {receipt}
-        </p>
-      )}
+      </Space>
+      {receipt && <Alert role="status" type="success" showIcon title={receipt} />}
       {settleVersion === null && (
         <ProblemNotice
           error={action.error}
           onRetry={isConflictError(action.error) ? recover : undefined}
         />
       )}
-      <Dialog
+      <Modal
         open={settleVersion !== null}
-        onOpenChange={(open) => {
-          if (!open && !action.isPending) {
+        title="手动交割"
+        destroyOnHidden
+        closable={!action.isPending}
+        keyboard={!action.isPending}
+        mask={{ closable: false }}
+        footer={null}
+        onCancel={() => {
+          if (!action.isPending) {
             setSettleVersion(null);
             action.reset();
           }
         }}
       >
-        <DialogContent>
-          <DialogTitle>手动交割</DialogTitle>
-          <DialogDescription>结算该场次的冻结持仓，并向中标会员发放资格。</DialogDescription>
+        <div className="mt-3 grid gap-3">
+          <Typography.Paragraph type="secondary" className="mb-0!">
+            结算该场次的冻结持仓，并向中标会员发放资格。
+          </Typography.Paragraph>
           <ProblemNotice
             conflictMessage="场次条件已变化。请核对实际截止时间和最新交割状态。"
             error={action.error}
             onRetry={isConflictError(action.error) ? recover : undefined}
           />
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-1">
             <Button
-              variant="ghost"
+              type="text"
+              htmlType="button"
+              autoInsertSpace={false}
               disabled={action.isPending}
               onClick={() => {
                 setSettleVersion(null);
@@ -118,6 +134,10 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
               返回
             </Button>
             <Button
+              type="primary"
+              htmlType="button"
+              autoInsertSpace={false}
+              {...(action.isPending ? { icon: <LoadingOutlined spin aria-hidden="true" /> } : {})}
               disabled={blocked}
               onClick={() => {
                 if (settleVersion !== null)
@@ -127,8 +147,8 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
               确认交割
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      </Modal>
     </div>
   );
 }
