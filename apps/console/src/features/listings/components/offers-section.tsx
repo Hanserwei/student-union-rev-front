@@ -1,5 +1,5 @@
-import { Badge } from "@student-union/ui";
-import { BadgeDollarSign } from "lucide-react";
+import { DollarOutlined } from "@ant-design/icons";
+import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { RepeatableItemCard } from "../../../lib/forms/repeatable-item-card";
 import { RepeatableSection } from "../../../lib/forms/repeatable-section";
@@ -16,16 +16,16 @@ function formatPriceBadge(amount: string, currency: string): string | null {
 export function OffersSection({ form }: { form: ListingForm }): ReactElement {
   return (
     <form.Field name="offers" mode="array">
-      {(a) => (
+      {(array) => (
         <RepeatableSection
           title="报价档位"
           description="人民币（CNY）档位将自动参与车库起步价计算与排序；可按服务次数和时长配置多档报价。"
-          icon={<BadgeDollarSign className="size-4" />}
-          count={a.state.value.length}
+          icon={<DollarOutlined aria-hidden="true" />}
+          count={array.state.value.length}
           addLabel="添加档位"
           emptyText="尚未配置报价档位，前台卡片与详情页将显示为“面议”。"
           onAdd={() =>
-            a.pushValue({
+            array.pushValue({
               key: crypto.randomUUID(),
               label: "",
               priceAmount: "",
@@ -36,7 +36,7 @@ export function OffersSection({ form }: { form: ListingForm }): ReactElement {
             })
           }
         >
-          {a.state.value.map((item, i) => (
+          {array.state.value.map((item, i) => (
             // mode="array" 仅订阅增删操作，条目摘要需订阅对应索引的最新子字段值。
             <form.Subscribe key={item.key} selector={(s) => s.values.offers[i]}>
               {(current) => {
@@ -49,27 +49,29 @@ export function OffersSection({ form }: { form: ListingForm }): ReactElement {
                     index={i}
                     summary={
                       entry.label.trim() || (
-                        <span className="font-normal text-muted-foreground">未命名档位</span>
+                        <Typography.Text type="secondary" className="font-normal">
+                          未命名档位
+                        </Typography.Text>
                       )
                     }
                     badges={
                       <>
                         {price && (
-                          <Badge variant="info" className="tabular-nums">
+                          <Tag variant="filled" color="processing" className="m-0! tabular-nums">
                             {price}
-                          </Badge>
+                          </Tag>
                         )}
-                        <Badge variant="outline" className="tabular-nums">
+                        <Tag className="m-0! tabular-nums">
                           {countText} 次{durationText ? ` · ${durationText} 分钟` : ""}
-                        </Badge>
+                        </Tag>
                       </>
                     }
                     removeLabel="移除档位"
-                    onRemove={() => a.removeValue(i)}
+                    onRemove={() => array.removeValue(i)}
                     canMoveUp={i > 0}
-                    canMoveDown={i < a.state.value.length - 1}
-                    onMoveUp={() => moveListingRow(a, i, i - 1)}
-                    onMoveDown={() => moveListingRow(a, i, i + 1)}
+                    canMoveDown={i < array.state.value.length - 1}
+                    onMoveUp={() => moveListingRow(array, i, i - 1)}
+                    onMoveDown={() => moveListingRow(array, i, i + 1)}
                   >
                     <div className="grid gap-3 sm:grid-cols-3">
                       <form.AppField name={`offers[${i}].label`}>

@@ -1,8 +1,8 @@
 import { isConflictError } from "@student-union/api-client";
 import { reportReviewLabels } from "@student-union/domain";
-import { Button, Card, Skeleton } from "@student-union/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { Button, Card, Col, Row, Skeleton, Statistic, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
@@ -36,94 +36,116 @@ export function ReportsAdminPage(): ReactElement {
       ]);
     },
   });
+
   async function refresh(): Promise<void> {
     const latest = await reports.refetch();
     if (latest.isSuccess) pin.reset();
   }
+
   return (
-    <div className="grid gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">全站报告置顶</h1>
+    <div className="grid min-w-0 gap-4">
+      <Typography.Title level={3} className="m-0!">
+        全站报告置顶
+      </Typography.Title>
       {stats.isPending ? (
-        <Skeleton className="h-14" />
+        <Skeleton active paragraph={{ rows: 1 }} />
       ) : stats.error ? (
         <ProblemNotice error={stats.error} onRetry={() => void stats.refetch()} />
       ) : (
-        <dl className="grid grid-cols-2 gap-2 lg:grid-cols-6">
-          {[
-            ["待审核", stats.data.pendingCount],
-            ["待审含凭证", stats.data.pendingWithEvidenceCount],
-            ["已通过", stats.data.approvedCount],
-            ["今日通过（UTC）", stats.data.approvedTodayCount],
-            ["已驳回", stats.data.rejectedCount],
-            ["已撤销", stats.data.revokedCount],
-          ].map(([label, count]) => (
-            <Card key={label}>
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{count}</dd>
-            </Card>
+        <Row gutter={[12, 12]}>
+          {(
+            [
+              ["待审核", stats.data.pendingCount],
+              ["待审含凭证", stats.data.pendingWithEvidenceCount],
+              ["已通过", stats.data.approvedCount],
+              ["今日通过（UTC）", stats.data.approvedTodayCount],
+              ["已驳回", stats.data.rejectedCount],
+              ["已撤销", stats.data.revokedCount],
+            ] as const
+          ).map(([label, count]) => (
+            <Col key={label} xs={12} sm={8} lg={4}>
+              <Card size="small">
+                <Statistic title={label} value={count} classNames={{ content: "tabular-nums" }} />
+              </Card>
+            </Col>
           ))}
-        </dl>
+        </Row>
       )}
-      <Card className="grid min-w-0 gap-3">
-        <ReportFilters
-          key={JSON.stringify([cityCode, search.reviewStatus, search.complianceStatus])}
-          search={search}
-          onChange={(next) => void navigate({ search: next })}
-        />
-        {pin.error && <ProblemNotice error={pin.error} onRetry={() => void refresh()} />}
-        <DataTable
-          rows={reports.data?.items ?? []}
-          loading={reports.isPending}
-          error={reports.error}
-          rowKey={(r) => r.reportId ?? r.displayCode ?? ""}
-          onRetry={() => void reports.refetch()}
-          emptyText="当前筛选下没有报告。"
-          onReset={() => void navigate({ search: {} })}
-          pagination={{
-            page,
-            size,
-            totalPages: Math.ceil((reports.data?.totalElements ?? 0) / size),
-            onChange: (page, size) => void navigate({ search: (old) => ({ ...old, page, size }) }),
-          }}
-          columns={[
-            {
-              header: "档案",
-              cell: (r) => (
-                <div>
-                  {r.stageName ?? "未填写花名"}
-                  <div className="font-mono text-xs text-muted-foreground">{r.displayCode}</div>
-                </div>
-              ),
-            },
-            { header: "城市", cell: (r) => r.cityCode ?? "未知" },
-            {
-              header: "审核状态",
-              cell: (r) => <StatusBadge labels={reportReviewLabels} value={r.reviewStatus} />,
-            },
-            {
-              header: "合规状态",
-              cell: (r) => <StatusBadge labels={complianceLabels} value={r.complianceStatus} />,
-            },
-            { header: "凭证", cell: (r) => r.evidenceCount },
-            { header: "置顶状态", cell: (r) => (r.pinned ? "已置顶" : "未置顶") },
-            {
-              header: "操作",
-              cell: (r) =>
-                canPin(r) ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={pin.isPending || isConflictError(pin.error)}
-                    onClick={() => pin.mutate(r)}
-                  >
-                    {r.pinned ? "取消置顶" : "置顶"}
-                  </Button>
-                ) : (
-                  <span className="text-muted-foreground">不可置顶</span>
+      <Card size="small">
+        <div className="grid min-w-0 gap-3">
+          <ReportFilters
+            key={JSON.stringify([cityCode, search.reviewStatus, search.complianceStatus])}
+            search={search}
+            onChange={(next) => void navigate({ search: next })}
+          />
+          {pin.error && <ProblemNotice error={pin.error} onRetry={() => void refresh()} />}
+          <DataTable
+            rows={reports.data?.items ?? []}
+            loading={reports.isPending}
+            error={reports.error}
+            rowKey={(r) => r.reportId ?? r.displayCode ?? ""}
+            onRetry={() => void reports.refetch()}
+            emptyText="当前筛选下没有报告。"
+            onReset={() => void navigate({ search: {} })}
+            pagination={{
+              page,
+              size,
+              totalPages: Math.ceil((reports.data?.totalElements ?? 0) / size),
+              onChange: (nextPage, nextSize) =>
+                void navigate({ search: (old) => ({ ...old, page: nextPage, size: nextSize }) }),
+            }}
+            columns={[
+              {
+                header: "档案",
+                cell: (r) => (
+                  <div>
+                    <div>{r.stageName ?? "未填写花名"}</div>
+                    <Typography.Text type="secondary" className="font-mono text-xs">
+                      {r.displayCode}
+                    </Typography.Text>
+                  </div>
                 ),
-            },
-          ]}
-        />
+              },
+              { header: "城市", cell: (r) => r.cityCode ?? "未知" },
+              {
+                header: "审核状态",
+                cell: (r) => <StatusBadge labels={reportReviewLabels} value={r.reviewStatus} />,
+              },
+              {
+                header: "合规状态",
+                cell: (r) => <StatusBadge labels={complianceLabels} value={r.complianceStatus} />,
+              },
+              {
+                header: "凭证",
+                cell: (r) => <span className="tabular-nums">{r.evidenceCount}</span>,
+              },
+              {
+                header: "置顶状态",
+                cell: (r) => (
+                  <Tag variant="filled" color={r.pinned ? "processing" : "default"}>
+                    {r.pinned ? "已置顶" : "未置顶"}
+                  </Tag>
+                ),
+              },
+              {
+                header: "操作",
+                cell: (r) =>
+                  canPin(r) ? (
+                    <Button
+                      size="small"
+                      autoInsertSpace={false}
+                      disabled={pin.isPending || isConflictError(pin.error)}
+                      onClick={() => pin.mutate(r)}
+                    >
+                      {r.pinned ? "取消置顶" : "置顶"}
+                    </Button>
+                  ) : (
+                    <Typography.Text type="secondary">不可置顶</Typography.Text>
+                  ),
+              },
+            ]}
+          />
+        </div>
       </Card>
     </div>
   );

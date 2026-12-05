@@ -1,6 +1,7 @@
-import { Button, Input, Skeleton } from "@student-union/ui";
+import { PlusOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { Button, Card, Col, Form, Input, Row, Skeleton, Statistic, Typography } from "antd";
 import type { ReactElement } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { catalogPageCount, publishLabels } from "../../../lib/catalog-search";
@@ -18,9 +19,10 @@ import {
 import { DistrictField } from "./district-field";
 
 const route = getRouteApi("/admin/listings/");
+
 export function ListingListPage(): ReactElement {
-  const search = route.useSearch(),
-    navigate = route.useNavigate();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
   const set = (patch: Partial<typeof search>) =>
     void navigate({ search: { ...search, page: 0, ...patch }, replace: true });
   const {
@@ -33,6 +35,7 @@ export function ListingListPage(): ReactElement {
     page,
     size,
   } = search;
+
   const list = useQuery(
     listingOptions({
       q: q || null,
@@ -47,92 +50,124 @@ export function ListingListPage(): ReactElement {
   );
   const stats = useQuery(listingStatsOptions(cityCode));
   const reset = () => void navigate({ search: listingSearch.parse({}) });
+
   return (
     <div className="grid min-w-0 gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">车库档案</h1>
-        <Link
-          className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground"
-          to="/admin/listings/new"
-          search={{ cityCode }}
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Typography.Title level={3} className="m-0!">
+          车库档案
+        </Typography.Title>
+        <Button
+          type="primary"
+          autoInsertSpace={false}
+          icon={<PlusOutlined aria-hidden="true" />}
+          onClick={() => void navigate({ to: "/admin/listings/new", search: { cityCode } })}
         >
           新建档案
-        </Link>
-      </div>
+        </Button>
+      </header>
       {stats.isPending ? (
-        <Skeleton className="h-14" />
+        <Skeleton active paragraph={{ rows: 1 }} />
       ) : stats.isError ? (
         <ProblemNotice error={stats.error} onRetry={() => void stats.refetch()} />
       ) : (
         stats.data && (
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[
-              ["全部档案", stats.data.totalListings],
-              ["已发布", stats.data.publishedListings],
-              ["待核验", stats.data.pendingComplianceListings],
-              ["营业中", stats.data.openAvailabilityListings],
-            ].map(([key, value]) => (
-              <div key={key} className="rounded-md border border-border bg-card p-3">
-                <dt className="text-xs text-muted-foreground">{key}</dt>
-                <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-              </div>
+          <Row gutter={[12, 12]}>
+            {(
+              [
+                ["全部档案", stats.data.totalListings],
+                ["已发布", stats.data.publishedListings],
+                ["待核验", stats.data.pendingComplianceListings],
+                ["营业中", stats.data.openAvailabilityListings],
+              ] as const
+            ).map(([label, value]) => (
+              <Col key={label} xs={12} sm={6}>
+                <Card size="small">
+                  <Statistic title={label} value={value} classNames={{ content: "tabular-nums" }} />
+                </Card>
+              </Col>
             ))}
-          </dl>
+          </Row>
         )
       )}
-      <div className="grid gap-2 rounded-xl border border-border bg-card p-3 sm:grid-cols-3 lg:grid-cols-4">
-        <CatalogCityField
-          filter
-          value={cityCode}
-          onChange={(v) => set({ cityCode: v, districtId: "" })}
-        />
-        <DistrictField
-          filter
-          cityCode={cityCode}
-          value={districtId}
-          onChange={(v) => set({ districtId: v })}
-        />
-        <CatalogSelect
-          label="发布状态"
-          value={publishStatus}
-          options={selectOptions(publishLabels, "全部状态")}
-          onChange={(v) => set({ publishStatus: listingFilterFields.shape.publishStatus.parse(v) })}
-        />
-        <CatalogSelect
-          label="核验状态"
-          value={complianceStatus}
-          options={selectOptions(complianceLabels, "全部状态")}
-          onChange={(v) =>
-            set({ complianceStatus: listingFilterFields.shape.complianceStatus.parse(v) })
-          }
-        />
-        <CatalogSelect
-          label="营业状态"
-          value={availabilityStatus}
-          options={selectOptions(availabilityLabels, "全部状态")}
-          onChange={(v) =>
-            set({ availabilityStatus: listingFilterFields.shape.availabilityStatus.parse(v) })
-          }
-        />
-        <label htmlFor="listing-search" className="grid gap-1 text-sm">
-          编号或花名
-          <Input
-            defaultValue={q}
-            key={q}
-            id="listing-search"
-            type="search"
-            onBlur={(e) => {
-              if (e.currentTarget.value !== q) set({ q: e.currentTarget.value.trim() });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-            }}
-          />
-        </label>
-        <Button className="self-end justify-self-start" variant="outline" onClick={reset}>
-          清空筛选
-        </Button>
-      </div>
+      <Card size="small">
+        <Row gutter={[12, 12]} align="bottom">
+          <Col xs={24} sm={12} lg={6}>
+            <CatalogCityField
+              filter
+              value={cityCode}
+              onChange={(v) => set({ cityCode: v, districtId: "" })}
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <DistrictField
+              filter
+              cityCode={cityCode}
+              value={districtId}
+              onChange={(v) => set({ districtId: v })}
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <CatalogSelect
+              label="发布状态"
+              value={publishStatus}
+              options={selectOptions(publishLabels, "全部状态")}
+              onChange={(v) =>
+                set({ publishStatus: listingFilterFields.shape.publishStatus.parse(v) })
+              }
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <CatalogSelect
+              label="核验状态"
+              value={complianceStatus}
+              options={selectOptions(complianceLabels, "全部状态")}
+              onChange={(v) =>
+                set({ complianceStatus: listingFilterFields.shape.complianceStatus.parse(v) })
+              }
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={6}>
+            <CatalogSelect
+              label="营业状态"
+              value={availabilityStatus}
+              options={selectOptions(availabilityLabels, "全部状态")}
+              onChange={(v) =>
+                set({ availabilityStatus: listingFilterFields.shape.availabilityStatus.parse(v) })
+              }
+            />
+          </Col>
+          <Col xs={24} sm={12} lg={10}>
+            <Form.Item
+              layout="vertical"
+              label="编号或花名"
+              htmlFor="listing-search"
+              className="mb-0!"
+            >
+              <Input.Search
+                key={q}
+                id="listing-search"
+                defaultValue={q}
+                allowClear
+                placeholder="输入编号或花名"
+                onSearch={(value) => {
+                  const next = value.trim();
+                  if (next !== q) set({ q: next });
+                }}
+                onBlur={(event) => {
+                  const next = event.currentTarget.value.trim();
+                  if (next !== q) set({ q: next });
+                }}
+              />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={24} lg={8} className="flex justify-start lg:justify-end">
+            <Button autoInsertSpace={false} onClick={reset}>
+              清空筛选
+            </Button>
+          </Col>
+        </Row>
+      </Card>
       <DataTable
         rows={list.data?.items ?? []}
         rowKey={(r) => r.id ?? r.displayCode ?? ""}
@@ -145,7 +180,7 @@ export function ListingListPage(): ReactElement {
           page,
           size,
           totalPages: catalogPageCount(list.data?.totalElements ?? 0, size),
-          onChange: (page, size) => set({ page, size }),
+          onChange: (nextPage, nextSize) => set({ page: nextPage, size: nextSize }),
         }}
         columns={[
           {
@@ -153,7 +188,7 @@ export function ListingListPage(): ReactElement {
             cell: (r) =>
               r.id ? (
                 <Link
-                  className="font-mono text-primary underline"
+                  className="font-mono text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
                   to="/admin/listings/$listingId"
                   params={{ listingId: r.id }}
                   search={{ cityCode: r.cityCode ?? cityCode }}

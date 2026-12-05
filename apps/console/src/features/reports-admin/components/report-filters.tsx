@@ -1,5 +1,5 @@
 import { reportReviewLabels } from "@student-union/domain";
-import { Button } from "@student-union/ui";
+import { Button } from "antd";
 import type { ReactElement } from "react";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { complianceLabels, type ReportSearch, reportAdminSearch } from "../schemas/reports-search";
@@ -28,20 +28,21 @@ export function ReportFilters({
         }),
       ),
   });
+
   return (
     <form
       className="flex flex-wrap items-end gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
+      onSubmit={(event) => {
+        event.preventDefault();
         void form.handleSubmit();
       }}
     >
       <form.AppField name="cityCode">
-        {(f) => <f.TextControl label="城市代码" placeholder="全站" />}
+        {(field) => <field.TextControl label="城市代码" placeholder="全站" />}
       </form.AppField>
       <form.AppField name="reviewStatus">
-        {(f) => (
-          <f.SelectControl
+        {(field) => (
+          <field.SelectControl
             label="审核状态"
             options={[
               { value: "ALL", label: "全部状态" },
@@ -51,8 +52,8 @@ export function ReportFilters({
         )}
       </form.AppField>
       <form.AppField name="complianceStatus">
-        {(f) => (
-          <f.SelectControl
+        {(field) => (
+          <field.SelectControl
             label="合规状态"
             options={[
               { value: "", label: "全部状态" },
@@ -61,12 +62,13 @@ export function ReportFilters({
           />
         )}
       </form.AppField>
-      <Button variant="outline" type="submit">
+      <Button htmlType="submit" autoInsertSpace={false}>
         筛选
       </Button>
       <Button
-        variant="ghost"
-        type="button"
+        type="text"
+        htmlType="button"
+        autoInsertSpace={false}
         onClick={() => {
           form.reset({ cityCode: "", reviewStatus: "ALL", complianceStatus: "" });
           onChange({});

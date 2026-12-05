@@ -1,5 +1,6 @@
-import { Button, Card } from "@student-union/ui";
+import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Button, Card, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { type District, districtOptions, regionsKey } from "../api/regions";
@@ -17,21 +18,38 @@ export function DistrictPanel({
   const districts = useQuery(districtOptions(cityCode));
   const cache = useQueryClient();
   const [edit, setEdit] = useState<District | "new">();
+
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
     setEdit(undefined);
   }
+
   return (
-    <Card className="grid content-start gap-3">
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="font-semibold">{cityName} · 行政区</h2>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          关闭
-        </Button>
-      </div>
-      <Button className="justify-self-start" variant="outline" onClick={() => setEdit("new")}>
-        新增行政区
-      </Button>
+    <Card
+      size="small"
+      title={`${cityName} · 行政区`}
+      extra={
+        <Space size="small">
+          <Button
+            size="small"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => setEdit("new")}
+          >
+            新增行政区
+          </Button>
+          <Button
+            type="text"
+            size="small"
+            autoInsertSpace={false}
+            icon={<CloseOutlined aria-hidden="true" />}
+            onClick={onClose}
+          >
+            关闭
+          </Button>
+        </Space>
+      }
+    >
       <DataTable
         rows={districts.data ?? []}
         rowKey={(r) => r.id ?? r.code ?? r.name ?? ""}
@@ -44,17 +62,32 @@ export function DistrictPanel({
             header: "行政区",
             cell: (d) => (
               <div>
-                {d.name}
-                <div className="font-mono text-xs text-muted-foreground">{d.code}</div>
+                <div>{d.name}</div>
+                <Typography.Text type="secondary" className="font-mono text-xs">
+                  {d.code}
+                </Typography.Text>
               </div>
             ),
           },
-          { header: "排序", cell: (d) => d.sortOrder },
-          { header: "状态", cell: (d) => (d.enabled ? "启用" : "停用") },
+          { header: "排序", cell: (d) => <span className="tabular-nums">{d.sortOrder}</span> },
+          {
+            header: "状态",
+            cell: (d) => (
+              <Tag variant="filled" color={d.enabled ? "success" : "default"}>
+                {d.enabled ? "启用" : "停用"}
+              </Tag>
+            ),
+          },
           {
             header: "操作",
             cell: (d) => (
-              <Button variant="ghost" size="sm" disabled={!d.id} onClick={() => setEdit(d)}>
+              <Button
+                type="link"
+                size="small"
+                autoInsertSpace={false}
+                disabled={!d.id}
+                onClick={() => setEdit(d)}
+              >
                 编辑行政区
               </Button>
             ),

@@ -1,9 +1,10 @@
-import { Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "antd";
 import type { ReactElement } from "react";
 import { CatalogSelect } from "../../../lib/catalog-select";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { districtOptions } from "../../regions";
+
 export function DistrictField({
   cityCode,
   value,
@@ -16,7 +17,7 @@ export function DistrictField({
   filter?: boolean;
 }): ReactElement {
   const districts = useQuery({ ...districtOptions(cityCode), enabled: Boolean(cityCode) });
-  if (cityCode && districts.isPending) return <Skeleton className="h-10 w-36" />;
+  if (cityCode && districts.isPending) return <Skeleton.Input active block />;
   if (districts.isError)
     return <ProblemNotice error={districts.error} onRetry={() => void districts.refetch()} />;
   return (

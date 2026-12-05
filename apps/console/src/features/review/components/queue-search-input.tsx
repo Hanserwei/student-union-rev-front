@@ -1,5 +1,7 @@
-import { Button, Input } from "@student-union/ui";
-import { type ReactElement, useId } from "react";
+import { Form, Input } from "antd";
+import { type ReactElement, useId, useState } from "react";
+
+const UUID_PATTERN = /^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/;
 
 interface SearchInputProps {
   label: string;
@@ -7,34 +9,50 @@ interface SearchInputProps {
   onSubmit: (value: string | undefined) => void;
   uuid?: boolean;
 }
+
 export function QueueSearchInput({ label, value, onSubmit, uuid }: SearchInputProps): ReactElement {
   const id = useId();
+  const [draft, setDraft] = useState<{ source: string | undefined; text: string }>({
+    source: value,
+    text: value ?? "",
+  });
+  const [invalid, setInvalid] = useState(false);
+
+  const currentText = draft.source === value ? draft.text : (value ?? "");
+
+  function submit(raw: string): void {
+    const trimmed = raw.trim();
+    if (uuid && trimmed && !UUID_PATTERN.test(trimmed)) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    onSubmit(trimmed || undefined);
+  }
+
   return (
-    <form
-      className="flex items-end gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const value = new FormData(e.currentTarget).get("q");
-        onSubmit(typeof value === "string" && value.trim() ? value.trim() : undefined);
-      }}
+    <Form.Item
+      layout="vertical"
+      label={label}
+      htmlFor={id}
+      className="mb-0! min-w-56"
+      validateStatus={invalid ? "error" : ""}
+      {...(invalid ? { help: "请输入完整的档案 UUID" } : {})}
     >
-      <div className="grid gap-1">
-        <label htmlFor={id} className="text-xs text-muted-foreground">
-          {label}
-        </label>
-        <Input
-          id={id}
-          key={value ?? ""}
-          name="q"
-          defaultValue={value ?? ""}
-          className="h-9"
-          pattern={uuid ? "[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}" : undefined}
-          title={uuid ? "请输入完整的档案 UUID" : undefined}
-        />
-      </div>
-      <Button type="submit" variant="outline">
-        查询
-      </Button>
-    </form>
+      <Input.Search
+        id={id}
+        name="q"
+        value={currentText}
+        enterButton="查询"
+        allowClear
+        status={invalid ? "error" : ""}
+        {...(uuid ? { title: "请输入完整的档案 UUID" } : {})}
+        onChange={(event) => {
+          setInvalid(false);
+          setDraft({ source: value, text: event.target.value });
+        }}
+        onSearch={(next) => submit(next)}
+      />
+    </Form.Item>
   );
 }

@@ -1,7 +1,7 @@
 import { type components, isConflictError } from "@student-union/api-client";
-import { Button, FieldError } from "@student-union/ui";
 import { useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { Button, Card, Col, Form, Row, Space } from "antd";
 import { type ReactElement, useState } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { selectOptions } from "../../../lib/catalog-select";
@@ -26,12 +26,14 @@ import {
 import { ManualSelection } from "./manual-selection";
 
 type Detail = components["schemas"]["AdminCollectionDetail"];
+
 interface EditorProps {
   cityCode: string;
   detail?: Detail;
   onSaved: (result: Detail) => Promise<void>;
   onRefresh?: () => void;
 }
+
 export function CollectionEditor({
   cityCode,
   detail,
@@ -67,104 +69,134 @@ export function CollectionEditor({
   const locked = Boolean(detail && isConflictError(error));
   const submitting = useStore(form.store, (s) => s.isSubmitting);
   const writing = submitting || publication.isPending;
+
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!locked && !publication.isPending && !form.state.isSubmitting && !uploads.isPending())
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!locked && !publication.isPending && !form.state.isSubmitting && !uploads.isPending()) {
           void form.handleSubmit();
+        }
       }}
     >
-      <section className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-3">
-        <h2 className="col-span-full font-semibold">专区资料</h2>
-        <form.Field name="cityCode">
-          {(f) => (
-            <div>
-              <CatalogCityField
-                value={f.state.value}
-                locked={Boolean(detail)}
-                onChange={(v) => {
-                  f.handleChange(v);
-                  form.setFieldValue("manualListings", []);
-                }}
-              />
-              <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-            </div>
-          )}
-        </form.Field>
-        {(
-          [
-            ["title", "专区名称"],
-            ["slug", "专区路径"],
-            ["sortOrder", "展示排序"],
-            ["description", "专区简介"],
-          ] as const
-        ).map(([key, label]) => (
-          <form.AppField key={key} name={key}>
-            {(f) => (
-              <f.TextControl
-                label={label}
-                type={key === "sortOrder" ? "number" : "text"}
-                multiline={key === "description"}
-              />
-            )}
-          </form.AppField>
-        ))}
-        <PublicMediaUploadContext value={{ begin: uploads.begin, disabled: writing || locked }}>
-          <form.Field name="coverUrl">
-            {(f) => (
-              <PublicMediaInput
-                label="封面链接"
-                name={f.name}
-                value={f.state.value}
-                errors={f.state.meta.errors}
-                usage="COLLECTION_COVER"
-                mediaType="IMAGE"
-                uploadLabel="上传封面"
-                onBlur={f.handleBlur}
-                onChange={f.handleChange}
-              />
-            )}
-          </form.Field>
-        </PublicMediaUploadContext>
-        <form.AppField name="ruleMode">
-          {(f) => <f.SelectControl label="选档方式" options={selectOptions(modeLabels)} />}
-        </form.AppField>
-      </section>
+      <Card size="small" title="专区资料">
+        <Row gutter={[12, 12]}>
+          <Col xs={24} sm={12} lg={8}>
+            <form.Field name="cityCode">
+              {(field) => {
+                const issue = errorText(field.state.meta.errors);
+                return (
+                  <Form.Item
+                    className="mb-0!"
+                    validateStatus={issue ? "error" : ""}
+                    {...(issue ? { help: issue } : {})}
+                  >
+                    <CatalogCityField
+                      value={field.state.value}
+                      locked={Boolean(detail)}
+                      onChange={(v) => {
+                        field.handleChange(v);
+                        form.setFieldValue("manualListings", []);
+                      }}
+                    />
+                  </Form.Item>
+                );
+              }}
+            </form.Field>
+          </Col>
+          {(
+            [
+              ["title", "专区名称"],
+              ["slug", "专区路径"],
+              ["sortOrder", "展示排序"],
+            ] as const
+          ).map(([key, label]) => (
+            <Col xs={24} sm={12} lg={8} key={key}>
+              <form.AppField name={key}>
+                {(field) => (
+                  <field.TextControl label={label} type={key === "sortOrder" ? "number" : "text"} />
+                )}
+              </form.AppField>
+            </Col>
+          ))}
+          <Col xs={24} sm={12} lg={8}>
+            <form.AppField name="ruleMode">
+              {(field) => (
+                <field.SelectControl label="选档方式" options={selectOptions(modeLabels)} />
+              )}
+            </form.AppField>
+          </Col>
+          <Col xs={24} sm={12} lg={8}>
+            <PublicMediaUploadContext value={{ begin: uploads.begin, disabled: writing || locked }}>
+              <form.Field name="coverUrl">
+                {(field) => (
+                  <PublicMediaInput
+                    label="封面链接"
+                    name={field.name}
+                    value={field.state.value}
+                    errors={field.state.meta.errors}
+                    usage="COLLECTION_COVER"
+                    mediaType="IMAGE"
+                    uploadLabel="上传封面"
+                    onBlur={field.handleBlur}
+                    onChange={field.handleChange}
+                  />
+                )}
+              </form.Field>
+            </PublicMediaUploadContext>
+          </Col>
+          <Col xs={24}>
+            <form.AppField name="description">
+              {(field) => <field.TextControl label="专区简介" multiline />}
+            </form.AppField>
+          </Col>
+        </Row>
+      </Card>
       <form.Subscribe selector={(s) => [s.values.ruleMode, s.values.cityCode] as const}>
         {([mode, city]) => (
           <>
             {mode !== "MANUAL" && (
-              <section className="rounded-xl border border-border bg-card p-4">
+              <Card size="small">
                 <form.Field name="tagIds">
-                  {(f) => (
-                    <>
-                      <CatalogTags value={f.state.value} onChange={f.handleChange} />
-                      <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-                    </>
-                  )}
+                  {(field) => {
+                    const issue = errorText(field.state.meta.errors);
+                    return (
+                      <Form.Item
+                        className="mb-0!"
+                        validateStatus={issue ? "error" : ""}
+                        {...(issue ? { help: issue } : {})}
+                      >
+                        <CatalogTags value={field.state.value} onChange={field.handleChange} />
+                      </Form.Item>
+                    );
+                  }}
                 </form.Field>
-              </section>
+              </Card>
             )}
             {mode !== "TAG_RULE" && (
-              <section className="grid gap-3 rounded-xl border border-border bg-card p-4">
-                <h2 className="font-semibold">手工选档</h2>
+              <Card size="small" title="手工选档">
                 <form.Field name="manualListings">
-                  {(f) => (
-                    <>
-                      <ManualSelection
-                        key={city}
-                        cityCode={city}
-                        value={f.state.value}
-                        onChange={f.handleChange}
-                      />
-                      <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-                    </>
-                  )}
+                  {(field) => {
+                    const issue = errorText(field.state.meta.errors);
+                    return (
+                      <Form.Item
+                        className="mb-0!"
+                        validateStatus={issue ? "error" : ""}
+                        {...(issue ? { help: issue } : {})}
+                      >
+                        <ManualSelection
+                          key={city}
+                          cityCode={city}
+                          value={field.state.value}
+                          onChange={field.handleChange}
+                        />
+                      </Form.Item>
+                    );
+                  }}
                 </form.Field>
-              </section>
+              </Card>
             )}
           </>
         )}
@@ -172,14 +204,19 @@ export function CollectionEditor({
       <ProblemNotice error={error} {...(onRefresh && { onRetry: onRefresh })} />
       <form.Subscribe selector={(s) => s.isDirty}>
         {(dirty) => (
-          <div className="flex gap-2">
-            <Button type="submit" disabled={writing || locked || uploads.pending}>
+          <Space size="small">
+            <Button
+              type="primary"
+              htmlType="submit"
+              autoInsertSpace={false}
+              disabled={writing || locked || uploads.pending}
+            >
               {detail ? "保存专区" : "创建专区"}
             </Button>
             {detail && (
               <Button
-                type="button"
-                variant="outline"
+                htmlType="button"
+                autoInsertSpace={false}
                 disabled={writing || locked || dirty || uploads.pending}
                 onClick={() => {
                   if (!form.state.isSubmitting && !uploads.isPending()) publication.mutate();
@@ -188,7 +225,7 @@ export function CollectionEditor({
                 {detail.publishStatus === "PUBLISHED" ? "下架专区" : "发布专区"}
               </Button>
             )}
-          </div>
+          </Space>
         )}
       </form.Subscribe>
     </form>

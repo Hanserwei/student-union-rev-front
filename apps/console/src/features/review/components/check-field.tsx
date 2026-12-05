@@ -1,4 +1,4 @@
-import { Checkbox, FieldError, Label } from "@student-union/ui";
+import { Checkbox, Form } from "antd";
 import { type ReactElement, useId } from "react";
 import { errorText } from "../../../lib/forms/field-errors";
 
@@ -9,22 +9,26 @@ interface CheckProps {
   errors: readonly unknown[];
   disabled?: boolean;
 }
+
 export function CheckField({ label, value, change, errors, disabled }: CheckProps): ReactElement {
   const id = useId();
   const error = errorText(errors);
   return (
-    <div>
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id={id}
-          checked={value}
-          onCheckedChange={(v) => change(v)}
-          disabled={disabled}
-          aria-describedby={error ? `${id}-error` : undefined}
-        />
-        <Label htmlFor={id}>{label}</Label>
-      </div>
-      <FieldError id={`${id}-error`}>{error}</FieldError>
-    </div>
+    <Form.Item
+      className="mb-0!"
+      validateStatus={error ? "error" : ""}
+      {...(error ? { help: <span id={`${id}-error`}>{error}</span> } : {})}
+    >
+      <Checkbox
+        id={id}
+        checked={value}
+        aria-checked={value}
+        disabled={Boolean(disabled)}
+        {...(error ? { "aria-describedby": `${id}-error` } : {})}
+        onChange={(event) => change(event.target.checked)}
+      >
+        {label}
+      </Checkbox>
+    </Form.Item>
   );
 }

@@ -1,8 +1,8 @@
+import { PictureOutlined } from "@ant-design/icons";
 import { ApiProblemError, isUnauthorizedError } from "@student-union/api-client";
 import { safePublicMediaUrl } from "@student-union/domain";
-import { Badge, FieldError } from "@student-union/ui";
 import { useStore } from "@tanstack/react-form";
-import { Image as ImageIcon } from "lucide-react";
+import { Alert, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { position } from "../../../lib/forms/position";
 import { PublicMediaInput } from "../../../lib/forms/public-media-input";
@@ -70,15 +70,16 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
     (error): error is ApiProblemError =>
       error instanceof ApiProblemError && error.status >= 500 && Boolean(error.traceId),
   );
+  const hasUnauthorized = uploadErrors.some(isUnauthorizedError);
 
   return (
     <form.Field name="publicMedia" mode="array">
-      {(a) => (
+      {(array) => (
         <RepeatableSection
           title="公开媒体"
           description="可一次选多张图片（单张 ≤ 10 MB）和多个视频（单个 ≤ 50 MB），也可填写 HTTPS 链接。按排序取首张图片或视频缩略图作为封面。"
-          icon={<ImageIcon className="size-4" />}
-          count={a.state.value.length}
+          icon={<PictureOutlined aria-hidden="true" />}
+          count={array.state.value.length}
           addLabel="手动添加链接"
           headerActions={
             <PublicMediaUploadButton
@@ -90,7 +91,7 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
               multiple
               onBatchErrors={setUploadErrors}
               onUploaded={(result) => {
-                a.pushValue({
+                array.pushValue({
                   key: crypto.randomUUID(),
                   mediaType: result.mediaType,
                   url: result.url,
@@ -102,22 +103,28 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
           }
           notice={
             uploadErrors.length > 0 && (
-              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                <FieldError className="min-w-0 text-xs leading-relaxed tabular-nums">
-                  {uploadErrors.length} 个文件未上传。{[...messages].join(" ")}
-                </FieldError>
-                {trace?.traceId && <TraceId value={trace.traceId} />}
-                {uploadErrors.some(isUnauthorizedError) && (
-                  <a href="/login" className="text-xs text-primary underline">
-                    重新登录
-                  </a>
-                )}
-              </div>
+              <Alert
+                type="error"
+                showIcon
+                title={
+                  <span role="alert" className="tabular-nums">
+                    {uploadErrors.length} 个文件未上传。{[...messages].join(" ")}
+                  </span>
+                }
+                description={
+                  trace?.traceId || hasUnauthorized ? (
+                    <Space wrap size="small">
+                      {trace?.traceId && <TraceId value={trace.traceId} />}
+                      {hasUnauthorized && <Typography.Link href="/login">重新登录</Typography.Link>}
+                    </Space>
+                  ) : undefined
+                }
+              />
             )
           }
           emptyText="尚未配置公开媒体，车库列表将显示默认占位图。"
           onAdd={() =>
-            a.pushValue({
+            array.pushValue({
               key: crypto.randomUUID(),
               mediaType: "IMAGE",
               url: "",
@@ -126,7 +133,7 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
             })
           }
         >
-          {a.state.value.map((item, i) => (
+          {array.state.value.map((item, i) => (
             <form.Subscribe key={item.key} selector={(s) => s.values.publicMedia[i]}>
               {(current) => {
                 const entry = current ?? item;
@@ -136,18 +143,22 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                     summary={entry.mediaType === "IMAGE" ? "公开图片" : "公开视频"}
                     badges={
                       <>
-                        {item.key === coverKey && <Badge variant="info">封面首图</Badge>}
-                        <Badge variant="secondary">
+                        {item.key === coverKey && (
+                          <Tag variant="filled" color="processing" className="m-0!">
+                            封面首图
+                          </Tag>
+                        )}
+                        <Tag variant="filled" className="m-0!">
                           {entry.mediaType === "IMAGE" ? "图片" : "视频"}
-                        </Badge>
+                        </Tag>
                       </>
                     }
                     removeLabel="移除媒体"
-                    onRemove={() => a.removeValue(i)}
+                    onRemove={() => array.removeValue(i)}
                     canMoveUp={i > 0}
-                    canMoveDown={i < a.state.value.length - 1}
-                    onMoveUp={() => moveListingRow(a, i, i - 1)}
-                    onMoveDown={() => moveListingRow(a, i, i + 1)}
+                    canMoveDown={i < array.state.value.length - 1}
+                    onMoveUp={() => moveListingRow(array, i, i - 1)}
+                    onMoveDown={() => moveListingRow(array, i, i + 1)}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                       <PublicMediaThumbnail

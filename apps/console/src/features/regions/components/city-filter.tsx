@@ -1,4 +1,4 @@
-import { Button } from "@student-union/ui";
+import { Button } from "antd";
 import type { ReactElement } from "react";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 
@@ -13,22 +13,23 @@ export function CityFilter({
     defaultValues: { cityCode },
     onSubmit: ({ value }) => onChange(value.cityCode.trim()),
   });
+
   return (
     <form
       className="flex flex-wrap items-end gap-2"
-      onSubmit={(e) => {
-        e.preventDefault();
+      onSubmit={(event) => {
+        event.preventDefault();
         void form.handleSubmit();
       }}
     >
       <form.AppField name="cityCode">
-        {(f) => <f.TextControl label="城市代码" placeholder="全部城市" />}
+        {(field) => <field.TextControl label="城市代码" placeholder="全部城市" />}
       </form.AppField>
-      <Button variant="outline" type="submit">
+      <Button autoInsertSpace={false} htmlType="submit">
         筛选
       </Button>
       {cityCode && (
-        <Button variant="ghost" type="button" onClick={() => onChange("")}>
+        <Button autoInsertSpace={false} type="text" htmlType="button" onClick={() => onChange("")}>
           清空筛选
         </Button>
       )}

@@ -1,5 +1,5 @@
-import { Badge, FieldError, Label, Switch } from "@student-union/ui";
-import { MessageCircle } from "lucide-react";
+import { MessageOutlined } from "@ant-design/icons";
+import { Form, Switch, Tag, Typography } from "antd";
 import { type ReactElement, useId } from "react";
 import { errorText } from "../../../lib/forms/field-errors";
 import { RepeatableItemCard } from "../../../lib/forms/repeatable-item-card";
@@ -27,42 +27,50 @@ function ContactAvailabilityControl({
   const id = useId();
   const issue = errorText(errors);
   return (
-    <div className="grid content-start gap-1">
-      <span className="text-sm font-medium text-foreground">展示状态</span>
-      <div className="flex h-11 items-center justify-between gap-3 rounded-lg border border-input bg-card px-3 shadow-xs md:h-(--control-height)">
-        <Label htmlFor={id} className="cursor-pointer text-sm">
+    <Form.Item
+      layout="vertical"
+      label="展示状态"
+      className="mb-0!"
+      validateStatus={issue ? "error" : ""}
+      {...(issue ? { help: <span id={`${id}-error`}>{issue}</span> } : {})}
+      extra={
+        <span id={`${id}-hint`}>
+          {checked ? "前台可点击跳转" : "停用时自动清空外链，前台置灰显示"}
+        </span>
+      }
+    >
+      <div className="flex h-8 items-center justify-between gap-3 rounded-md border border-[var(--ant-color-border)] px-3">
+        <label htmlFor={id} className="cursor-pointer text-sm">
           入口可用
-        </Label>
+        </label>
         <Switch
           id={id}
           checked={checked}
-          onCheckedChange={onChange}
-          onBlur={onBlur}
+          onChange={(next) => {
+            onChange(next);
+            onBlur();
+          }}
           aria-invalid={Boolean(issue)}
           aria-describedby={issue ? `${id}-hint ${id}-error` : `${id}-hint`}
         />
       </div>
-      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-        {checked ? "前台可点击跳转" : "停用时自动清空外链，前台置灰显示"}
-      </p>
-      <FieldError id={`${id}-error`}>{issue}</FieldError>
-    </div>
+    </Form.Item>
   );
 }
 
 export function ContactsSection({ form }: { form: ListingForm }): ReactElement {
   return (
     <form.Field name="contacts" mode="array">
-      {(a) => (
+      {(array) => (
         <RepeatableSection
           title="公开联系方式"
           description="仅填写经审核可公开的渠道跳转入口；开启“入口可用”时须填写 HTTPS 链接，停用则在前台显示为暂不可用。"
-          icon={<MessageCircle className="size-4" />}
-          count={a.state.value.length}
+          icon={<MessageOutlined aria-hidden="true" />}
+          count={array.state.value.length}
           addLabel="添加联系入口"
           emptyText="尚未配置公开联系入口。"
           onAdd={() =>
-            a.pushValue({
+            array.pushValue({
               key: crypto.randomUUID(),
               channel: "TELEGRAM",
               displayLabel: "",
@@ -72,7 +80,7 @@ export function ContactsSection({ form }: { form: ListingForm }): ReactElement {
             })
           }
         >
-          {a.state.value.map((item, i) => (
+          {array.state.value.map((item, i) => (
             <form.Subscribe key={item.key} selector={(s) => s.values.contacts[i]}>
               {(current) => {
                 const entry = current ?? item;
@@ -81,23 +89,31 @@ export function ContactsSection({ form }: { form: ListingForm }): ReactElement {
                     index={i}
                     summary={
                       entry.displayLabel.trim() || (
-                        <span className="font-normal text-muted-foreground">未命名入口</span>
+                        <Typography.Text type="secondary" className="font-normal">
+                          未命名入口
+                        </Typography.Text>
                       )
                     }
                     badges={
                       <>
-                        <Badge variant="secondary">{channelLabels[entry.channel]}</Badge>
-                        <Badge variant={entry.available ? "success" : "outline"}>
+                        <Tag variant="filled" className="m-0!">
+                          {channelLabels[entry.channel]}
+                        </Tag>
+                        <Tag
+                          variant="filled"
+                          color={entry.available ? "success" : "default"}
+                          className="m-0!"
+                        >
                           {entry.available ? "可用" : "已停用"}
-                        </Badge>
+                        </Tag>
                       </>
                     }
                     removeLabel="移除入口"
-                    onRemove={() => a.removeValue(i)}
+                    onRemove={() => array.removeValue(i)}
                     canMoveUp={i > 0}
-                    canMoveDown={i < a.state.value.length - 1}
-                    onMoveUp={() => moveListingRow(a, i, i - 1)}
-                    onMoveDown={() => moveListingRow(a, i, i + 1)}
+                    canMoveDown={i < array.state.value.length - 1}
+                    onMoveUp={() => moveListingRow(array, i, i - 1)}
+                    onMoveDown={() => moveListingRow(array, i, i + 1)}
                   >
                     <div className="grid gap-3 sm:grid-cols-3">
                       <form.AppField name={`contacts[${i}].channel`}>

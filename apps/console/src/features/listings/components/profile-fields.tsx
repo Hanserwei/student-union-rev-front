@@ -1,4 +1,4 @@
-import { FieldError, Label, Switch } from "@student-union/ui";
+import { Card, Col, Form, Row, Switch } from "antd";
 import { type ReactElement, useId } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { errorText } from "../../../lib/forms/field-errors";
@@ -19,23 +19,29 @@ function VerifiedBadgeControl({
   const id = useId();
   const issue = errorText(errors);
   return (
-    <div className="grid content-start gap-1">
-      <span className="text-sm font-medium text-foreground">认证徽标</span>
-      <div className="flex h-11 items-center justify-between gap-3 rounded-lg border border-input bg-card px-3 shadow-xs md:h-(--control-height)">
-        <Label htmlFor={id} className="cursor-pointer text-sm">
+    <Form.Item
+      layout="vertical"
+      label="认证徽标"
+      className="mb-0!"
+      validateStatus={issue ? "error" : ""}
+      {...(issue ? { help: <span id={`${id}-error`}>{issue}</span> } : {})}
+    >
+      <div className="flex h-8 items-center justify-between gap-3 rounded-md border border-[var(--ant-color-border)] px-3">
+        <label htmlFor={id} className="cursor-pointer text-sm">
           展示认证徽标
-        </Label>
+        </label>
         <Switch
           id={id}
           checked={checked}
-          onCheckedChange={onChange}
-          onBlur={onBlur}
+          onChange={(next) => {
+            onChange(next);
+            onBlur();
+          }}
           aria-invalid={Boolean(issue)}
-          aria-describedby={issue ? `${id}-error` : undefined}
+          {...(issue ? { "aria-describedby": `${id}-error` } : {})}
         />
       </div>
-      <FieldError id={`${id}-error`}>{issue}</FieldError>
-    </div>
+    </Form.Item>
   );
 }
 
@@ -47,80 +53,109 @@ export function ProfileFields({
   editing: boolean;
 }): ReactElement {
   return (
-    <section className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-3">
-      <h2 className="col-span-full text-base font-semibold tracking-tight">基础资料</h2>
-      <form.Field name="cityCode">
-        {(f) => (
-          <div>
-            <CatalogCityField
-              locked={editing}
-              value={f.state.value}
-              onChange={(v) => {
-                f.handleChange(v);
-                form.setFieldValue("districtId", "");
-              }}
-            />
-            <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-          </div>
-        )}
-      </form.Field>
-      <form.Subscribe selector={(s) => s.values.cityCode}>
-        {(city) => (
-          <form.Field name="districtId">
-            {(f) => (
-              <div>
-                <DistrictField cityCode={city} value={f.state.value} onChange={f.handleChange} />
-                <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-              </div>
+    <Card size="small" title="基础资料">
+      <Row gutter={[12, 12]}>
+        <Col xs={24} sm={12} lg={8}>
+          <form.Field name="cityCode">
+            {(field) => {
+              const issue = errorText(field.state.meta.errors);
+              return (
+                <Form.Item
+                  className="mb-0!"
+                  validateStatus={issue ? "error" : ""}
+                  {...(issue ? { help: issue } : {})}
+                >
+                  <CatalogCityField
+                    locked={editing}
+                    value={field.state.value}
+                    onChange={(v) => {
+                      field.handleChange(v);
+                      form.setFieldValue("districtId", "");
+                    }}
+                  />
+                </Form.Item>
+              );
+            }}
+          </form.Field>
+        </Col>
+        <Col xs={24} sm={12} lg={8}>
+          <form.Subscribe selector={(s) => s.values.cityCode}>
+            {(city) => (
+              <form.Field name="districtId">
+                {(field) => {
+                  const issue = errorText(field.state.meta.errors);
+                  return (
+                    <Form.Item
+                      className="mb-0!"
+                      validateStatus={issue ? "error" : ""}
+                      {...(issue ? { help: issue } : {})}
+                    >
+                      <DistrictField
+                        cityCode={city}
+                        value={field.state.value}
+                        onChange={field.handleChange}
+                      />
+                    </Form.Item>
+                  );
+                }}
+              </form.Field>
+            )}
+          </form.Subscribe>
+        </Col>
+        <Col xs={24} sm={12} lg={8}>
+          <form.AppField name="displayCode">
+            {(field) => <field.TextControl label="档案编号" readOnly={editing} />}
+          </form.AppField>
+        </Col>
+        {(
+          [
+            ["stageName", "花名"],
+            ["landmark", "地标"],
+            ["age", "年龄"],
+            ["heightCm", "身高（厘米）"],
+            ["weightDescription", "体重说明"],
+            ["cupDescription", "罩杯说明"],
+            ["publicVerifiedOn", "公开认证日期"],
+          ] as const
+        ).map(([name, label]) => (
+          <Col key={name} xs={24} sm={12} lg={8}>
+            <form.AppField name={`profile.${name}`}>
+              {(field) =>
+                name === "publicVerifiedOn" ? (
+                  <field.DateControl label={label} dateOnly timeZone="local" />
+                ) : (
+                  <field.TextControl
+                    label={label}
+                    type={name === "age" || name === "heightCm" ? "number" : "text"}
+                  />
+                )
+              }
+            </form.AppField>
+          </Col>
+        ))}
+        <Col xs={24} sm={12} lg={8}>
+          <form.Field name="profile.verifiedBadge">
+            {(field) => (
+              <VerifiedBadgeControl
+                checked={field.state.value}
+                errors={field.state.meta.errors}
+                onBlur={field.handleBlur}
+                onChange={field.handleChange}
+              />
             )}
           </form.Field>
-        )}
-      </form.Subscribe>
-      <form.AppField name="displayCode">
-        {(f) => <f.TextControl label="档案编号" readOnly={editing} />}
-      </form.AppField>
-      {(
-        [
-          ["stageName", "花名"],
-          ["landmark", "地标"],
-          ["age", "年龄"],
-          ["heightCm", "身高（厘米）"],
-          ["weightDescription", "体重说明"],
-          ["cupDescription", "罩杯说明"],
-          ["publicVerifiedOn", "公开认证日期"],
-        ] as const
-      ).map(([name, label]) => (
-        <form.AppField key={name} name={`profile.${name}`}>
-          {(f) =>
-            name === "publicVerifiedOn" ? (
-              <f.DateControl label={label} dateOnly timeZone="local" />
-            ) : (
-              <f.TextControl
-                label={label}
-                type={name === "age" || name === "heightCm" ? "number" : "text"}
-              />
-            )
-          }
-        </form.AppField>
-      ))}
-      <form.Field name="profile.verifiedBadge">
-        {(f) => (
-          <VerifiedBadgeControl
-            checked={f.state.value}
-            errors={f.state.meta.errors}
-            onBlur={f.handleBlur}
-            onChange={f.handleChange}
-          />
-        )}
-      </form.Field>
-      <div className="col-span-full grid gap-3 sm:grid-cols-2">
-        <form.AppField name="profile.profileSummary">
-          {(f) => <f.TextControl label="档案简介" multiline />}
-        </form.AppField>
-        <form.AppField name="profile.serviceDescription">
-          {(f) => <f.TextControl label="服务说明" multiline />}
-        </form.AppField>
-      </div>
-    </section>
+        </Col>
+        <Col xs={24} sm={12}>
+          <form.AppField name="profile.profileSummary">
+            {(field) => <field.TextControl label="档案简介" multiline />}
+          </form.AppField>
+        </Col>
+        <Col xs={24} sm={12}>
+          <form.AppField name="profile.serviceDescription">
+            {(field) => <field.TextControl label="服务说明" multiline />}
+          </form.AppField>
+        </Col>
+      </Row>
+    </Card>
   );
 }

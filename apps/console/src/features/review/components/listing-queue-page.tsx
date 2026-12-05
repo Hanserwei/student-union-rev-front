@@ -1,7 +1,7 @@
 import type { components } from "@student-union/api-client";
-import { Card } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { Card, Typography } from "antd";
 import type { ReactElement } from "react";
 import { DataTable, type TableColumn } from "../../../lib/data-table";
 import { StatusBadge } from "../../../lib/status-badge";
@@ -13,14 +13,16 @@ import { QueueSearchInput } from "./queue-search-input";
 import { QueueStats } from "./queue-stats";
 
 const route = getRouteApi("/review/listings");
+
 export function ListingQueuePage(): ReactElement {
-  const city = useReviewCity(),
-    search = route.useSearch(),
-    navigate = route.useNavigate();
-  const queue = useQuery(listingQueue(city, search)),
-    stats = useQuery(listingStats(city));
+  const city = useReviewCity();
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+  const queue = useQuery(listingQueue(city, search));
+  const stats = useQuery(listingStats(city));
   const change = (patch: Partial<ListingQueueSearch>) =>
     void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch } });
+
   const columns: TableColumn<components["schemas"]["AdminListingRow"]>[] = [
     { header: "档案编号", cell: (row) => <strong>{row.displayCode ?? "—"}</strong> },
     { header: "花名", cell: (row) => row.stageName ?? "—" },
@@ -38,7 +40,7 @@ export function ListingQueuePage(): ReactElement {
       cell: (row) =>
         row.id ? (
           <Link
-            className="text-primary underline-offset-4 hover:underline"
+            className="text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
             to="/review/listings/$listingId"
             params={{ listingId: row.id }}
             search={{ ...search, reviewCity: city }}
@@ -50,9 +52,12 @@ export function ListingQueuePage(): ReactElement {
         ),
     },
   ];
+
   return (
     <section className="grid min-w-0 gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">档案审核</h1>
+      <Typography.Title level={3} className="m-0!">
+        档案审核
+      </Typography.Title>
       <QueueStats
         metrics={[
           ["待核验", stats.data?.pendingCount],
@@ -62,33 +67,35 @@ export function ListingQueuePage(): ReactElement {
         error={stats.error}
         onRetry={() => void stats.refetch()}
       />
-      <Card className="flex flex-wrap items-end gap-3">
-        <FilterSelect
-          label="合规状态"
-          value={search.complianceStatus}
-          options={[
-            ["PENDING", "待核验"],
-            ["VERIFIED", "已核验"],
-            ["REVOKED", "已撤销"],
-          ]}
-          onChange={(v) => change({ complianceStatus: v ?? "PENDING" })}
-        />
-        <FilterSelect
-          label="发布状态"
-          all
-          value={search.publishStatus}
-          options={[
-            ["DRAFT", "草稿"],
-            ["PUBLISHED", "已发布"],
-            ["UNPUBLISHED", "已下架"],
-          ]}
-          onChange={(v) => change({ publishStatus: v })}
-        />
-        <QueueSearchInput
-          label="编号、花名或地标"
-          value={search.q}
-          onSubmit={(q) => change({ q })}
-        />
+      <Card size="small">
+        <div className="flex flex-wrap items-end gap-3">
+          <FilterSelect
+            label="合规状态"
+            value={search.complianceStatus}
+            options={[
+              ["PENDING", "待核验"],
+              ["VERIFIED", "已核验"],
+              ["REVOKED", "已撤销"],
+            ]}
+            onChange={(v) => change({ complianceStatus: v ?? "PENDING" })}
+          />
+          <FilterSelect
+            label="发布状态"
+            all
+            value={search.publishStatus}
+            options={[
+              ["DRAFT", "草稿"],
+              ["PUBLISHED", "已发布"],
+              ["UNPUBLISHED", "已下架"],
+            ]}
+            onChange={(v) => change({ publishStatus: v })}
+          />
+          <QueueSearchInput
+            label="编号、花名或地标"
+            value={search.q}
+            onSubmit={(q) => change({ q })}
+          />
+        </div>
       </Card>
       <DataTable
         columns={columns}

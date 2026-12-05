@@ -1,6 +1,7 @@
+import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
-import { Button, FieldError, Input } from "@student-union/ui";
 import { useMutation } from "@tanstack/react-query";
+import { Alert, Button, Card, Col, Empty, Form, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { z } from "zod";
 import { useEditorForm } from "../../../lib/forms/editor-form";
@@ -12,6 +13,7 @@ import { deleteShot, imageAccept, mediaAccept, mediaError, uploadShot } from "..
 import type { OperationProps } from "./listing-operations";
 
 type UploadValues = { file: File | null; thumbnail: File | null; sortOrder: string };
+
 export function MemberMedia({
   listingId,
   detail: latest,
@@ -58,74 +60,110 @@ export function MemberMedia({
     },
     onSubmit: submit,
   });
+
+  const shots = detail.memberMedia ?? [];
+
   return (
-    <section className="grid gap-4 rounded-xl border border-border bg-card p-4">
-      <h2 className="font-semibold">会员实拍管理</h2>
-      <p className="text-sm text-warning">增删实拍将使已有核验结论失效，请重新核验。</p>
-      <ul className="divide-y divide-border">
-        {(detail.memberMedia ?? []).map((m) => (
-          <li className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm" key={m.id}>
-            <span>
-              {m.mediaType === "VIDEO" ? "视频" : "图片"} · 排序 {m.sortOrder} ·{" "}
-              {m.hasThumbnail ? "有缩略图" : "无缩略图"}
-            </span>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={del.isPending || isConflictError(del.error)}
-              onClick={() => {
-                if (m.id) del.mutate(m.id);
-              }}
-            >
-              删除实拍
-            </Button>
-          </li>
-        ))}
-      </ul>
-      {!detail.memberMedia?.length && <p className="text-muted-foreground">此档案暂无会员实拍。</p>}
-      <ProblemNotice error={del.error} onRetry={refresh} />
-      <form
-        className="grid gap-3 sm:grid-cols-2"
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!form.state.isSubmitting && !isConflictError(error)) void form.handleSubmit();
-        }}
-      >
-        {(["file", "thumbnail"] as const).map((name) => (
-          <form.Field key={name} name={name}>
-            {(f) => (
-              <label htmlFor={`shot-${name}`} className="grid gap-1 text-sm">
-                {name === "file"
-                  ? "实拍原件（图片 ≤ 10 MB，视频 ≤ 50 MB）"
-                  : "缩略图（可选，≤ 10 MB）"}
-                <Input
-                  id={`shot-${name}`}
-                  type="file"
-                  accept={name === "file" ? mediaAccept : imageAccept}
-                  onChange={(e) => f.handleChange(e.target.files?.[0] ?? null)}
-                />
-                <FieldError>{errorText(f.state.meta.errors)}</FieldError>
-              </label>
-            )}
-          </form.Field>
-        ))}
-        <form.AppField name="sortOrder">
-          {(f) => <f.TextControl label="实拍排序" type="number" />}
-        </form.AppField>
-        <form.Subscribe selector={(s) => s.isSubmitting}>
-          {(busy) => (
-            <Button
-              className="self-end justify-self-start"
-              disabled={busy || isConflictError(error)}
-              type="submit"
-            >
-              上传会员实拍
-            </Button>
-          )}
-        </form.Subscribe>
-      </form>
-      <ProblemNotice error={error} onRetry={refresh} />
-    </section>
+    <Card size="small" title="会员实拍管理">
+      <div className="grid gap-4">
+        <Alert type="warning" showIcon title="增删实拍将使已有核验结论失效，请重新核验。" />
+        {shots.length > 0 ? (
+          <ul className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0">
+            {shots.map((shot) => (
+              <li
+                className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                key={shot.id}
+              >
+                <Space wrap size="small">
+                  <Tag variant="filled">{shot.mediaType === "VIDEO" ? "视频" : "图片"}</Tag>
+                  <Typography.Text className="tabular-nums">排序 {shot.sortOrder}</Typography.Text>
+                  <Tag variant="filled" color={shot.hasThumbnail ? "processing" : "default"}>
+                    {shot.hasThumbnail ? "有缩略图" : "无缩略图"}
+                  </Tag>
+                </Space>
+                <Button
+                  size="small"
+                  danger
+                  autoInsertSpace={false}
+                  icon={<DeleteOutlined aria-hidden="true" />}
+                  disabled={del.isPending || isConflictError(del.error)}
+                  onClick={() => {
+                    if (shot.id) del.mutate(shot.id);
+                  }}
+                >
+                  删除实拍
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="此档案暂无会员实拍。" />
+        )}
+        <ProblemNotice error={del.error} onRetry={refresh} />
+        <form
+          className="grid gap-3"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!form.state.isSubmitting && !isConflictError(error)) void form.handleSubmit();
+          }}
+        >
+          <Row gutter={[12, 12]} align="bottom">
+            {(["file", "thumbnail"] as const).map((name) => (
+              <Col xs={24} sm={12} key={name}>
+                <form.Field name={name}>
+                  {(field) => {
+                    const issue = errorText(field.state.meta.errors);
+                    return (
+                      <Form.Item
+                        layout="vertical"
+                        label={
+                          name === "file"
+                            ? "实拍原件（图片 ≤ 10 MB，视频 ≤ 50 MB）"
+                            : "缩略图（可选，≤ 10 MB）"
+                        }
+                        htmlFor={`shot-${name}`}
+                        className="mb-0!"
+                        validateStatus={issue ? "error" : ""}
+                        {...(issue ? { help: issue } : {})}
+                      >
+                        <input
+                          id={`shot-${name}`}
+                          type="file"
+                          className="block w-full rounded-md border border-[var(--ant-color-border)] bg-[var(--ant-color-bg-container)] px-2.5 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-[var(--ant-color-fill-tertiary)] file:px-2.5 file:py-1 file:text-xs"
+                          accept={name === "file" ? mediaAccept : imageAccept}
+                          onChange={(event) => field.handleChange(event.target.files?.[0] ?? null)}
+                        />
+                      </Form.Item>
+                    );
+                  }}
+                </form.Field>
+              </Col>
+            ))}
+            <Col xs={24} sm={12}>
+              <form.AppField name="sortOrder">
+                {(field) => <field.TextControl label="实拍排序" type="number" />}
+              </form.AppField>
+            </Col>
+            <Col xs={24} sm={12}>
+              <form.Subscribe selector={(s) => s.isSubmitting}>
+                {(busy) => (
+                  <Button
+                    type="primary"
+                    htmlType="submit"
+                    autoInsertSpace={false}
+                    icon={<UploadOutlined aria-hidden="true" />}
+                    disabled={busy || isConflictError(error)}
+                  >
+                    上传会员实拍
+                  </Button>
+                )}
+              </form.Subscribe>
+            </Col>
+          </Row>
+        </form>
+        <ProblemNotice error={error} onRetry={refresh} />
+      </div>
+    </Card>
   );
 }
