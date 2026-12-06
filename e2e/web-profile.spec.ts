@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import type { components } from "../packages/api-client/src";
+import { fulfillIdentityPing } from "./fixtures/identity-ping";
 
 const uploadPath = "/api/v1/public/avatars/9af40bd1-b34f-4114-8b8a-9ff400d2eede";
 const telegramPhoto = "https://cdn5.telegram-cdn.org/file/profile-sample.jpg";
@@ -26,10 +27,7 @@ async function installProfileApi(page: Page): Promise<void> {
     const path = new URL(request.url()).pathname;
     if (request.method() !== "GET") expect(request.headers()["x-xsrf-token"]).toBe("profile-test");
     if (path.endsWith("/public/ping")) {
-      return route.fulfill({
-        json: {},
-        headers: { "set-cookie": "XSRF-TOKEN=profile-test; Path=/; SameSite=Lax" },
-      });
+      return fulfillIdentityPing(page, route, "profile-test");
     }
     if (path.endsWith("/public/regions"))
       return route.fulfill({ json: { currentCity: { cityCode: "cd", name: "成都" }, cities: [] } });

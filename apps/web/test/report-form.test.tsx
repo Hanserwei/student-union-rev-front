@@ -83,3 +83,28 @@ it("服务端提高正文字数下限时应阻止短文提交并标记字段", a
 
   expect(await screen.findByText("至少填写 3 字。")).toBeDefined();
 });
+
+it("报告提交遇到服务端异常时隐藏字段诊断并保留已填写的正文", async () => {
+  server.use(
+    http.post(reportsPath, () =>
+      HttpResponse.json(
+        {
+          fieldErrors: [{ field: "experienceText", message: "内部投稿诊断" }],
+          traceId: "report-trace",
+        },
+        { status: 500, headers: { "Content-Type": "application/problem+json" } },
+      ),
+    ),
+  );
+  await renderRoute(reportPath);
+  await completeRequiredFields();
+
+  fireEvent.click(screen.getByRole("button", { name: "提交报告" }));
+
+  expect(await screen.findByText(/report-trace/)).toBeDefined();
+  expect(screen.queryByText("内部投稿诊断")).toBeNull();
+  expect(screen.getByRole("textbox", { name: "体验正文" })).toHaveProperty(
+    "value",
+    "按预约时间到达现场。",
+  );
+});

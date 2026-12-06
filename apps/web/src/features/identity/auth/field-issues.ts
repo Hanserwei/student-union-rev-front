@@ -2,7 +2,7 @@ import { ApiProblemError } from "@student-union/api-client";
 
 export function fieldIssues(error: unknown): Record<string, string[]> {
   const groups = new Map<string, string[]>();
-  if (error instanceof ApiProblemError) {
+  if (error instanceof ApiProblemError && error.status < 500) {
     for (const { field, message } of error.fieldErrors) {
       if (field && message) groups.set(field, [...(groups.get(field) ?? []), message]);
     }

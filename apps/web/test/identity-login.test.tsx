@@ -65,3 +65,22 @@ it("登录被拒绝时统一提示用户名或密码错误", async () => {
   expect(screen.queryByText("账号不存在")).toBeNull();
   expect(readTelegram(flow)).toBeUndefined();
 });
+
+it("登录接口异常时提供追踪编号并隐藏字段中的诊断详情", async () => {
+  server.use(
+    http.post("*/api/v1/public/auth/login", () =>
+      HttpResponse.json(
+        { fieldErrors: [{ field: "username", message: "内部登录诊断" }], traceId: "login-trace" },
+        { status: 503, headers: { "Content-Type": "application/problem+json" } },
+      ),
+    ),
+  );
+  await renderRoute("/login");
+  await screen.findByLabelText("用户名");
+  fillCredentials();
+
+  fireEvent.click(screen.getByRole("button", { name: "登录" }));
+
+  expect(await screen.findByText(/login-trace/)).toBeDefined();
+  expect(screen.queryByText("内部登录诊断")).toBeNull();
+});

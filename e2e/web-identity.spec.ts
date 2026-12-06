@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { fulfillIdentityPing } from "./fixtures/identity-ping";
 
 const sdk = "https://telegram.org/js/telegram-widget.js?22";
 const sample = {
@@ -15,12 +16,7 @@ async function accountApi(page: Page, authenticated: boolean): Promise<void> {
   await page.route("**/api/v1/public/regions", (route) =>
     route.fulfill({ json: { currentCity: { cityCode: "cd", name: "成都" }, cities: [] } }),
   );
-  await page.route("**/api/v1/public/ping", (route) =>
-    route.fulfill({
-      json: {},
-      headers: { "set-cookie": "XSRF-TOKEN=sample; Path=/; SameSite=Lax" },
-    }),
-  );
+  await page.route("**/api/v1/public/ping", (route) => fulfillIdentityPing(page, route, "sample"));
   await page.route("**/api/v1/me", (route) =>
     authenticated
       ? route.fulfill({

@@ -69,7 +69,7 @@ export function ReportForm({
         if (member)
           void client.invalidateQueries({ queryKey: ["me", memberKey(member), "reports"] });
       } catch (reason) {
-        if (reason instanceof ApiProblemError) {
+        if (reason instanceof ApiProblemError && reason.status < 500) {
           const errors: Record<string, string[]> = {};
           for (const { field, message } of reason.fieldErrors) {
             const name = field.split(/[.[]/)[0];
