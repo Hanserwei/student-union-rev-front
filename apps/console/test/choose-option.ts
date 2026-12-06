@@ -45,8 +45,14 @@ function findVisibleMenuItem(label: string): HTMLElement | undefined {
     .find((el) => !el.closest('.ant-dropdown-hidden, [class*="-leave"]'));
 }
 
+async function findRowActionGroup(rowLabel?: string): Promise<HTMLElement> {
+  return screen.findByRole("group", {
+    name: rowLabel ? `${rowLabel}操作` : /操作$/,
+  });
+}
+
 /**
- * 打开表格行末的 `RowActions` 更多操作菜单。
+ * 打开表格行末 `RowActions` 的「更多」下拉菜单（仅操作项超出 `maxInline` 折叠时存在）。
  */
 export async function openRowActions(rowLabel?: string): Promise<HTMLElement> {
   const trigger = await screen.findByRole("button", {
@@ -57,9 +63,15 @@ export async function openRowActions(rowLabel?: string): Promise<HTMLElement> {
 }
 
 /**
- * 打开表格行末的 `RowActions` 更多操作菜单并点击指定菜单项。
+ * 触发指定行的操作项：优先直接点击行内平铺按钮，若该项位于「更多」下拉菜单则先展开再点击。
  */
 export async function chooseRowAction(label: string, rowLabel?: string): Promise<void> {
+  const group = await findRowActionGroup(rowLabel);
+  const inlineButton = within(group).queryByRole("button", { name: label });
+  if (inlineButton) {
+    fireEvent.click(inlineButton);
+    return;
+  }
   await openRowActions(rowLabel);
   const item = await waitFor(() => {
     const found = findVisibleMenuItem(label);
@@ -70,9 +82,17 @@ export async function chooseRowAction(label: string, rowLabel?: string): Promise
 }
 
 /**
- * 断言表格行末 `RowActions` 菜单中指定操作项处于禁用状态，并关闭该菜单以免干扰后续操作。
+ * 断言指定行的操作项处于禁用状态：兼容行内平铺按钮与「更多」下拉菜单中的操作项。
  */
 export async function expectRowActionDisabled(label: string, rowLabel?: string): Promise<void> {
+  const group = await findRowActionGroup(rowLabel);
+  const inlineButton = within(group).queryByRole("button", { name: label });
+  if (inlineButton) {
+    if (!(inlineButton instanceof HTMLButtonElement) || !inlineButton.disabled) {
+      throw new Error(`期望操作按钮「${label}」处于禁用状态`);
+    }
+    return;
+  }
   const trigger = await openRowActions(rowLabel);
   const item = await waitFor(() => {
     const found = findVisibleMenuItem(label);

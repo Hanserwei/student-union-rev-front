@@ -46,7 +46,7 @@ export function useListingListActions(fallbackCityCode: string): ListingListActi
     const items = [
       published
         ? {
-            label: "下架档案",
+            label: "下架",
             destructive: true,
             onClick: () => {
               publish.reset();
@@ -54,13 +54,13 @@ export function useListingListActions(fallbackCityCode: string): ListingListActi
             },
           }
         : {
-            label: "发布档案",
+            label: "发布",
             disabled: publish.isPending || !canPublish,
             ...(!canPublish ? { disabledReason: "完成合规核验后可发布" } : {}),
             onClick: () => publish.mutate(row),
           },
       {
-        label: "删除档案",
+        label: "删除",
         destructive: true,
         separatorBefore: true,
         disabled: published,

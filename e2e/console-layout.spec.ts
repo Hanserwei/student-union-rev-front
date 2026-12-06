@@ -11,6 +11,26 @@ test.beforeEach(async ({ context, page }) => {
   await expect(page).toHaveURL(/\/admin\/dashboard/);
 });
 
+test("切换行政区分栏时，高亮随所选城市移动", async ({ page }) => {
+  await page.goto("/admin/regions");
+  const chengdu = page.getByRole("cell", { name: "成都 cd", exact: true });
+  const chongqing = page.getByRole("cell", { name: "重庆 cq", exact: true });
+  const original = await chengdu.evaluate((cell) => getComputedStyle(cell).backgroundColor);
+  const districtsButton = (name: string) =>
+    page.getByRole("row", { name }).getByRole("button", { name: /管理行政区/ });
+
+  await districtsButton("成都 cd").press("Enter");
+  await expect
+    .poll(() => chengdu.evaluate((cell) => getComputedStyle(cell).backgroundColor))
+    .not.toBe(original);
+  await districtsButton("重庆 cq").press("Enter");
+
+  await expect(chengdu).toHaveCSS("background-color", original);
+  await expect
+    .poll(() => chongqing.evaluate((cell) => getComputedStyle(cell).backgroundColor))
+    .not.toBe(original);
+});
+
 test("键盘打开封面选择器时进入面板，关闭后回到当前封面按钮", async ({ page, context }) => {
   await consoleContentFixtures(context);
   await page.goto(`/admin/content/announcements/${announcementId}`);

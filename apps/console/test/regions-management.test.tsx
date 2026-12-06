@@ -40,7 +40,7 @@ it("编辑选定城市的行政区时应写入该区读取时的版本", async (
     }),
   );
   await renderRoute("/admin/regions?cityCode=cd&districtCity=cd");
-  await chooseRowAction("编辑行政区", "锦江区");
+  await chooseRowAction("编辑", "锦江区");
   fireEvent.change(screen.getByLabelText("行政区名称"), { target: { value: "锦江新区" } });
   fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
@@ -98,9 +98,9 @@ it("启用中城市与启用中行政区禁用删除；停用且无行政区的�
   );
 
   const router = await renderRoute("/admin/regions?districtCity=hz");
-  await expectRowActionDisabled("删除城市", "成都");
+  await expectRowActionDisabled("删除", "成都");
 
-  await chooseRowAction("删除城市", "杭州");
+  await chooseRowAction("删除", "杭州");
   const dialog = within(await screen.findByRole("dialog"));
   const confirm = dialog.getByRole("button", { name: "确认删除城市" });
   expect(confirm).toHaveProperty("disabled", true);
@@ -135,14 +135,46 @@ it("停用行政区删除时提交版本与理由，遇到 409 冲突展示提�
   );
 
   await renderRoute("/admin/regions?districtCity=cd");
-  await chooseRowAction("删除行政区", "锦江区");
+  await chooseRowAction("删除", "锦江区");
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "重复行政区" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除行政区" }));
   fireEvent.click(await screen.findByRole("button", { name: "重新加载最新版本" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
-  await chooseRowAction("删除行政区", "锦江区");
+  await chooseRowAction("删除", "锦江区");
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "重复行政区" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除行政区" }));
   await screen.findByText("此城市尚无行政区。");
+});
+it("打开行政区分栏后仅将对应城市的管理按钮标记为选中", async () => {
+  const hzCity: components["schemas"]["AdminCity"] = {
+    ...cityFixture,
+    code: "hz",
+    name: "杭州",
+    siteDomain: "hz.example.org",
+    districtCount: 2,
+    version: 2,
+  };
+  server.use(
+    http.get("*/api/v1/admin/regions/cities", () => HttpResponse.json([cityFixture, hzCity])),
+    http.get("*/api/v1/admin/regions/cities/hz/districts", () => HttpResponse.json([])),
+  );
+
+  await renderRoute("/admin/regions");
+  const cdButton = await screen.findByRole("button", { name: "管理行政区（1）" });
+  const hzButton = screen.getByRole("button", { name: "管理行政区（2）" });
+  expect(cdButton.getAttribute("aria-pressed")).toBe("false");
+  expect(hzButton.getAttribute("aria-pressed")).toBe("false");
+
+  fireEvent.click(hzButton);
+
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "管理行政区（2）" }).getAttribute("aria-pressed"),
+    ).toBe("true"),
+  );
+  expect(screen.getByRole("button", { name: "管理行政区（1）" }).getAttribute("aria-pressed")).toBe(
+    "false",
+  );
+  expect(await screen.findByText("杭州 · 行政区")).toBeDefined();
 });

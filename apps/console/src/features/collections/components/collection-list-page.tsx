@@ -159,13 +159,13 @@ export function CollectionListPage(): ReactElement {
                   disabled={!r.id}
                   items={[
                     {
-                      label: published ? "下架专区" : "发布专区",
+                      label: published ? "下架" : "发布",
                       destructive: published,
                       disabled: togglePublish.isPending,
                       onClick: () => togglePublish.mutate(r),
                     },
                     {
-                      label: "删除专区",
+                      label: "删除",
                       destructive: true,
                       separatorBefore: true,
                       disabled: published,

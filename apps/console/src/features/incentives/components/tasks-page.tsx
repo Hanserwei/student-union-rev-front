@@ -1,6 +1,6 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Space, Tag, Typography } from "antd";
+import { Alert, App, Button, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -86,37 +86,27 @@ export function TasksPage(): ReactElement {
                   ? `已有 ${r.claimedCount} 名会员领取过该任务，无法删除`
                   : undefined;
               return (
-                <Space size={4}>
-                  <Button
-                    size="small"
-                    autoInsertSpace={false}
-                    disabled={!r.id}
-                    onClick={() => select("edit", r)}
-                  >
-                    编辑
-                  </Button>
-                  <RowActions
-                    label={r.title ?? "任务"}
-                    disabled={!r.id}
-                    items={[
-                      { label: "同步会员任务进度", onClick: () => select("progress", r) },
-                      {
-                        label: r.enabled ? "停用" : "启用",
-                        destructive: r.enabled,
-                        separatorBefore: true,
-                        onClick: () => select("status", r),
-                      },
-                      {
-                        label: "删除任务",
-                        destructive: true,
-                        separatorBefore: true,
-                        disabled: Boolean(deleteDisabledReason),
-                        ...(deleteDisabledReason ? { disabledReason: deleteDisabledReason } : {}),
-                        onClick: () => select("delete", r),
-                      },
-                    ]}
-                  />
-                </Space>
+                <RowActions
+                  label={r.title ?? "任务"}
+                  disabled={!r.id}
+                  items={[
+                    { label: "编辑", onClick: () => select("edit", r) },
+                    { label: "同步进度", onClick: () => select("progress", r) },
+                    {
+                      label: r.enabled ? "停用" : "启用",
+                      destructive: r.enabled,
+                      onClick: () => select("status", r),
+                    },
+                    {
+                      label: "删除",
+                      destructive: true,
+                      separatorBefore: true,
+                      disabled: Boolean(deleteDisabledReason),
+                      ...(deleteDisabledReason ? { disabledReason: deleteDisabledReason } : {}),
+                      onClick: () => select("delete", r),
+                    },
+                  ]}
+                />
               );
             },
           },

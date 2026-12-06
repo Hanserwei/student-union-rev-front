@@ -27,7 +27,7 @@ it("限时活动列表对已发布活动禁用删除，编辑页归档活动删�
   );
 
   await renderRoute("/admin/incentives/activities");
-  await expectRowActionDisabled("删除活动", activity.title);
+  await expectRowActionDisabled("删除", activity.title);
 
   const router = await renderRoute(`/admin/incentives/activities/${activity.id}`);
   fireEvent.click(await screen.findByRole("button", { name: "删除活动" }));
@@ -65,16 +65,16 @@ it("任务规则启用或已领取时禁用删除，停用且零领取任务支�
   );
 
   await renderRoute("/admin/incentives/tasks");
-  await expectRowActionDisabled("删除任务", task.title);
+  await expectRowActionDisabled("删除", task.title);
 
-  await chooseRowAction("删除任务", deletableTask.title);
+  await chooseRowAction("删除", deletableTask.title);
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "测试规则移除" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除任务" }));
   expect(await screen.findByText("已有会员产生任务进度，无法删除")).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: "重新加载最新版本" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
-  await chooseRowAction("删除任务", deletableTask.title);
+  await chooseRowAction("删除", deletableTask.title);
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "测试规则移除" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除任务" }));
   await waitFor(() => expect(screen.queryByText("草稿任务")).toBeNull());

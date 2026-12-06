@@ -135,7 +135,7 @@ export function AuctionListPage(): ReactElement {
                       },
                     },
                     {
-                      label: "删除场次",
+                      label: "删除",
                       destructive: true,
                       separatorBefore: true,
                       disabled: Boolean(blockReason),

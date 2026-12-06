@@ -54,9 +54,9 @@ it("竞拍列表对已上架或有出价场次禁用删除，待上架无出价�
   );
 
   await renderRoute("/admin/auctions");
-  await expectRowActionDisabled("删除场次", "进行中竞拍");
+  await expectRowActionDisabled("删除", "进行中竞拍");
 
-  await chooseRowAction("删除场次", "已取消零出价场次");
+  await chooseRowAction("删除", "已取消零出价场次");
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "清理取消场次" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除场次" }));
 

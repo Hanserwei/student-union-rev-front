@@ -47,7 +47,7 @@ it("按 UUID 与任务标识提交累计进度并展示确认", async () => {
     ),
   );
   await renderRoute("/admin/incentives/tasks");
-  await chooseRowAction("同步会员任务进度");
+  await chooseRowAction("同步进度");
   fireEvent.change(screen.getByLabelText("会员 UUID"), { target: { value: memberId } });
   fireEvent.change(screen.getByLabelText("累计观测值"), { target: { value: "11" } });
 

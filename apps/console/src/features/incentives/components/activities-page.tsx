@@ -136,7 +136,7 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
                   ? []
                   : [{ label: "归档", destructive: true, onClick: () => select(r, "archive") }]),
                 {
-                  label: "删除活动",
+                  label: "删除",
                   destructive: true,
                   separatorBefore: true,
                   disabled: published,

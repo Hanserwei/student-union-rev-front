@@ -87,11 +87,30 @@ export async function saveDistrict(
     });
     return;
   }
-  if (!district.id) throw new Error("行政区缺少标识。");
   const { name, sortOrder, enabled } = body;
+  await reviseDistrict(cityCode, district, { name, sortOrder, enabled });
+}
+
+async function reviseDistrict(
+  cityCode: string,
+  district: District,
+  fields: Omit<components["schemas"]["DistrictRevision"], "expectedVersion">,
+): Promise<void> {
+  if (!district.id) throw new Error("行政区缺少标识。");
   await adminClient.fetch.PUT("/api/v1/admin/regions/cities/{cityCode}/districts/{districtId}", {
     params: { path: { cityCode, districtId: district.id } },
-    body: { name, sortOrder, enabled, expectedVersion: district.version },
+    body: { ...fields, expectedVersion: district.version },
+  });
+}
+/**
+ * 直接翻转行政区启用状态，复用更新端点并提交读取时的乐观锁版本。
+ */
+export async function toggleDistrictStatus(cityCode: string, district: District): Promise<void> {
+  if (!district.name) throw new Error("行政区缺少名称。");
+  await reviseDistrict(cityCode, district, {
+    name: district.name,
+    sortOrder: district.sortOrder,
+    enabled: !district.enabled,
   });
 }
 export async function deleteDistrict(

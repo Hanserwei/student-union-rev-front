@@ -1,49 +1,13 @@
 import type { components } from "@student-union/api-client";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
-import { beforeEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { chooseRowAction, expectRowActionDisabled } from "./choose-option";
-import { operationsServer } from "./operations-server";
 import { renderRoute } from "./render-route";
+import { emptyGroupId, group, groupId, tag, tagServer, usedTag } from "./tag-fixtures";
 
-const groupId = "1aafd6f1-de70-4a50-99f6-3c40b8b9953d";
-const emptyGroupId = "2aafd6f1-de70-4a50-99f6-3c40b8b9953d";
-const tag = {
-  id: "b55233d2-5376-4170-9426-8ec351342417",
-  groupId,
-  code: "portrait",
-  name: "肖像",
-  description: "人像摄影",
-  quickFilter: false,
-  enabled: true,
-  sortOrder: 0,
-  listingCount: 0,
-  collectionCount: 0,
-  version: 2,
-} satisfies components["schemas"]["TagAdminView"];
-const usedTag = {
-  ...tag,
-  id: "c55233d2-5376-4170-9426-8ec351342417",
-  code: "outdoor",
-  name: "外景",
-  listingCount: 3,
-  collectionCount: 1,
-  version: 4,
-} satisfies components["schemas"]["TagAdminView"];
-const group = {
-  id: groupId,
-  code: "photo",
-  name: "摄影",
-  enabled: true,
-  multiSelect: true,
-  sortOrder: 1,
-  version: 5,
-  tags: [tag],
-} satisfies components["schemas"]["TagGroupAdminView"];
-const server = operationsServer();
-beforeEach(() =>
-  server.use(http.get("*/api/v1/admin/tag-groups", () => HttpResponse.json([group]))),
-);
+const server = tagServer();
+
 it("编辑快捷标签时应保留所属分组并提交标签自身的版本", async () => {
   let body: unknown;
   server.use(
@@ -53,10 +17,12 @@ it("编辑快捷标签时应保留所属分组并提交标签自身的版本", a
     }),
   );
   const router = await renderRoute("/admin/tags");
-  fireEvent.click(await screen.findByRole("button", { name: "摄影" }));
-  await chooseRowAction("编辑标签", "肖像");
-  fireEvent.click(screen.getByRole("switch", { name: "用作快捷筛选" }));
-  fireEvent.click(screen.getByRole("button", { name: "保存" }));
+  const nav = await screen.findByRole("navigation", { name: "标签组目录" });
+  fireEvent.click(within(nav).getByRole("button", { name: "摄影" }));
+  await chooseRowAction("编辑", "肖像");
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.click(dialog.getByRole("switch", { name: "用作快捷筛选" }));
+  fireEvent.click(dialog.getByRole("button", { name: "保存" }));
 
   await waitFor(() =>
     expect(body).toMatchObject({
@@ -68,6 +34,7 @@ it("编辑快捷标签时应保留所属分组并提交标签自身的版本", a
   );
   expect(router.state.location.search).toMatchObject({ groupId });
 });
+
 it("新建标签被合规规则拒绝时应把提示关联到错误字段并保留输入", async () => {
   server.use(
     http.post("*/api/v1/admin/tags", () =>
@@ -94,6 +61,7 @@ it("新建标签被合规规则拒绝时应把提示关联到错误字段并保�
     ).toHaveProperty("value", "测试名称"),
   );
 });
+
 it("新建标签组时应发送分组排序及多选设置", async () => {
   let body: unknown;
   server.use(
@@ -104,10 +72,11 @@ it("新建标签组时应发送分组排序及多选设置", async () => {
   );
   await renderRoute("/admin/tags");
   fireEvent.click(await screen.findByRole("button", { name: "新建标签组" }));
-  fireEvent.change(screen.getByLabelText("分组编码"), { target: { value: "topic" } });
-  fireEvent.change(screen.getByLabelText("分组名称"), { target: { value: "主题" } });
-  fireEvent.click(screen.getByRole("switch", { name: "允许多选" }));
-  fireEvent.click(screen.getByRole("button", { name: "保存" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText("分组编码"), { target: { value: "topic" } });
+  fireEvent.change(dialog.getByLabelText("分组名称"), { target: { value: "主题" } });
+  fireEvent.click(dialog.getByRole("switch", { name: "允许多选" }));
+  fireEvent.click(dialog.getByRole("button", { name: "保存" }));
 
   await waitFor(() =>
     expect(body).toEqual({
@@ -119,7 +88,8 @@ it("新建标签组时应发送分组排序及多选设置", async () => {
     }),
   );
 });
-it("展示标签引用计数并对有引用标签禁用删除，未引用标签和空标签组支持受控删除", async () => {
+
+it("展示标签引用计数并对有引用标签禁用删除，删除当前空标签组后自动切换到下一个可用分组", async () => {
   let groups: components["schemas"]["TagGroupAdminView"][] = [
     { ...group, tags: [tag, usedTag] },
     {
@@ -149,17 +119,14 @@ it("展示标签引用计数并对有引用标签禁用删除，未引用标签�
     }),
   );
 
-  await renderRoute(`/admin/tags?groupId=${groupId}`);
+  const router = await renderRoute(`/admin/tags?groupId=${groupId}`);
   expect(await screen.findByText("未使用")).toBeDefined();
   expect(await screen.findByText("档案 3 / 专区 1")).toBeDefined();
 
-  const deleteGroupButtons = screen.getAllByRole("button", { name: "删除标签组" });
-  expect(deleteGroupButtons[0]).toHaveProperty("disabled", true);
-  expect(deleteGroupButtons[1]).toHaveProperty("disabled", false);
+  expect(screen.getByRole("button", { name: "删除标签组" })).toHaveProperty("disabled", true);
+  await expectRowActionDisabled("删除", "外景");
 
-  await expectRowActionDisabled("删除标签", "外景");
-
-  await chooseRowAction("删除标签", "肖像");
+  await chooseRowAction("删除", "肖像");
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "合并标签" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除标签" }));
 
@@ -170,9 +137,12 @@ it("展示标签引用计数并对有引用标签禁用删除，未引用标签�
     }),
   );
 
-  const enabledDeleteGroup = screen.getAllByRole("button", { name: "删除标签组" })[1];
-  expect(enabledDeleteGroup).toBeDefined();
-  if (enabledDeleteGroup) fireEvent.click(enabledDeleteGroup);
+  const nav = screen.getByRole("navigation", { name: "标签组目录" });
+  fireEvent.click(within(nav).getByRole("button", { name: "空分组" }));
+  await screen.findByRole("heading", { name: "空分组" });
+  const deleteEmptyGroup = screen.getByRole("button", { name: "删除标签组" });
+  expect(deleteEmptyGroup).toHaveProperty("disabled", false);
+  fireEvent.click(deleteEmptyGroup);
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "清理空分组" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除标签组" }));
 
@@ -182,4 +152,5 @@ it("展示标签引用计数并对有引用标签禁用删除，未引用标签�
       body: { expectedVersion: 6, reason: "清理空分组" },
     }),
   );
+  await waitFor(() => expect(router.state.location.search).toMatchObject({ groupId }));
 });

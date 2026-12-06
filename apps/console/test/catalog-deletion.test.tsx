@@ -37,9 +37,9 @@ it("车库列表对已发布档案禁用删除，草稿档案支持受控删除�
   );
 
   await renderRoute("/admin/listings?cityCode=cd");
-  await expectRowActionDisabled("删除档案", "CD-012");
+  await expectRowActionDisabled("删除", "CD-012");
 
-  await chooseRowAction("删除档案", "CD-099");
+  await chooseRowAction("删除", "CD-099");
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "重复建档清理" } });
   fireEvent.click(screen.getByRole("button", { name: "确认删除档案" }));
 
@@ -114,7 +114,7 @@ it("专区列表与详情页支持受控删除，已发布专区禁用删除，�
   );
 
   await renderRoute("/admin/collections?cityCode=cd");
-  await expectRowActionDisabled("删除专区", "已发布专区");
+  await expectRowActionDisabled("删除", "已发布专区");
 
   const router = await renderRoute(`/admin/collections/${collectionFixture.id}?cityCode=cd`);
   fireEvent.click(await screen.findByRole("button", { name: "删除专区" }));

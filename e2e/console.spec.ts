@@ -141,7 +141,7 @@ test("窄屏公告编辑器在源码和预览间切换时保留草稿与输入�
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 
-test("公告行菜单打开预约弹窗后，选择时分并按 Escape 可返回同一份草稿", async ({
+test("行内发布按钮打开预约弹窗后，选择时分并按 Escape 可返回同一份草稿", async ({
   page,
   context,
 }) => {
@@ -152,9 +152,10 @@ test("公告行菜单打开预约弹窗后，选择时分并按 Escape 可返回
   await page.getByLabel("密码").fill("test-password");
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await page.getByRole("link", { name: "公告管理", exact: true }).click();
-  const more = page.getByRole("button", { name: "夏季服务时间的更多操作" });
-  await more.click();
-  await page.getByRole("menuitem", { name: "发布", exact: true }).click();
+  const publish = page
+    .getByRole("group", { name: "夏季服务时间操作" })
+    .getByRole("button", { name: "发布", exact: true });
+  await publish.click();
 
   const dialog = page.getByRole("dialog", { name: "发布夏季服务时间" });
   const field = dialog.getByRole("textbox", { name: "预约发布时间（UTC，可选）" });
@@ -168,5 +169,5 @@ test("公告行菜单打开预约弹窗后，选择时分并按 Escape 可返回
   await expect(hourList).toBeHidden();
   await expect(field).toHaveValue("2030-04-15T13:30:12.125");
   await dialog.getByRole("button", { name: "取消", exact: true }).click();
-  await expect(more).toBeFocused();
+  await expect(publish).toBeFocused();
 });

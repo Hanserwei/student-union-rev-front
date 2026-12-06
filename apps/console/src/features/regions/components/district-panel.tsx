@@ -3,18 +3,28 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Card, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
-import { type District, deleteDistrict, districtOptions, regionsKey } from "../api/regions";
+import type { RowUpdates } from "../../../lib/use-row-updates";
+import {
+  type District,
+  deleteDistrict,
+  districtOptions,
+  regionsKey,
+  toggleDistrictStatus,
+} from "../api/regions";
 import { DistrictEditor } from "./district-editor";
 
 export function DistrictPanel({
   cityCode,
   cityName,
+  updates,
   onClose,
 }: {
   cityCode: string;
   cityName: string;
+  updates: RowUpdates<"enabled">;
   onClose: () => void;
 }): ReactElement {
   const districts = useQuery(districtOptions(cityCode));
@@ -25,7 +35,14 @@ export function DistrictPanel({
 
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
-    setEdit(undefined);
+  }
+
+  function handleToggleStatus(district: District): void {
+    void updates.submit(district.id, "enabled", async () => {
+      await toggleDistrictStatus(cityCode, district);
+      message.success(district.enabled ? "已停用行政区" : "已启用行政区");
+      await refresh();
+    });
   }
 
   return (
@@ -54,56 +71,84 @@ export function DistrictPanel({
         </Space>
       }
     >
-      <DataTable
-        rows={districts.data ?? []}
-        rowKey={(r) => r.id ?? r.code ?? r.name ?? ""}
-        loading={districts.isPending}
-        error={districts.error}
-        onRetry={() => void districts.refetch()}
-        emptyText="此城市尚无行政区。"
-        columns={[
-          {
-            header: "行政区",
-            cell: (d) => (
-              <div>
-                <div>{d.name}</div>
-                <Typography.Text type="secondary" className="font-mono text-xs">
-                  {d.code}
-                </Typography.Text>
-              </div>
-            ),
-          },
-          { header: "排序", cell: (d) => <span className="tabular-nums">{d.sortOrder}</span> },
-          {
-            header: "状态",
-            cell: (d) => (
-              <Tag variant="filled" color={d.enabled ? "success" : "default"}>
-                {d.enabled ? "启用" : "停用"}
-              </Tag>
-            ),
-          },
-          {
-            header: "操作",
-            cell: (d) => (
-              <RowActions
-                label={d.name ?? d.code ?? "行政区"}
-                disabled={!d.id}
-                items={[
-                  { label: "编辑行政区", onClick: () => setEdit(d) },
-                  {
-                    label: "删除行政区",
-                    destructive: true,
-                    separatorBefore: true,
-                    disabled: d.enabled,
-                    ...(d.enabled ? { disabledReason: "请先停用后再删除" } : {}),
-                    onClick: () => setDeleteTarget(d),
-                  },
-                ]}
+      <div className="grid min-w-0 gap-3">
+        {districts.data?.map((district) => {
+          const error = updates.get(district.id)?.error;
+          return error ? (
+            <div key={district.id} className="grid gap-1">
+              <Typography.Text strong>{district.name ?? district.code}</Typography.Text>
+              <ProblemNotice
+                error={error}
+                onRetry={() =>
+                  void updates.reload(
+                    district.id,
+                    async () => (await districts.refetch()).isSuccess,
+                  )
+                }
               />
-            ),
-          },
-        ]}
-      />
+            </div>
+          ) : null;
+        })}
+        <DataTable
+          rows={districts.data ?? []}
+          rowKey={(r) => r.id ?? r.code ?? r.name ?? ""}
+          loading={districts.isPending}
+          error={districts.error}
+          onRetry={() => void districts.refetch()}
+          emptyText="此城市尚无行政区。"
+          columns={[
+            {
+              header: "行政区",
+              cell: (d) => (
+                <div>
+                  <div>{d.name}</div>
+                  <Typography.Text type="secondary" className="font-mono text-xs">
+                    {d.code}
+                  </Typography.Text>
+                </div>
+              ),
+            },
+            { header: "排序", cell: (d) => <span className="tabular-nums">{d.sortOrder}</span> },
+            {
+              header: "状态",
+              cell: (d) => (
+                <Tag variant="filled" color={d.enabled ? "success" : "default"}>
+                  {d.enabled ? "启用" : "停用"}
+                </Tag>
+              ),
+            },
+            {
+              header: "操作",
+              cell: (d) => {
+                const update = updates.get(d.id);
+                return (
+                  <RowActions
+                    label={d.name ?? d.code ?? "行政区"}
+                    disabled={!d.id || update?.blocked === true}
+                    items={[
+                      { label: "编辑", onClick: () => setEdit(d) },
+                      {
+                        label: d.enabled ? "停用" : "启用",
+                        destructive: d.enabled,
+                        loading: update?.pending === "enabled",
+                        onClick: () => handleToggleStatus(d),
+                      },
+                      {
+                        label: "删除",
+                        destructive: true,
+                        separatorBefore: true,
+                        disabled: d.enabled,
+                        ...(d.enabled ? { disabledReason: "请先停用后再删除" } : {}),
+                        onClick: () => setDeleteTarget(d),
+                      },
+                    ]}
+                  />
+                );
+              },
+            },
+          ]}
+        />
+      </div>
       {deleteTarget && (
         <ReasonDialog
           title="删除行政区"
@@ -122,7 +167,10 @@ export function DistrictPanel({
           cityCode={cityCode}
           district={edit === "new" ? undefined : edit}
           onClose={() => setEdit(undefined)}
-          onRefresh={refresh}
+          onRefresh={async () => {
+            await refresh();
+            setEdit((current) => (current === edit ? undefined : current));
+          }}
         />
       )}
     </Card>

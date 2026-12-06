@@ -25,7 +25,7 @@ it("连续编辑站点时应使用刚保存的版本并显示最新资料", asyn
   );
   await renderRoute("/admin/regions");
   for (const domain of ["cd1.example.org", "cd2.example.org"]) {
-    await chooseRowAction("编辑城市");
+    await chooseRowAction("编辑");
     fireEvent.change(screen.getByLabelText("站点域名"), { target: { value: domain } });
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
     await screen.findByText(domain);
@@ -41,7 +41,7 @@ it("停用城市必须填写理由并提交站点当前版本", async () => {
     }),
   );
   await renderRoute("/admin/regions");
-  await chooseRowAction("停用站点");
+  await chooseRowAction("停用");
   const confirm = screen.getByRole("button", { name: "确认停用站点" });
   fireEvent.change(screen.getByLabelText("操作理由"), { target: { value: "  " } });
   expect(confirm).toHaveProperty("disabled", true);

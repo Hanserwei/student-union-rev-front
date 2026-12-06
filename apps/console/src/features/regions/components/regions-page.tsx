@@ -1,23 +1,17 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { App, Button, Card, Col, Row, Skeleton, Statistic, Tag, Typography } from "antd";
+import { App, Button, Card, Col, Row, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
-import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
-import {
-  type City,
-  changeCityStatus,
-  cityOptions,
-  deleteCity,
-  regionStatsOptions,
-  regionsKey,
-} from "../api/regions";
+import { useRowUpdates } from "../../../lib/use-row-updates";
+import { type City, changeCityStatus, cityOptions, deleteCity, regionsKey } from "../api/regions";
 import { CityEditor } from "./city-editor";
 import { CityFilter } from "./city-filter";
 import { DistrictPanel } from "./district-panel";
+import { RegionStats } from "./region-stats";
 
 const route = getRouteApi("/admin/regions");
 
@@ -27,15 +21,14 @@ export function RegionsPage(): ReactElement {
   const cache = useQueryClient();
   const { message } = App.useApp();
   const cities = useQuery(cityOptions(cityCode));
-  const stats = useQuery(regionStatsOptions);
   const [edit, setEdit] = useState<City | "new">();
   const [statusCity, setStatusCity] = useState<City>();
   const [deleteTarget, setDeleteTarget] = useState<City>();
+  const districtUpdates = useRowUpdates<"enabled">();
   const selected = cities.data?.find((c) => c.code === districtCity);
 
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
-    setEdit(undefined);
   }
 
   return (
@@ -56,42 +49,7 @@ export function RegionsPage(): ReactElement {
           新建城市
         </Button>
       </header>
-      {stats.isPending ? (
-        <Skeleton active paragraph={{ rows: 1 }} />
-      ) : stats.error ? (
-        <ProblemNotice error={stats.error} onRetry={() => void stats.refetch()} />
-      ) : (
-        <Row gutter={[12, 12]}>
-          <Col xs={24} sm={12}>
-            <Card size="small">
-              <Statistic
-                title="启用站点"
-                value={stats.data.enabledCities}
-                suffix={
-                  <span className="ml-1 text-base font-normal text-[var(--ant-color-text-secondary)]">
-                    / {stats.data.totalCities}
-                  </span>
-                }
-                classNames={{ content: "tabular-nums" }}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={12}>
-            <Card size="small">
-              <Statistic
-                title="启用行政区"
-                value={stats.data.enabledDistricts}
-                suffix={
-                  <span className="ml-1 text-base font-normal text-[var(--ant-color-text-secondary)]">
-                    / {stats.data.totalDistricts}
-                  </span>
-                }
-                classNames={{ content: "tabular-nums" }}
-              />
-            </Card>
-          </Col>
-        </Row>
-      )}
+      <RegionStats />
       <Row gutter={[16, 16]} align="top" data-tour="regions-main">
         <Col xs={24} xl={selected?.code ? 14 : 24}>
           <Card size="small">
@@ -104,6 +62,11 @@ export function RegionsPage(): ReactElement {
               <DataTable
                 rows={cities.data ?? []}
                 rowKey={(r) => r.code ?? r.siteDomain ?? ""}
+                rowClassName={(c) =>
+                  c.code && c.code === selected?.code
+                    ? "bg-[var(--ant-color-primary-bg)] [&>td]:bg-[var(--ant-color-primary-bg)]!"
+                    : ""
+                }
                 loading={cities.isPending}
                 error={cities.error}
                 onRetry={() => void cities.refetch()}
@@ -136,19 +99,24 @@ export function RegionsPage(): ReactElement {
                   },
                   {
                     header: "行政区",
-                    cell: (c) => (
-                      <Button
-                        type="link"
-                        size="small"
-                        autoInsertSpace={false}
-                        disabled={!c.code}
-                        onClick={() =>
-                          void navigate({ search: (old) => ({ ...old, districtCity: c.code }) })
-                        }
-                      >
-                        管理行政区（{c.districtCount}）
-                      </Button>
-                    ),
+                    cell: (c) => {
+                      const isCurrent = Boolean(c.code && c.code === selected?.code);
+                      return (
+                        <Button
+                          color="primary"
+                          variant={isCurrent ? "filled" : "link"}
+                          size="small"
+                          autoInsertSpace={false}
+                          disabled={!c.code}
+                          aria-pressed={isCurrent}
+                          onClick={() =>
+                            void navigate({ search: (old) => ({ ...old, districtCity: c.code }) })
+                          }
+                        >
+                          管理行政区（{c.districtCount}）
+                        </Button>
+                      );
+                    },
                   },
                   {
                     header: "操作",
@@ -163,15 +131,14 @@ export function RegionsPage(): ReactElement {
                           label={c.name ?? c.code ?? "城市"}
                           disabled={!c.code}
                           items={[
-                            { label: "编辑城市", onClick: () => setEdit(c) },
+                            { label: "编辑", onClick: () => setEdit(c) },
                             {
-                              label: c.enabled ? "停用站点" : "启用站点",
+                              label: c.enabled ? "停用" : "启用",
                               destructive: c.enabled,
-                              separatorBefore: true,
                               onClick: () => setStatusCity(c),
                             },
                             {
-                              label: "删除城市",
+                              label: "删除",
                               destructive: true,
                               separatorBefore: true,
                               disabled: Boolean(deleteDisabledReason),
@@ -196,6 +163,7 @@ export function RegionsPage(): ReactElement {
               key={selected.code}
               cityCode={selected.code}
               cityName={selected.name ?? selected.code}
+              updates={districtUpdates}
               onClose={() =>
                 void navigate({ search: (old) => ({ ...old, districtCity: undefined }) })
               }
@@ -242,7 +210,10 @@ export function RegionsPage(): ReactElement {
         <CityEditor
           city={edit === "new" ? undefined : edit}
           onClose={() => setEdit(undefined)}
-          onRefresh={refresh}
+          onRefresh={async () => {
+            await refresh();
+            setEdit((current) => (current === edit ? undefined : current));
+          }}
         />
       )}
     </div>

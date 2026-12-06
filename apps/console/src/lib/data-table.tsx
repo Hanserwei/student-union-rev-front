@@ -22,6 +22,8 @@ interface TableProps<T> {
   columns: readonly TableColumn<T>[];
   rows: T[];
   rowKey: (row: T) => string | number;
+  /** 可选的行样式回调，用于主从分栏等场景高亮当前选中行。 */
+  rowClassName?: (row: T) => string;
   /** 支持点击行内空白区域，键盘访问由同一行的详情链接或按钮提供。 */
   onRowClick?: (row: T) => void;
   loading?: boolean;
@@ -42,6 +44,7 @@ export function DataTable<T extends object>({
   columns,
   rows,
   rowKey,
+  rowClassName,
   onRowClick,
   loading,
   error,
@@ -132,6 +135,7 @@ export function DataTable<T extends object>({
         columns={tableColumns}
         dataSource={rows}
         rowKey={(record) => String(rowKey(record))}
+        {...(rowClassName ? { rowClassName } : {})}
         loading={Boolean(loading)}
         scroll={{ x: "max-content" }}
         pagination={paginationConfig}
