@@ -74,12 +74,19 @@ it("娱乐文章支持直传封面和附加视频并以同源公开路径提交�
   );
 
   await renderRoute(`/admin/content/entertainments/${id}`);
-  const coverInput = await screen.findByLabelText("封面地址");
+  fireEvent.click(await screen.findByLabelText("封面地址"));
 
   const cover = new File([new Uint8Array([1, 2, 3])], "cover.jpg", { type: "image/jpeg" });
-  fireEvent.change(screen.getByLabelText("封面地址文件上传"), { target: { files: [cover] } });
+  fireEvent.change(await screen.findByLabelText("封面地址文件上传"), {
+    target: { files: [cover] },
+  });
 
-  await waitFor(() => expect(coverInput).toHaveProperty("value", coverPath));
+  await waitFor(() =>
+    expect(screen.getByAltText("封面地址预览")).toHaveProperty(
+      "src",
+      expect.stringContaining(coverPath),
+    ),
+  );
 
   const video = new File([new Uint8Array([4, 5, 6])], "clip.mp4", { type: "video/mp4" });
   fireEvent.change(screen.getByLabelText("上传附加媒体文件"), { target: { files: [video] } });
@@ -128,7 +135,10 @@ it("封面上传完成前不能保存娱乐文章", async () => {
   const save = await screen.findByRole<HTMLButtonElement>("button", { name: "保存娱乐文章" });
   const cover = new File(["jpg"], "cover.jpg", { type: "image/jpeg" });
 
-  fireEvent.change(screen.getByLabelText("封面地址文件上传"), { target: { files: [cover] } });
+  fireEvent.click(screen.getByLabelText("封面地址"));
+  fireEvent.change(await screen.findByLabelText("封面地址文件上传"), {
+    target: { files: [cover] },
+  });
   try {
     await uploadStarted.promise;
 

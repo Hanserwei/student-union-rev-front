@@ -26,7 +26,7 @@ it("单卡失败时其余七张卡片可读，局部重试只重新请求失败�
   expect(main.getAllByRole("region")).toHaveLength(8);
   expect(main.getByText("2026-12-01")).toBeDefined();
   fireEvent.click(failed.getByRole("button", { name: "重试" }));
-  expect(await failed.findByText("17")).toBeDefined();
+  expect((await failed.findAllByText("17")).length).toBeGreaterThan(0);
   expect(calls.sort()).toEqual(Object.keys(dashboardStats).sort());
 });
 it("切换城市只更新支持分城的三张统计卡并保留城市深链", async () => {

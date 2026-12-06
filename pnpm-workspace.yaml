@@ -6,6 +6,7 @@ catalog:
   "@ant-design/cli": "6.7.2"
   "@ant-design/cssinjs": "2.2.0"
   "@ant-design/icons": "6.3.4"
+  "@ant-design/plots": "2.6.8"
   "@babel/core": "8.1.5"
   "@base-ui/react": "1.9.0"
   "@biomejs/biome": "2.6.10"

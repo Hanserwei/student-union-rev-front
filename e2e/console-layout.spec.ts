@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { announcementId, consoleContentFixtures } from "./fixtures/console-content";
 import { consoleSession, listingId, reportId } from "./fixtures/console-session";
 
 test.beforeEach(async ({ context, page }) => {
@@ -8,6 +9,34 @@ test.beforeEach(async ({ context, page }) => {
   await page.getByLabel("密码").fill("test-password");
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/dashboard/);
+});
+
+test("键盘打开封面选择器时进入面板，关闭后回到当前封面按钮", async ({ page, context }) => {
+  await consoleContentFixtures(context);
+  await page.goto(`/admin/content/announcements/${announcementId}`);
+  const trigger = page.getByRole("button", { name: "封面地址", exact: true });
+  const picker = page.getByRole("dialog", { name: "选择封面地址" });
+
+  await trigger.press("Enter");
+  await expect(picker).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(picker.getByRole("radiogroup", { name: "图片来源" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+
+  await trigger.press("Enter");
+  await picker.getByRole("radio", { name: "本地上传" }).press("ArrowRight");
+  const link = picker.getByRole("textbox", { name: "封面地址图片链接" });
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await link.fill("https://cdn.example.org/cover.jpg");
+  await link.press("Enter");
+
+  const replace = page.getByRole("button", { name: "更换封面地址" });
+  await expect(replace).toBeFocused();
+  await replace.press("Enter");
+  await picker.getByRole("button", { name: "取消" }).press("Enter");
+  await expect(replace).toBeFocused();
 });
 
 for (const [name, path] of [

@@ -17,7 +17,7 @@
   - **B 端（`apps/console`）**：**Ant Design v6 (`antd`)** + **`@ant-design/icons`** + **`@ant-design/cssinjs`**（搭配 `<StyleProvider layer>` 与 **Tailwind CSS v4** 布局辅助），通过 **`@ant-design/cli`**（`antd design.md` / `antd info` / `antd doctor` / `antd lint`）校验组件与主题规范。
 - **路由、状态与数据层**：**TanStack Router v1**、**TanStack Query v5**、**TanStack Form v1**、**Zustand v5**、**Zod v4**（Standard Schema）；数据表格在 B 端统一采用 **Ant Design `Table`**（TanStack Table v9 / TanStack Virtual v3 仅用于非 Ant Design 场景或按需虚拟化）。
 - **契约与通信**：**`openapi-typescript` + `openapi-fetch` + `openapi-react-query`**（底层基于原生 `fetch`）。
-- **专项能力**：**Motion**（C 端动效）、**Recharts v3**（经 shadcn/ui Charts 封装）、**Yet Another React Lightbox**（图集/视频预览）、**react-markdown + remark-gfm + rehype-sanitize**（CommonMark 安全渲染）、**CodeMirror 6**（B 端 CommonMark 编辑）、**`@marsidev/react-turnstile`**（注册人机验证）、**date-fns v4 + `@date-fns/tz`**（UTC 与本地时区处理）。
+- **专项能力**：**Motion**（C 端动效）、**Recharts v3**（C 端图表，经 shadcn/ui Charts 封装）、**Ant Design Charts（`@ant-design/plots`）**（B 端统计图表，按需加载）、**Yet Another React Lightbox**（图集/视频预览）、**react-markdown + remark-gfm + rehype-sanitize**（CommonMark 安全渲染）、**CodeMirror 6**（B 端 CommonMark 编辑）、**`@marsidev/react-turnstile`**（注册人机验证）、**date-fns v4 + `@date-fns/tz`**（UTC 与本地时区处理）。
 - **测试体系**：**Vitest 5**（含 Browser Mode）、**Testing Library**、**MSW v3**、**Playwright (v1.65+)**。
 
 ### 2. 严格禁止项（历史债务黑名单）

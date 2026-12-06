@@ -133,6 +133,7 @@
 - **亮暗模式与 Token 体系**：应用壳层通过 `ConfigProvider` 的 `theme` 配置统一驱动视觉——亮色模式使用 `theme.defaultAlgorithm`，暗色模式使用 `theme.darkAlgorithm`，与 `document.documentElement.dataset.theme` 及持久化外观状态保持严格同步；静态反馈统一经由 `<App>` 上下文获取，禁止绕过 Token 手写零散覆盖样式或使用 Ant Design v5 已废弃属性。
 - **壳层与城市隔离**：桌面端保持左侧可折叠侧栏（`Layout.Sider` + 分组 `Menu`）+ 顶部面包屑（`Breadcrumb`）与外观/会话操作区 + 内容区高密度表格（Ant Design `Table`）/分屏工作台，窄屏自动响应式适配；严禁在管理端显示 C 端风格的全局城市头切换器（管理端城市筛选只能出现在具体列表/表单的显式 `cityCode` 控件内）。
 - **合规审核工作台**：审核工作台采用左右分屏（左：私有凭证/实拍安全预览区；右：资料核对 + 三项默认未勾选的合规确认框 + 决策理由栏）。
+- B 端总览使用 `@ant-design/plots` 绘制统计图表，颜色随控制台主题切换。环形图按互斥分项表示占比，提示框展示接口原值。Canvas 不可用时，以表格呈现相同的数据。
 - **规范校验**：所有 B 端组件迁移与新增页面须使用 `@ant-design/cli`（`antd info <Component>`、`antd doctor`、`antd lint`）校验 v6 API 与无障碍规范。
 
 ---

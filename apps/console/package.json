@@ -15,6 +15,7 @@
   "dependencies": {
     "@ant-design/cssinjs": "catalog:",
     "@ant-design/icons": "catalog:",
+    "@ant-design/plots": "catalog:",
     "@codemirror/commands": "catalog:",
     "@codemirror/lang-markdown": "catalog:",
     "@codemirror/language": "catalog:",

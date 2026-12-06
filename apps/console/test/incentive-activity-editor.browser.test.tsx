@@ -73,7 +73,8 @@ it("活动封面上传完成后才可保存，并提交回执中的同源路径"
   const file = new File([new Uint8Array([1])], "cover.png", { type: "image/png" });
 
   try {
-    fireEvent.change(screen.getByLabelText("封面链接（可选）文件上传"), {
+    fireEvent.click(screen.getByLabelText("封面链接（可选）"));
+    fireEvent.change(await screen.findByLabelText("封面链接（可选）文件上传"), {
       target: { files: [file] },
     });
     await waitFor(() => expect(upload).toHaveBeenCalledWith("ACTIVITY_COVER", "IMAGE"));
@@ -84,7 +85,7 @@ it("活动封面上传完成后才可保存，并提交回执中的同源路径"
     release?.();
   }
   await waitFor(() =>
-    expect(screen.getByLabelText("封面链接（可选）")).toHaveProperty("value", path),
+    expect(screen.getByAltText("封面链接（可选）预览").getAttribute("src")).toBe(path),
   );
   await page.getByRole("button", { name: "保存活动" }).click();
 
