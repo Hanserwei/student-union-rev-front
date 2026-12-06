@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { antdSelect, pickAntdSelectOption } from "./fixtures/antd-select";
+import { pickAntdSelectOption } from "./fixtures/antd-select";
 import { announcementId, consoleContentFixtures, memberId } from "./fixtures/console-content";
 import { consoleSession } from "./fixtures/console-session";
 
@@ -28,14 +28,17 @@ test("管理员登录后切换授权城市并完成双审核，管理列表仅�
   await expect(page).toHaveURL(/\/admin\/dashboard/);
   await page.getByRole("link", { name: "档案审核", exact: true }).click();
   const city = page.getByRole("combobox", { name: "工作城市" });
-  const citySelect = antdSelect(page, "工作城市");
-  await expect(citySelect).toContainText("成都");
+  await city.click();
+  await expect(page.getByRole("option", { name: "成都", selected: true })).toHaveCount(1);
+  await city.press("Escape");
   await pickAntdSelectOption(page, page, "工作城市", "重庆");
   await page.getByRole("link", { name: "打开档案" }).click();
   await confirmCompliance(page, "确认档案核验");
   await expect.poll(() => requests.some((s) => s.endsWith("/verify"))).toBe(true);
   await page.getByRole("link", { name: "报告审核", exact: true }).click();
-  await expect(citySelect).toContainText("重庆");
+  await city.click();
+  await expect(page.getByRole("option", { name: "重庆", selected: true })).toHaveCount(1);
+  await city.press("Escape");
   await page.getByRole("link", { name: "打开报告" }).click();
   await confirmCompliance(page, "批准报告");
   await expect.poll(() => requests.some((s) => s.endsWith("/approve"))).toBe(true);
@@ -125,6 +128,10 @@ test("窄屏公告编辑器在源码和预览间切换时保留草稿与输入�
 
   const editor = page.getByRole("textbox", { name: "正文", exact: true });
   await editor.fill("## 迎新日程");
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await expect(page.getByRole("heading", { name: "迎新日程" })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(editor).toHaveText("## 迎新日程");
   expect((await editor.boundingBox())?.height).toBeGreaterThanOrEqual(200);
   await page.getByRole("tab", { name: "预览" }).click();
   await expect(page.getByRole("heading", { name: "迎新日程" })).toBeVisible();
@@ -151,7 +158,8 @@ test("公告行菜单打开预约弹窗后，选择时分并按 Escape 可返回
 
   const dialog = page.getByRole("dialog", { name: "发布夏季服务时间" });
   const field = dialog.getByRole("textbox", { name: "预约发布时间（UTC，可选）" });
-  await field.fill("2030-04-15T09:30:12.125");
+  await field.pressSequentially("2030-04-15T09:30:12.125");
+  await expect(field).toHaveValue("2030-04-15T09:30:12.125");
   const hourList = page.getByRole("listbox", { name: "选择时" });
   await expect(hourList).toBeVisible();
   await hourList.getByRole("option", { name: "13小时", exact: true }).click();

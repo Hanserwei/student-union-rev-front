@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Card, Grid, Skeleton, Space, Splitter, Typography } from "antd";
+import { Card, Skeleton, Space, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -13,6 +13,7 @@ import { DecisionForm } from "./decision-form";
 import { ReportEvidences } from "./report-evidences";
 import { ReportRecord } from "./report-record";
 import { ReportTimeline } from "./report-timeline";
+import { ReviewDetailPanels } from "./review-detail-panels";
 
 const route = getRouteApi("/review/reports_/$reportId");
 
@@ -21,7 +22,6 @@ export function ReportDetailPage(): ReactElement {
   const search = route.useSearch();
   const city = useReviewCity();
   const cache = useQueryClient();
-  const screens = Grid.useBreakpoint();
   const detail = useQuery(reportDetail(city, reportId));
   const [reloaded, setReloaded] = useState(0);
 
@@ -118,20 +118,8 @@ export function ReportDetailPage(): ReactElement {
         <Card>
           <Skeleton active paragraph={{ rows: 6 }} />
         </Card>
-      ) : screens.lg ? (
-        <Splitter key={resetKey} className="items-start">
-          <Splitter.Panel defaultSize="62%" min="40%" max="75%">
-            <div className="min-w-0 pr-3">{leftPane}</div>
-          </Splitter.Panel>
-          <Splitter.Panel min={300}>
-            <div className="min-w-0 pl-3">{rightPane}</div>
-          </Splitter.Panel>
-        </Splitter>
       ) : (
-        <div key={resetKey} className="grid min-w-0 gap-4">
-          {leftPane}
-          {rightPane}
-        </div>
+        <ReviewDetailPanels key={resetKey} materials={leftPane} decision={rightPane} />
       )}
     </section>
   );

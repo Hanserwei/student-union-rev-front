@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
-import { chooseOption, selectedOptionText } from "./choose-option";
+import { chooseOption, expectSelectedOption } from "./choose-option";
 import { renderRoute } from "./render-route";
 import { account, actorId, enter, targetId, usersServer } from "./users-fixture";
 
@@ -20,7 +20,7 @@ it("按全部会员条件组合筛选时还原 URL 并重置到第一页", async
   );
   const router = await renderRoute("/admin/users?q=123&telegramBound=true&page=1&size=10");
   expect(await screen.findByLabelText("搜索会员")).toHaveProperty("value", "123");
-  expect(selectedOptionText("Telegram 绑定")).toBe("已绑定");
+  await expectSelectedOption("Telegram 绑定", "已绑定");
   enter("搜索会员", "reader");
   await chooseOption("账号状态", "活跃");
   await chooseOption("角色", "审核员");

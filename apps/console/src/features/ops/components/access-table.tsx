@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Tag } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { TraceId } from "../../../lib/trace-id";
 import { type AccessEntry, accessOptions } from "../api/media";
@@ -28,9 +27,10 @@ export function AccessTable(): ReactElement {
       pagination={{
         page,
         size,
-        totalPages: catalogPageCount(query.data?.totalElements ?? 0, size),
-        onChange: (nextPage, nextSize) =>
-          void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
+        totalElements: query.data?.totalElements,
+        revalidating: query.fetchStatus !== "idle",
+        onChange: (nextPage, nextSize, replace) =>
+          void navigate({ search: { ...search, page: nextPage, size: nextSize }, replace }),
       }}
       columns={[
         {

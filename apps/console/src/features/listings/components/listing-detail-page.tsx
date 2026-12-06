@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { Alert, Button, Card, Skeleton, Tabs, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { listingDetailOptions, listingKey } from "../api/queries";
+import { listingDetailSearch } from "../schemas/search";
 import { ListingEditor } from "./listing-editor";
 import { ListingOperations } from "./listing-operations";
 import { MemberMedia } from "./member-media";
@@ -12,6 +13,7 @@ const route = getRouteApi("/admin/listings/$listingId");
 
 export function ListingDetailPage(): ReactElement {
   const { listingId } = route.useParams();
+  const navigate = route.useNavigate();
   const { cityCode, tab } = route.useSearch();
   const client = useQueryClient();
   const options = listingDetailOptions(listingId, cityCode);
@@ -76,26 +78,7 @@ export function ListingDetailPage(): ReactElement {
     onChanged: changed,
   };
 
-  const tabItems = (
-    [
-      ["profile", "档案资料"],
-      ["operations", "运营操作"],
-      ["media", "会员实拍"],
-    ] as const
-  ).map(([key, label]) => ({
-    key,
-    label: (
-      <Link
-        to="/admin/listings/$listingId"
-        params={{ listingId }}
-        search={{ cityCode, tab: key }}
-        className="text-inherit"
-      >
-        {label}
-      </Link>
-    ),
-  }));
-
+  const editorKey = `${listingId}-${revision}`;
   return (
     <div className="grid min-w-0 gap-4">
       <header className="flex flex-wrap items-center gap-2">
@@ -104,20 +87,34 @@ export function ListingDetailPage(): ReactElement {
         </Typography.Title>
         {detail.cityCode && <Tag variant="filled">{detail.cityCode}</Tag>}
       </header>
-      <Tabs activeKey={tab} items={tabItems} className="[&_.ant-tabs-nav]:mb-0!" />
-      {tab === "profile" ? (
-        <ListingEditor
-          key={`${listingId}-${revision}`}
-          cityCode={props.cityCode}
-          detail={detail}
-          onRefresh={props.refresh}
-          onSaved={changed}
-        />
-      ) : tab === "operations" ? (
-        <ListingOperations key={`${listingId}-${revision}`} {...props} />
-      ) : (
-        <MemberMedia key={`${listingId}-${revision}`} {...props} />
-      )}
+      <Tabs
+        activeKey={tab}
+        destroyOnHidden
+        onChange={(key) =>
+          void navigate({ search: { cityCode, tab: listingDetailSearch.shape.tab.parse(key) } })
+        }
+        items={[
+          {
+            key: "profile",
+            label: "档案资料",
+            children: (
+              <ListingEditor
+                key={editorKey}
+                cityCode={props.cityCode}
+                detail={detail}
+                onRefresh={props.refresh}
+                onSaved={changed}
+              />
+            ),
+          },
+          {
+            key: "operations",
+            label: "运营操作",
+            children: <ListingOperations key={editorKey} {...props} />,
+          },
+          { key: "media", label: "会员实拍", children: <MemberMedia key={editorKey} {...props} /> },
+        ]}
+      />
     </div>
   );
 }

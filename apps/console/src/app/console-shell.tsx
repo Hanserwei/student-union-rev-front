@@ -1,12 +1,4 @@
-import {
-  AppstoreOutlined,
-  BankOutlined,
-  MenuFoldOutlined,
-  MenuOutlined,
-  MenuUnfoldOutlined,
-  MoonOutlined,
-  SunOutlined,
-} from "@ant-design/icons";
+import { BankOutlined, MenuOutlined, MoonOutlined, SunOutlined } from "@ant-design/icons";
 import { useRouterState, useSearch } from "@tanstack/react-router";
 import {
   theme as antdTheme,
@@ -23,13 +15,13 @@ import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { LogoutButton } from "../features/identity";
 import { useAppearance } from "../lib/appearance";
 import type { ConsoleAccount } from "../lib/session";
-import { useSidebar } from "../lib/sidebar";
 import {
   buildGroupedMenuItems,
   buildHorizontalMenuItems,
   matchConsoleNav,
 } from "./console-nav-menu";
 import { adminGroups, type ConsoleNavGroup, reviewGroup } from "./console-navigation";
+import { ConsoleSidebar } from "./console-sidebar";
 
 const NARROW_VIEWPORT_QUERY = "(max-width: 767.98px)";
 
@@ -55,7 +47,6 @@ export function ConsoleShell({
   children: ReactNode;
 }): ReactElement {
   const { token } = antdTheme.useToken();
-  const { collapsed, toggle } = useSidebar();
   const { theme, toggle: toggleTheme } = useAppearance();
   const narrow = useNarrowViewport();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -101,147 +92,82 @@ export function ConsoleShell({
     </Space>
   );
 
-  if (narrow) {
-    return (
-      <Layout className="min-h-dvh">
-        <Layout.Header
-          className="flex items-center justify-between gap-2 px-3!"
-          style={{
-            background: token.colorBgContainer,
-            borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          }}
-        >
-          <Space size="small" className="min-w-0">
-            <Button
-              type="text"
-              aria-label="打开导航菜单"
-              icon={<MenuOutlined aria-hidden="true" />}
-              onClick={() => setDrawerOpen(true)}
-            />
-            <Typography.Text strong className="truncate">
-              {match.pageTitle || "Student Union"}
-            </Typography.Text>
-          </Space>
-          {headerActions}
-        </Layout.Header>
-        {/* 窄屏保留水平快捷导航栏，确保常用入口可一键直达且页面不发生横向溢出。 */}
-        <nav
-          aria-label="工作台"
-          className="overflow-x-auto scrollbar-none"
-          style={{
-            background: token.colorBgContainer,
-            borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          }}
-        >
-          <Menu
-            mode="horizontal"
-            disabledOverflow
-            selectedKeys={match.selectedKeys}
-            items={buildHorizontalMenuItems({ groups, match, reviewCity })}
-            className="min-w-max border-b-0!"
-          />
-        </nav>
-        <Drawer
-          title="运营控制台"
-          placement="left"
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          destroyOnHidden
-          size={260}
-          styles={{ body: { padding: 8 } }}
-        >
-          <Menu
-            mode="inline"
-            selectedKeys={match.selectedKeys}
-            items={buildGroupedMenuItems({
-              groups,
-              match,
-              reviewCity,
-              onNavigate: () => setDrawerOpen(false),
-            })}
-            className="border-inline-end-0!"
-          />
-        </Drawer>
-        <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl overflow-x-clip p-4">
-          {children}
-        </Layout.Content>
-      </Layout>
-    );
-  }
-
+  // 路由内容保持在同一位置，调整窗口时编辑草稿和调账重试的幂等键才能继续沿用。
   return (
-    <Layout hasSider className="min-h-dvh">
-      <Layout.Sider
-        theme="light"
-        collapsible
-        collapsed={collapsed}
-        trigger={null}
-        width={220}
-        collapsedWidth={64}
-        aria-label="工作台侧栏"
-        className="sticky! top-0 h-dvh shrink-0"
-        style={{ borderInlineEnd: `1px solid ${token.colorBorderSecondary}` }}
-      >
-        <div className="flex h-full flex-col">
-          <div
-            className="flex h-14 shrink-0 items-center gap-3 px-4"
-            style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}
-          >
-            <span
-              className="grid size-8 shrink-0 place-items-center rounded-md text-base"
-              style={{ background: token.colorPrimary, color: token.colorTextLightSolid }}
-            >
-              <AppstoreOutlined aria-hidden="true" />
-            </span>
-            {!collapsed && (
-              <div className="min-w-0 leading-tight">
-                <Typography.Text strong className="block truncate">
-                  Student Union
-                </Typography.Text>
-                <Typography.Text type="secondary" className="text-xs">
-                  运营控制台
-                </Typography.Text>
-              </div>
-            )}
-          </div>
-          <nav aria-label="工作台" className="min-h-0 flex-1 overflow-y-auto py-2 scrollbar-thin">
-            <Menu
-              mode="inline"
-              selectedKeys={match.selectedKeys}
-              items={buildGroupedMenuItems({ groups, match, reviewCity })}
-              className="border-inline-end-0!"
-            />
-          </nav>
-          <div className="p-2" style={{ borderTop: `1px solid ${token.colorBorderSecondary}` }}>
-            <Tooltip title={collapsed ? "展开侧栏" : "收起侧栏"} placement="right">
-              <Button
-                type="text"
-                block
-                aria-label={collapsed ? "展开侧栏" : "收起侧栏"}
-                icon={
-                  collapsed ? (
-                    <MenuUnfoldOutlined aria-hidden="true" />
-                  ) : (
-                    <MenuFoldOutlined aria-hidden="true" />
-                  )
-                }
-                onClick={toggle}
-              />
-            </Tooltip>
-          </div>
-        </div>
-      </Layout.Sider>
+    <Layout hasSider={!narrow} className="min-h-dvh">
+      {!narrow && (
+        <ConsoleSidebar
+          items={buildGroupedMenuItems({ groups, match, reviewCity })}
+          selectedKeys={match.selectedKeys}
+        />
+      )}
       <Layout className="min-w-0">
         <Layout.Header
-          className="flex items-center justify-between gap-3"
+          className="flex items-center justify-between gap-2 px-3! md:gap-3 md:px-5!"
           style={{
             background: token.colorBgContainer,
             borderBottom: `1px solid ${token.colorBorderSecondary}`,
           }}
         >
-          <Breadcrumb items={breadcrumbItems} />
+          {narrow ? (
+            <Space size="small" className="min-w-0">
+              <Button
+                type="text"
+                aria-label="打开导航菜单"
+                icon={<MenuOutlined aria-hidden="true" />}
+                onClick={() => setDrawerOpen(true)}
+              />
+              <Typography.Text strong className="truncate">
+                {match.pageTitle || "Student Union"}
+              </Typography.Text>
+            </Space>
+          ) : (
+            <Breadcrumb items={breadcrumbItems} />
+          )}
           {headerActions}
         </Layout.Header>
+        {narrow && (
+          <>
+            {/* 窄屏保留水平快捷导航栏，确保常用入口可一键直达且页面不发生横向溢出。 */}
+            <nav
+              aria-label="工作台"
+              className="overflow-x-auto scrollbar-none"
+              style={{
+                background: token.colorBgContainer,
+                borderBottom: `1px solid ${token.colorBorderSecondary}`,
+              }}
+            >
+              <Menu
+                mode="horizontal"
+                disabledOverflow
+                selectedKeys={match.selectedKeys}
+                items={buildHorizontalMenuItems({ groups, match, reviewCity })}
+                className="min-w-max border-b-0!"
+              />
+            </nav>
+            <Drawer
+              title="运营控制台"
+              placement="left"
+              open={drawerOpen}
+              onClose={() => setDrawerOpen(false)}
+              destroyOnHidden
+              size={260}
+              styles={{ body: { padding: 8 } }}
+            >
+              <Menu
+                mode="inline"
+                selectedKeys={match.selectedKeys}
+                items={buildGroupedMenuItems({
+                  groups,
+                  match,
+                  reviewCity,
+                  onNavigate: () => setDrawerOpen(false),
+                })}
+                className="border-inline-end-0!"
+              />
+            </Drawer>
+          </>
+        )}
         <Layout.Content className="mx-auto w-full min-w-0 max-w-screen-2xl overflow-x-clip p-4 lg:p-6">
           {children}
         </Layout.Content>

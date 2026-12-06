@@ -21,8 +21,8 @@ export function ReportQueuePage(): ReactElement {
   const navigate = route.useNavigate();
   const queue = useQuery(reportQueue(city, search));
   const stats = useQuery(reportStats(city));
-  const change = (patch: Partial<ReportQueueSearch>) =>
-    void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch } });
+  const change = (patch: Partial<ReportQueueSearch>, replace = false) =>
+    void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch }, replace });
 
   const columns: TableColumn<components["schemas"]["ReviewQueueItem"]>[] = [
     {
@@ -124,6 +124,7 @@ export function ReportQueuePage(): ReactElement {
             />
           ))}
           <QueueSearchInput
+            key={search.listingId ?? ""}
             label="档案 ID"
             uuid
             value={search.listingId}
@@ -143,8 +144,9 @@ export function ReportQueuePage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: Math.ceil((queue.data?.totalElements ?? 0) / search.size),
-          onChange: (page, size) => change({ page, size }),
+          totalElements: queue.data?.totalElements,
+          revalidating: queue.fetchStatus !== "idle",
+          onChange: (page, size, replace) => change({ page, size }, replace),
         }}
       />
     </section>

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
 import { catalogServer, collectionFixture, listingFixture } from "./catalog-fixtures";
-import { chooseOption, selectedOptionText } from "./choose-option";
+import { chooseOption, expectSelectedOption } from "./choose-option";
 import { renderRoute } from "./render-route";
 
 const server = catalogServer();
@@ -17,7 +17,7 @@ it("专区列表应从 URL 还原城市和发布状态", async () => {
   );
   await renderRoute("/admin/collections?cityCode=cd&publishStatus=DRAFT");
   expect(await screen.findByRole("link", { name: "本周精选" })).toBeDefined();
-  expect(selectedOptionText("发布状态")).toBe("草稿");
+  await expectSelectedOption("发布状态", "草稿");
   expect(read).toHaveBeenCalledWith("cd", "DRAFT", null);
 });
 it("手工专区创建时应按用户调整后的顺序保存同城档案", async () => {

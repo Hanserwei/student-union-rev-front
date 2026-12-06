@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Button, Card, Typography } from "antd";
 import { type ReactElement, useState } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { TraceId } from "../../../lib/trace-id";
 import { type AuditRecord, auditLogOptions } from "../api/audit-logs";
@@ -53,9 +52,10 @@ export function AuditPage(): ReactElement {
         pagination={{
           page,
           size,
-          totalPages: catalogPageCount(logs.data?.totalElements ?? 0, size),
-          onChange: (nextPage, nextSize) =>
-            void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
+          totalElements: logs.data?.totalElements,
+          revalidating: logs.fetchStatus !== "idle",
+          onChange: (nextPage, nextSize, replace) =>
+            void navigate({ search: { ...search, page: nextPage, size: nextSize }, replace }),
         }}
         columns={[
           {

@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Tabs } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../../lib/catalog-search";
 import { DataTable, type TableColumn } from "../../../../lib/data-table";
 import {
   type PointsRow,
@@ -39,15 +38,14 @@ export function AccountLedgers(): ReactElement {
   const navigate = route.useNavigate();
   const points = useQuery(pointsOptions(userId, tab === "points" ? page : 0, size));
   const reputation = useQuery(reputationOptions(userId, tab === "reputation" ? page : 0, size));
+  const active = tab === "points" ? points : reputation;
   const pagination = {
     page,
     size,
-    totalPages: catalogPageCount(
-      (tab === "points" ? points.data : reputation.data)?.totalElements ?? 0,
-      size,
-    ),
-    onChange: (nextPage: number, nextSize: number) =>
-      void navigate({ search: { tab, page: nextPage, size: nextSize } }),
+    totalElements: active.data?.totalElements,
+    revalidating: active.fetchStatus !== "idle",
+    onChange: (nextPage: number, nextSize: number, replace = false) =>
+      void navigate({ search: { tab, page: nextPage, size: nextSize }, replace }),
   };
 
   return (

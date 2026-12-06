@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Card, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { type EventRecord, publicationOptions } from "../api/events";
 import { EventBatch } from "./event-batch";
@@ -60,9 +59,10 @@ export function EventsPage(): ReactElement {
         pagination={{
           page,
           size,
-          totalPages: catalogPageCount(query.data?.totalElements ?? 0, size),
-          onChange: (nextPage, nextSize) =>
-            void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
+          totalElements: query.data?.totalElements,
+          revalidating: query.fetchStatus !== "idle",
+          onChange: (nextPage, nextSize, replace) =>
+            void navigate({ search: { ...search, page: nextPage, size: nextSize }, replace }),
         }}
         columns={[
           {

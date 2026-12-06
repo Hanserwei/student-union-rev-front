@@ -2,8 +2,8 @@ import { type BrowserContext, expect } from "@playwright/test";
 
 import { dashboardStats } from "./console-statistics";
 
-const listingId = "b70f9bf2-8190-4ae2-848e-6a9d26fd9d50";
-const reportId = "a45fce44-6ef4-4bd9-9658-f70d3a5be9c6";
+export const listingId = "b70f9bf2-8190-4ae2-848e-6a9d26fd9d50";
+export const reportId = "a45fce44-6ef4-4bd9-9658-f70d3a5be9c6";
 const cities = [
   { cityCode: "cd", name: "成都" },
   { cityCode: "cq", name: "重庆" },
@@ -136,6 +136,8 @@ export async function consoleSession(context: BrowserContext): Promise<string[]>
     }
     if (path === "/admin/listings")
       return route.fulfill({ json: { items: [listing], totalElements: 1 } });
+    if (path === `/admin/listings/${listingId}` && req.method() === "GET")
+      return route.fulfill({ json: listing });
     for (const [scope, stats] of Object.entries(dashboardStats)) {
       if (path === `/admin/${scope}/stats`) return route.fulfill({ json: stats });
     }

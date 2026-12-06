@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Tabs } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { MemberLink } from "../../users";
 import { bidsOptions, holdsOptions } from "../api/queries";
@@ -21,13 +20,14 @@ export function AuctionRecords({ auctionId }: { auctionId: string }): ReactEleme
   const navigate = route.useNavigate();
   const bids = useQuery({ ...bidsOptions(auctionId, page, size), enabled: tab === "bids" });
   const holds = useQuery({ ...holdsOptions(auctionId, page, size), enabled: tab === "holds" });
-  const total = tab === "bids" ? bids.data?.totalElements : holds.data?.totalElements;
+  const active = tab === "bids" ? bids : holds;
   const pagination = {
     page,
     size,
-    totalPages: catalogPageCount(total ?? 0, size),
-    onChange: (nextPage: number, nextSize: number) =>
-      void navigate({ search: { tab, page: nextPage, size: nextSize } }),
+    totalElements: active.data?.totalElements,
+    revalidating: active.fetchStatus !== "idle",
+    onChange: (nextPage: number, nextSize: number, replace = false) =>
+      void navigate({ search: { tab, page: nextPage, size: nextSize }, replace }),
   };
 
   return (

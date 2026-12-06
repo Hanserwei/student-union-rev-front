@@ -34,13 +34,19 @@ it("创建并立即上架时采用界面默认规则与指定的 UTC 时间", as
 });
 it("上架后尚未开拍且无人出价时可修订，版本冲突后重新核对新版", async () => {
   let version = 8;
-  let write: unknown;
+  const writes: unknown[] = [];
   server.use(
     http.get(`*/api/v1/admin/auctions/${auctionId}`, () =>
-      HttpResponse.json({ ...detail, status: "ACTIVE", version }),
+      HttpResponse.json({
+        ...detail,
+        status: "ACTIVE",
+        version,
+        title: version === 8 ? detail.title : "他人更新的场次",
+      }),
     ),
     http.put("*/api/v1/admin/auctions/:id", async ({ request }) => {
-      write = await request.json();
+      writes.push(await request.json());
+      if (version === 9) return HttpResponse.json({ auctionId, status: "ACTIVE", version: 10 });
       version = 9;
       return HttpResponse.json(
         { code: "CONFLICT", detail: "场次已更新" },
@@ -54,9 +60,14 @@ it("上架后尚未开拍且无人出价时可修订，版本冲突后重新核�
   fireEvent.click(screen.getByRole("button", { name: "保存修订" }));
   const reload = await screen.findByRole("button", { name: "重新加载最新版本" });
 
-  expect(write).toMatchObject({ title: "新标题", expectedVersion: 8, rules });
+  expect(writes[0]).toMatchObject({ title: "新标题", expectedVersion: 8, rules });
   expect(screen.getByRole("button", { name: "保存修订" })).toHaveProperty("disabled", true);
   fireEvent.click(reload);
-  expect(await screen.findByRole("button", { name: "修订场次" })).toBeDefined();
-  expect(screen.queryByRole("button", { name: "保存修订" })).toBeNull();
+  await screen.findByRole("heading", { name: "他人更新的场次" });
+  fireEvent.click(screen.getByRole("button", { name: "修订场次" }));
+  setField("场次名称", "核对新版后修订");
+  fireEvent.click(screen.getByRole("button", { name: "保存修订" }));
+  await waitFor(() =>
+    expect(writes[1]).toMatchObject({ title: "核对新版后修订", expectedVersion: 9 }),
+  );
 });

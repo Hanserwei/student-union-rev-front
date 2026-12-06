@@ -20,8 +20,8 @@ export function ListingQueuePage(): ReactElement {
   const navigate = route.useNavigate();
   const queue = useQuery(listingQueue(city, search));
   const stats = useQuery(listingStats(city));
-  const change = (patch: Partial<ListingQueueSearch>) =>
-    void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch } });
+  const change = (patch: Partial<ListingQueueSearch>, replace = false) =>
+    void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch }, replace });
 
   const columns: TableColumn<components["schemas"]["AdminListingRow"]>[] = [
     { header: "档案编号", cell: (row) => <strong>{row.displayCode ?? "—"}</strong> },
@@ -91,6 +91,7 @@ export function ListingQueuePage(): ReactElement {
             onChange={(v) => change({ publishStatus: v })}
           />
           <QueueSearchInput
+            key={search.q ?? ""}
             label="编号、花名或地标"
             value={search.q}
             onSubmit={(q) => change({ q })}
@@ -109,8 +110,9 @@ export function ListingQueuePage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: Math.ceil((queue.data?.totalElements ?? 0) / search.size),
-          onChange: (page, size) => change({ page, size }),
+          totalElements: queue.data?.totalElements,
+          revalidating: queue.fetchStatus !== "idle",
+          onChange: (page, size, replace) => change({ page, size }, replace),
         }}
       />
     </section>

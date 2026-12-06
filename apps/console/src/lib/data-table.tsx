@@ -7,7 +7,8 @@ import {
   type TableColumnsType,
   type TablePaginationConfig,
 } from "antd";
-import { type ReactElement, type ReactNode, useId } from "react";
+import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useId } from "react";
+import { catalogPageCount } from "./catalog-search";
 import { ProblemNotice } from "./problem-notice";
 
 export interface TableColumn<T> {
@@ -31,8 +32,9 @@ interface TableProps<T> {
   pagination?: {
     page: number;
     size: number;
-    totalPages: number;
-    onChange: (page: number, size: number) => void;
+    totalElements: number | undefined;
+    revalidating: boolean;
+    onChange: (page: number, size: number, replace: boolean) => void;
   };
 }
 
@@ -51,6 +53,26 @@ export function DataTable<T extends object>({
   // 为分页条数选择器显式提供唯一 id，避免 @rc-component/util 在测试环境下退化为重复的 "test-id"
   // 从而劫持后续 Modal / Drawer 的 aria-labelledby 解析。
   const sizeChangerId = useId();
+  const requestedPage = pagination?.page ?? 0;
+  const size = pagination?.size ?? 1;
+  const total = pagination?.totalElements;
+  // 总数为可选字段。缺省时保留已到达的页码，满页时允许继续向后取一页。
+  const reachable = total ?? (requestedPage + (rows.length === size ? 2 : 1)) * size;
+  const pageCount = Math.max(1, catalogPageCount(reachable, size));
+  const page = Math.min(requestedPage, pageCount - 1);
+  const correctPage =
+    total !== undefined &&
+    !pagination?.revalidating &&
+    !loading &&
+    !error &&
+    page !== requestedPage;
+  const replacePage = useEffectEvent((next: number) => {
+    pagination?.onChange(next, pagination.size, true);
+  });
+  useEffect(() => {
+    // 后台重取期间缓存的总数可能已过期。等待当前响应后替换历史项，后退不会再次进入无效页。
+    if (correctPage) replacePage(page);
+  }, [correctPage, page]);
   if (error) return <ProblemNotice error={error} onRetry={onRetry} />;
 
   const tableColumns: TableColumnsType<T> = columns.map((column) => ({
@@ -59,47 +81,48 @@ export function DataTable<T extends object>({
     render: (_value, record) => column.cell(record),
   }));
 
-  const paginationConfig: TablePaginationConfig | false = pagination
-    ? {
-        // 对外契约沿用后端 0-based page，此处桥接为 Ant Design 1-based current 与估算 total。
-        current: pagination.page + 1,
-        pageSize: pagination.size,
-        total: Math.max(1, pagination.totalPages) * pagination.size,
-        showSizeChanger: { id: sizeChangerId },
-        pageSizeOptions: Array.from(new Set([10, 20, 50, pagination.size])).sort((a, b) => a - b),
-        size: "small",
-        showTotal: () => `第 ${pagination.page + 1} / ${Math.max(1, pagination.totalPages)} 页`,
-        onChange: (nextPage, nextSize) => {
-          if (nextSize !== pagination.size) pagination.onChange(0, nextSize);
-          else pagination.onChange(nextPage - 1, nextSize);
-        },
-        itemRender: (_page, type, originalElement) => {
-          if (type === "prev") {
-            return (
-              <Button
-                type="text"
-                size="small"
-                disabled={pagination.page <= 0}
-                aria-label="上一页"
-                icon={<LeftOutlined aria-hidden="true" />}
-              />
-            );
-          }
-          if (type === "next") {
-            return (
-              <Button
-                type="text"
-                size="small"
-                disabled={pagination.page + 1 >= pagination.totalPages}
-                aria-label="下一页"
-                icon={<RightOutlined aria-hidden="true" />}
-              />
-            );
-          }
-          return originalElement;
-        },
-      }
-    : false;
+  const paginationConfig: TablePaginationConfig | false =
+    pagination && (!loading || total !== undefined)
+      ? {
+          // 后端页码从 0 开始，分页器只展示允许的最大 offset 以内的记录。
+          current: page + 1,
+          pageSize: pagination.size,
+          total: Math.min(reachable, pageCount * size),
+          showSizeChanger: { id: sizeChangerId },
+          pageSizeOptions: Array.from(new Set([10, 20, 50, pagination.size])).sort((a, b) => a - b),
+          size: "small",
+          showTotal: () =>
+            total === undefined ? `第 ${page + 1} 页` : `第 ${page + 1} / ${pageCount} 页`,
+          onChange: (nextPage, nextSize) => {
+            pagination.onChange(nextSize !== pagination.size ? 0 : nextPage - 1, nextSize, false);
+          },
+          itemRender: (_page, type, originalElement) => {
+            if (type === "prev") {
+              return (
+                <Button
+                  type="text"
+                  size="small"
+                  disabled={page <= 0}
+                  aria-label="上一页"
+                  icon={<LeftOutlined aria-hidden="true" />}
+                />
+              );
+            }
+            if (type === "next") {
+              return (
+                <Button
+                  type="text"
+                  size="small"
+                  disabled={page + 1 >= pageCount}
+                  aria-label="下一页"
+                  icon={<RightOutlined aria-hidden="true" />}
+                />
+              );
+            }
+            return originalElement;
+          },
+        }
+      : false;
 
   return (
     /* CSS Grid 子项默认 min-width: auto，包裹 min-w-0 防止 Ant Design Table 的横向滚动宽度撑破整页容器。 */

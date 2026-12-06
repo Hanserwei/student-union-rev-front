@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
 import { auctionId, auctionServer } from "./auction-fixtures";
-import { selectedOptionText } from "./choose-option";
+import { expectSelectedOption } from "./choose-option";
 import { renderRoute } from "./render-route";
 
 const server = auctionServer();
@@ -46,6 +46,6 @@ it("从分享地址恢复创建时间半开区间和状态时标明到期待交�
   await renderRoute(`/admin/auctions?${params}`);
 
   expect(await screen.findByRole("row", { name: /待结资格 到期待交割/ })).toBeDefined();
-  expect(selectedOptionText("场次状态")).toBe("已上架");
+  await expectSelectedOption("场次状态", "已上架");
   expect(filters).toEqual(Object.fromEntries(params));
 });

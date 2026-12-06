@@ -8,6 +8,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
+    "lint:antd": "node scripts/check-antd.mjs",
     "format": "biome check --write .",
     "test": "vitest run"
   },
@@ -33,6 +34,7 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
+    "@ant-design/cli": "catalog:",
     "@babel/core": "catalog:",
     "@rolldown/plugin-babel": "catalog:",
     "@tailwindcss/vite": "catalog:",

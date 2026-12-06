@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Card, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
 import { RowActions } from "../../../lib/row-actions";
@@ -82,7 +81,8 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(list.data?.totalElements ?? 0, search.size),
+          totalElements: list.data?.totalElements,
+          revalidating: list.fetchStatus !== "idle",
           onChange: (page, size) => onSearch({ ...search, page, size }),
         }}
         columns={[

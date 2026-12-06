@@ -3,7 +3,10 @@ import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ConsoleDatePicker } from "../src/lib/date-picker";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function ControlledPicker({
   initial = "",
@@ -77,4 +80,21 @@ it("commitOnBlur 模式在输入完成失焦后才提交合法墙钟值", () => 
 
   fireEvent.blur(input);
   expect(onCommit).toHaveBeenCalledWith("2026-06-15");
+});
+
+it.each([
+  { dateOnly: true, label: "今天 (UTC)", expected: "2030-10-16" },
+  { dateOnly: false, label: "此刻 (UTC)", expected: "2030-10-16T00:02:03.419" },
+])("跨过 UTC 午夜后点击 $label 应采用点击时的时间", async ({ dateOnly, label, expected }) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2030-10-15T23:59:00Z"));
+  const onCommit = vi.fn();
+  render(<ControlledPicker dateOnly={dateOnly} onCommit={onCommit} />);
+  fireEvent.click(screen.getByLabelText("测试时间"));
+  const preset = await screen.findByText(label);
+
+  vi.setSystemTime(new Date("2030-10-16T00:02:03.419Z"));
+  fireEvent.click(preset);
+
+  expect(onCommit).toHaveBeenLastCalledWith(expected);
 });

@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Typography } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { MemberLink } from "../../users";
 import { qualificationOptions } from "../api/queries";
@@ -38,8 +37,10 @@ export function QualificationsPage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(query.data?.totalElements ?? 0, search.size),
-          onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+          totalElements: query.data?.totalElements,
+          revalidating: query.fetchStatus !== "idle",
+          onChange: (page, size, replace) =>
+            void navigate({ search: { ...search, page, size }, replace }),
         }}
         columns={[
           { header: "资格名称", cell: (r) => r.qualificationName ?? "未提供" },

@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Alert, Button, Card, Form, Space, Statistic, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { ConsoleDatePicker } from "../../../lib/date-picker";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
@@ -122,7 +121,8 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(query.data?.rankings?.totalElements ?? 0, search.size),
+          totalElements: query.data?.rankings?.totalElements,
+          revalidating: query.fetchStatus !== "idle",
           onChange: (page, size) => onSearch({ ...search, page, size }),
         }}
         columns={[

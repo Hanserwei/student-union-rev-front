@@ -53,6 +53,7 @@ export function ListingFacts({ listing }: FactsProps): ReactElement {
     {
       key: "complianceStatus",
       label: "合规状态",
+      span: "filled",
       children: <StatusBadge labels={complianceLabels} value={listing.complianceStatus} />,
     },
     {

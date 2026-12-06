@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Button, Tag, Tooltip, Typography } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { StatusBadge } from "../../../lib/status-badge";
 import { auctionsOptions } from "../api/queries";
@@ -57,8 +56,10 @@ export function AuctionListPage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(list.data?.totalElements ?? 0, search.size),
-          onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+          totalElements: list.data?.totalElements,
+          revalidating: list.fetchStatus !== "idle",
+          onChange: (page, size, replace) =>
+            void navigate({ search: { ...search, page, size }, replace }),
         }}
         columns={[
           {

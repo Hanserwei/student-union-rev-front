@@ -90,9 +90,13 @@ export function ReportsAdminPage(): ReactElement {
             pagination={{
               page,
               size,
-              totalPages: Math.ceil((reports.data?.totalElements ?? 0) / size),
-              onChange: (nextPage, nextSize) =>
-                void navigate({ search: (old) => ({ ...old, page: nextPage, size: nextSize }) }),
+              totalElements: reports.data?.totalElements,
+              revalidating: reports.fetchStatus !== "idle",
+              onChange: (nextPage, nextSize, replace) =>
+                void navigate({
+                  search: (old) => ({ ...old, page: nextPage, size: nextSize }),
+                  replace,
+                }),
             }}
             columns={[
               {

@@ -4,7 +4,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { Button, Card, Col, Row, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
-import { catalogPageCount, catalogPageSearch, publishLabels } from "../../../lib/catalog-search";
+import { catalogPageSearch, publishLabels } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
 import { StatusBadge } from "../../../lib/status-badge";
@@ -71,7 +71,8 @@ export function CollectionListPage(): ReactElement {
         pagination={{
           page,
           size,
-          totalPages: catalogPageCount(list.data?.totalElements ?? 0, size),
+          totalElements: list.data?.totalElements,
+          revalidating: list.fetchStatus !== "idle",
           onChange: (nextPage, nextSize) => set({ page: nextPage, size: nextSize }),
         }}
         columns={[

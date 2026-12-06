@@ -29,11 +29,14 @@ test("管理员从总览完成幂等调账，核对竞拍持仓并按条件定�
   expect(key).toMatch(/^[\da-f-]{36}$/i);
   await dialog.getByRole("button", { name: "确认调账" }).click();
   await expect(dialog.getByRole("alert")).toBeVisible();
+  await page.setViewportSize({ width: 740, height: 850 });
   await expect(dialog.getByLabel("幂等键")).toHaveText(key);
+  await expect(dialog.getByLabel("调账数额")).toHaveValue("25");
   await dialog.getByRole("button", { name: "重试调账" }).click();
   await expect(main.getByRole("status")).toContainText("变动前 40 → 变动后 65");
   await expect(main.getByRole("cell", { name: "已核对活动积分" })).toBeVisible();
 
+  await page.setViewportSize({ width: 1280, height: 850 });
   const nav = page.getByRole("navigation", { name: "工作台", exact: true });
   await nav.getByRole("link", { name: "竞拍场次" }).click();
   await main.getByRole("link", { name: "冬季工兵资格场" }).click();

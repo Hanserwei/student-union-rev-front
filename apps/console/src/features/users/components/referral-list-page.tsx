@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Typography } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { StatusBadge } from "../../../lib/status-badge";
 import { referralListOptions } from "../api/queries";
@@ -39,8 +38,10 @@ export function ReferralListPage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(records.data?.totalElements ?? 0, search.size),
-          onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+          totalElements: records.data?.totalElements,
+          revalidating: records.fetchStatus !== "idle",
+          onChange: (page, size, replace) =>
+            void navigate({ search: { ...search, page, size }, replace }),
         }}
         columns={[
           { header: "邀请人", cell: (r) => <MemberLink userId={r.inviterUserId} /> },

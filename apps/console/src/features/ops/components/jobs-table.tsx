@@ -3,14 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { jobOptions, type MediaJob } from "../api/media";
 import { JobRetry } from "./job-retry";
 
 const route = getRouteApi("/admin/ops/media");
 
-const jobStatusColor = (status: string | undefined): string => {
+const jobStatusColor = (status: MediaJob["status"]): string => {
   switch (status) {
     case "FAILED":
       return "error";
@@ -18,7 +17,7 @@ const jobStatusColor = (status: string | undefined): string => {
       return "processing";
     case "PENDING":
       return "warning";
-    case "COMPLETED":
+    case "SUCCEEDED":
       return "success";
     default:
       return "default";
@@ -43,9 +42,10 @@ export function JobsTable(): ReactElement {
       pagination={{
         page,
         size,
-        totalPages: catalogPageCount(query.data?.totalElements ?? 0, size),
-        onChange: (nextPage, nextSize) =>
-          void navigate({ search: { ...search, page: nextPage, size: nextSize } }),
+        totalElements: query.data?.totalElements,
+        revalidating: query.fetchStatus !== "idle",
+        onChange: (nextPage, nextSize, replace) =>
+          void navigate({ search: { ...search, page: nextPage, size: nextSize }, replace }),
       }}
       columns={[
         {

@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { userListOptions } from "../api/queries";
 import { statusLabels, userSearch } from "../schemas/search";
@@ -43,8 +42,10 @@ export function UserListPage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(list.data?.totalElements ?? 0, search.size),
-          onChange: (page, size) => void navigate({ search: { ...search, page, size } }),
+          totalElements: list.data?.totalElements,
+          revalidating: list.fetchStatus !== "idle",
+          onChange: (page, size, replace) =>
+            void navigate({ search: { ...search, page, size }, replace }),
         }}
         columns={[
           {

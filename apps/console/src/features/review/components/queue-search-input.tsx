@@ -12,13 +12,8 @@ interface SearchInputProps {
 
 export function QueueSearchInput({ label, value, onSubmit, uuid }: SearchInputProps): ReactElement {
   const id = useId();
-  const [draft, setDraft] = useState<{ source: string | undefined; text: string }>({
-    source: value,
-    text: value ?? "",
-  });
+  const [draft, setDraft] = useState(value ?? "");
   const [invalid, setInvalid] = useState(false);
-
-  const currentText = draft.source === value ? draft.text : (value ?? "");
 
   function submit(raw: string): void {
     const trimmed = raw.trim();
@@ -27,6 +22,7 @@ export function QueueSearchInput({ label, value, onSubmit, uuid }: SearchInputPr
       return;
     }
     setInvalid(false);
+    setDraft(trimmed);
     onSubmit(trimmed || undefined);
   }
 
@@ -42,14 +38,14 @@ export function QueueSearchInput({ label, value, onSubmit, uuid }: SearchInputPr
       <Input.Search
         id={id}
         name="q"
-        value={currentText}
+        value={draft}
         enterButton="查询"
         allowClear
         status={invalid ? "error" : ""}
         {...(uuid ? { title: "请输入完整的档案 UUID" } : {})}
         onChange={(event) => {
           setInvalid(false);
-          setDraft({ source: value, text: event.target.value });
+          setDraft(event.target.value);
         }}
         onSearch={(next) => submit(next)}
       />

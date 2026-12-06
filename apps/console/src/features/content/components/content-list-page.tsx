@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
-import { catalogPageCount } from "../../../lib/catalog-search";
 import { DataTable } from "../../../lib/data-table";
 import { RowActions } from "../../../lib/row-actions";
 import { actionLabel, type ContentAction } from "../api/publication";
@@ -67,7 +66,8 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
         pagination={{
           page: search.page,
           size: search.size,
-          totalPages: catalogPageCount(query.data?.total ?? 0, search.size),
+          totalElements: query.data?.total,
+          revalidating: query.fetchStatus !== "idle",
           onChange: (page, size) => onSearch({ ...search, page, size }),
         }}
         columns={[

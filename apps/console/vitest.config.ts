@@ -18,8 +18,8 @@ export default defineConfig({
       {
         plugins: [msw({ mode: "worker-only" })],
         optimizeDeps: {
-          // 预打包 dayjs 及其 UTC/中文插件，避免浏览器测试中途触发 Vite 二次依赖预优化导致重载。
-          include: ["dayjs", "dayjs/plugin/utc", "dayjs/locale/zh-cn"],
+          // 首次加载渲染器和日期插件时完成预构建，避免运行中的浏览器测试被 Vite 重载。
+          include: ["react-dom/client", "dayjs", "dayjs/plugin/utc", "dayjs/locale/zh-cn"],
         },
         test: {
           name: "console-browser",

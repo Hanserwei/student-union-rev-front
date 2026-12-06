@@ -48,7 +48,7 @@ export default defineConfig({
     },
     {
       name: "console",
-      testMatch: ["console.spec.ts", "console-operations.spec.ts"],
+      testMatch: ["console.spec.ts", "console-operations.spec.ts", "console-layout.spec.ts"],
       use: { baseURL: "http://localhost:5174" },
     },
   ],
