@@ -26,7 +26,6 @@ export function DistrictEditor({
         ...value,
         code: value.code.trim(),
         name: value.name.trim(),
-        sortOrder: Number(value.sortOrder),
       },
       district,
     );
@@ -36,7 +35,6 @@ export function DistrictEditor({
     defaultValues: {
       code: district?.code ?? "",
       name: district?.name ?? "",
-      sortOrder: String(district?.sortOrder ?? 0),
       enabled: district?.enabled ?? true,
     },
     validators: { onSubmit: districtFormSchema },
@@ -56,9 +54,6 @@ export function DistrictEditor({
         {(f) => <f.TextControl label="行政区编码" readOnly={Boolean(district)} />}
       </form.AppField>
       <form.AppField name="name">{(f) => <f.TextControl label="行政区名称" />}</form.AppField>
-      <form.AppField name="sortOrder">
-        {(f) => <f.TextControl label="排序" type="number" />}
-      </form.AppField>
       <form.AppField name="enabled">{(f) => <f.ToggleControl label="启用行政区" />}</form.AppField>
     </EditorDialog>
   );

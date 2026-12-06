@@ -41,7 +41,7 @@ export const regionStatsOptions = queryOptions({
 });
 
 export async function saveCity(
-  body: components["schemas"]["CityCreation"],
+  body: Omit<components["schemas"]["CityCreation"], "sortOrder">,
   city?: City,
 ): Promise<void> {
   if (!city) {
@@ -49,16 +49,22 @@ export async function saveCity(
     return;
   }
   if (!city.code) throw new Error("站点缺少城市代码。");
-  const { name, siteDomain, supportContactUrl, sortOrder } = body;
+  const { name, siteDomain, supportContactUrl } = body;
   await adminClient.fetch.PUT("/api/v1/admin/regions/cities/{cityCode}", {
     params: { path: { cityCode: city.code } },
     body: {
       name,
       siteDomain,
       supportContactUrl: supportContactUrl ?? null,
-      sortOrder,
       expectedVersion: city.version,
     },
+  });
+}
+export async function reorderCities(
+  items: components["schemas"]["CityOrderItem"][],
+): Promise<void> {
+  await adminClient.fetch.PATCH("/api/v1/admin/regions/cities/order", {
+    body: { items },
   });
 }
 export async function changeCityStatus(city: City, reason: string): Promise<void> {
@@ -77,7 +83,7 @@ export async function deleteCity(city: City, reason: string): Promise<void> {
 }
 export async function saveDistrict(
   cityCode: string,
-  body: components["schemas"]["DistrictCreation"],
+  body: Omit<components["schemas"]["DistrictCreation"], "sortOrder">,
   district?: District,
 ): Promise<void> {
   if (!district) {
@@ -87,14 +93,23 @@ export async function saveDistrict(
     });
     return;
   }
-  const { name, sortOrder, enabled } = body;
-  await reviseDistrict(cityCode, district, { name, sortOrder, enabled });
+  const { name, enabled } = body;
+  await reviseDistrict(cityCode, district, { name, enabled });
+}
+export async function reorderDistricts(
+  cityCode: string,
+  items: components["schemas"]["OrderItem"][],
+): Promise<void> {
+  await adminClient.fetch.PATCH("/api/v1/admin/regions/cities/{cityCode}/districts/order", {
+    params: { path: { cityCode } },
+    body: { items },
+  });
 }
 
 async function reviseDistrict(
   cityCode: string,
   district: District,
-  fields: Omit<components["schemas"]["DistrictRevision"], "expectedVersion">,
+  fields: Omit<components["schemas"]["DistrictRevision"], "expectedVersion" | "sortOrder">,
 ): Promise<void> {
   if (!district.id) throw new Error("行政区缺少标识。");
   await adminClient.fetch.PUT("/api/v1/admin/regions/cities/{cityCode}/districts/{districtId}", {
@@ -103,13 +118,12 @@ async function reviseDistrict(
   });
 }
 /**
- * 直接翻转行政区启用状态，复用更新端点并提交读取时的乐观锁版本。
+ * 直接翻转行政区启用状态，复用更新端点并提交读取时的乐观锁版本（省略 sortOrder 以保留原排序）。
  */
 export async function toggleDistrictStatus(cityCode: string, district: District): Promise<void> {
   if (!district.name) throw new Error("行政区缺少名称。");
   await reviseDistrict(cityCode, district, {
     name: district.name,
-    sortOrder: district.sortOrder,
     enabled: !district.enabled,
   });
 }

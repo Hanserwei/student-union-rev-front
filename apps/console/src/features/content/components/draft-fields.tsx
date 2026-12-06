@@ -58,10 +58,10 @@ function EditorialDraftFields({
           <Col xs={24}>
             <form.AppField name="title">{(f) => <f.TextControl label="标题" />}</form.AppField>
           </Col>
-          <Col xs={24} sm={12} xl={isAnnouncement ? 7 : 8}>
+          <Col xs={24} sm={12} xl={isAnnouncement ? 12 : 8}>
             <CitySelectorField form={form} kind={kind} editing={editing} />
           </Col>
-          <Col xs={24} sm={12} xl={isAnnouncement ? 7 : 8}>
+          <Col xs={24} sm={12} xl={isAnnouncement ? 12 : 8}>
             <form.AppField name="category">
               {(f) => (
                 <f.SelectControl
@@ -74,20 +74,7 @@ function EditorialDraftFields({
               )}
             </form.AppField>
           </Col>
-          {isAnnouncement ? (
-            <>
-              <Col xs={24} sm={12} xl={6}>
-                <form.AppField name="pinned">
-                  {(f) => <f.ToggleControl fieldLabel="置顶设置" label="置顶公告" />}
-                </form.AppField>
-              </Col>
-              <Col xs={24} sm={12} xl={4}>
-                <form.AppField name="pinOrder">
-                  {(f) => <f.TextControl label="置顶顺序" type="number" />}
-                </form.AppField>
-              </Col>
-            </>
-          ) : (
+          {!isAnnouncement && (
             <Col xs={24} sm={12} xl={8}>
               <form.AppField name="featured">
                 {(f) => <f.ToggleControl fieldLabel="精选设置" label="设为精选" />}
@@ -182,14 +169,9 @@ export function DraftFields({ form, kind, editing }: Props): ReactElement {
               <Col xs={24} sm={12} lg={8}>
                 <CitySelectorField form={form} kind={kind} editing={editing} />
               </Col>
-              <Col xs={24} sm={12} lg={12}>
+              <Col xs={24} sm={12}>
                 <form.AppField name="category">
                   {(f) => <f.TextControl label="分类（可选）" />}
-                </form.AppField>
-              </Col>
-              <Col xs={24} sm={12} lg={12}>
-                <form.AppField name="sortOrder">
-                  {(f) => <f.TextControl label="排序权重" type="number" />}
                 </form.AppField>
               </Col>
               <Col xs={24}>
@@ -206,19 +188,14 @@ export function DraftFields({ form, kind, editing }: Props): ReactElement {
               <Col xs={24} sm={12} lg={8}>
                 <CitySelectorField form={form} kind={kind} editing={editing} />
               </Col>
-              <Col xs={24} sm={12} lg={editing ? 8 : 7}>
+              <Col xs={24} sm={12} lg={editing ? 12 : 9}>
                 <form.AppField name="startsAt">
                   {(f) => <f.DateControl label="开始时间（UTC，含）" timeZone="UTC" />}
                 </form.AppField>
               </Col>
-              <Col xs={24} sm={12} lg={editing ? 8 : 7}>
+              <Col xs={24} sm={12} lg={editing ? 12 : 9}>
                 <form.AppField name="endsAt">
                   {(f) => <f.DateControl label="结束时间（UTC，不含）" timeZone="UTC" />}
-                </form.AppField>
-              </Col>
-              <Col xs={24} sm={12} lg={editing ? 8 : 4}>
-                <form.AppField name="sortOrder">
-                  {(f) => <f.TextControl label="排序权重" type="number" />}
                 </form.AppField>
               </Col>
               {!editing && (

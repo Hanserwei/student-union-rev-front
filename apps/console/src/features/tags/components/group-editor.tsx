@@ -19,7 +19,6 @@ export function GroupEditor({ group, onClose, onRefresh }: GroupEditorProps): Re
         ...value,
         code: value.code.trim(),
         name: value.name.trim(),
-        sortOrder: Number(value.sortOrder),
       },
       group,
     );
@@ -29,7 +28,6 @@ export function GroupEditor({ group, onClose, onRefresh }: GroupEditorProps): Re
     defaultValues: {
       code: group?.code ?? "",
       name: group?.name ?? "",
-      sortOrder: String(group?.sortOrder ?? 0),
       multiSelect: group?.multiSelect ?? false,
       enabled: group?.enabled ?? true,
     },
@@ -48,9 +46,6 @@ export function GroupEditor({ group, onClose, onRefresh }: GroupEditorProps): Re
     >
       <form.AppField name="code">{(f) => <f.TextControl label="分组编码" />}</form.AppField>
       <form.AppField name="name">{(f) => <f.TextControl label="分组名称" />}</form.AppField>
-      <form.AppField name="sortOrder">
-        {(f) => <f.TextControl label="排序" type="number" />}
-      </form.AppField>
       <form.AppField name="multiSelect">
         {(f) => <f.ToggleControl label="允许多选" />}
       </form.AppField>

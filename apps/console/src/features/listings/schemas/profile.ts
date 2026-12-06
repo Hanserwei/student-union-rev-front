@@ -1,7 +1,6 @@
 import type { components } from "@student-union/api-client";
 import { z } from "zod";
 import { displayCodeSchema, publicMediaUrl, publicUrl } from "../../../lib/catalog-validation";
-import { position } from "../../../lib/forms/position";
 
 const required = z.string().trim().min(1, "请填写此项");
 const positive = z
@@ -59,7 +58,6 @@ export const listingFormSchema = z.object({
         .regex(/^(?:[A-Z]{3})?$/, "请填写三位大写币种代码"),
       serviceCount: positive,
       durationMinutes: positive.or(z.literal("")),
-      sortOrder: position,
     }),
   ),
   contacts: z.array(
@@ -70,7 +68,6 @@ export const listingFormSchema = z.object({
         displayLabel: required,
         externalUrl: publicUrl.or(z.literal("")),
         available: z.boolean(),
-        sortOrder: position,
       })
       .refine((v) => v.available === Boolean(v.externalUrl), {
         path: ["externalUrl"],
@@ -83,7 +80,6 @@ export const listingFormSchema = z.object({
       mediaType: mediaTypes,
       url: publicMediaUrl,
       thumbnailUrl: publicMediaUrl.or(z.literal("")),
-      sortOrder: position,
     }),
   ),
   tagIds: z.array(z.guid()),
@@ -107,30 +103,33 @@ export function listingDefaults(cityCode: string, d?: Detail): ListingValues {
       publicVerifiedOn: d?.publicVerifiedOn ?? "",
       verifiedBadge: d?.verifiedBadge ?? false,
     },
-    offers: (d?.offers ?? []).map((o) => ({
-      key: o.id ?? crypto.randomUUID(),
-      label: o.label ?? "",
-      priceAmount: String(o.priceAmount),
-      currency: o.currency ?? "CNY",
-      serviceCount: String(o.serviceCount),
-      durationMinutes: String(o.durationMinutes ?? ""),
-      sortOrder: String(o.sortOrder),
-    })),
-    contacts: (d?.contacts ?? []).map((c) => ({
-      key: c.id ?? crypto.randomUUID(),
-      channel: c.channel ?? "TELEGRAM",
-      displayLabel: c.displayLabel ?? "",
-      externalUrl: c.externalUrl ?? "",
-      available: c.available,
-      sortOrder: String(c.sortOrder),
-    })),
-    publicMedia: (d?.publicMedia ?? []).map((m) => ({
-      key: m.id ?? crypto.randomUUID(),
-      mediaType: m.mediaType ?? "IMAGE",
-      url: m.url ?? "",
-      thumbnailUrl: m.thumbnailUrl ?? "",
-      sortOrder: String(m.sortOrder),
-    })),
+    offers: [...(d?.offers ?? [])]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((o) => ({
+        key: o.id ?? crypto.randomUUID(),
+        label: o.label ?? "",
+        priceAmount: String(o.priceAmount),
+        currency: o.currency ?? "CNY",
+        serviceCount: String(o.serviceCount),
+        durationMinutes: String(o.durationMinutes ?? ""),
+      })),
+    contacts: [...(d?.contacts ?? [])]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((c) => ({
+        key: c.id ?? crypto.randomUUID(),
+        channel: c.channel ?? "TELEGRAM",
+        displayLabel: c.displayLabel ?? "",
+        externalUrl: c.externalUrl ?? "",
+        available: c.available,
+      })),
+    publicMedia: [...(d?.publicMedia ?? [])]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((m) => ({
+        key: m.id ?? crypto.randomUUID(),
+        mediaType: m.mediaType ?? "IMAGE",
+        url: m.url ?? "",
+        thumbnailUrl: m.thumbnailUrl ?? "",
+      })),
     tagIds: d?.tagIds ?? [],
   };
 }
@@ -148,26 +147,26 @@ export function listingPayload(v: ListingValues): components["schemas"]["Listing
       cupDescription: p.cupDescription.trim() || null,
       publicVerifiedOn: p.publicVerifiedOn || null,
     },
-    offers: v.offers.map((o) => ({
+    offers: v.offers.map((o, sortOrder) => ({
       label: o.label.trim(),
       priceAmount: Number(o.priceAmount),
       currency: o.currency.trim().toUpperCase() || null,
       serviceCount: Number(o.serviceCount),
       durationMinutes: o.durationMinutes ? Number(o.durationMinutes) : null,
-      sortOrder: Number(o.sortOrder),
+      sortOrder,
     })),
-    contacts: v.contacts.map((c) => ({
+    contacts: v.contacts.map((c, sortOrder) => ({
       channel: c.channel,
       available: c.available,
       displayLabel: c.displayLabel.trim(),
       externalUrl: c.externalUrl.trim() || null,
-      sortOrder: Number(c.sortOrder),
+      sortOrder,
     })),
-    publicMedia: v.publicMedia.map((m) => ({
+    publicMedia: v.publicMedia.map((m, sortOrder) => ({
       mediaType: m.mediaType,
       url: m.url.trim(),
       thumbnailUrl: m.thumbnailUrl.trim() || null,
-      sortOrder: Number(m.sortOrder),
+      sortOrder,
     })),
     tagIds: v.tagIds,
   };

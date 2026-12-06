@@ -1,7 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { App, Button, Card, Col, Row, Tag, Typography } from "antd";
+import { App, Button, Card, Col, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -10,6 +10,7 @@ import { useRowUpdates } from "../../../lib/use-row-updates";
 import { type City, changeCityStatus, cityOptions, deleteCity, regionsKey } from "../api/regions";
 import { CityEditor } from "./city-editor";
 import { CityFilter } from "./city-filter";
+import { CityOrderAction } from "./city-order-action";
 import { DistrictPanel } from "./district-panel";
 import { RegionStats } from "./region-stats";
 
@@ -26,7 +27,6 @@ export function RegionsPage(): ReactElement {
   const [deleteTarget, setDeleteTarget] = useState<City>();
   const districtUpdates = useRowUpdates<"enabled">();
   const selected = cities.data?.find((c) => c.code === districtCity);
-
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
   }
@@ -40,14 +40,22 @@ export function RegionsPage(): ReactElement {
         <Typography.Title level={3} className="m-0!">
           地区站点
         </Typography.Title>
-        <Button
-          type="primary"
-          autoInsertSpace={false}
-          icon={<PlusOutlined aria-hidden="true" />}
-          onClick={() => setEdit("new")}
-        >
-          新建城市
-        </Button>
+        <Space size="small">
+          <CityOrderAction
+            key={cityCode ?? ""}
+            cityCode={cityCode}
+            cities={cities}
+            onSaved={refresh}
+          />
+          <Button
+            type="primary"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => setEdit("new")}
+          >
+            新建城市
+          </Button>
+        </Space>
       </header>
       <RegionStats />
       <Row gutter={[16, 16]} align="top" data-tour="regions-main">

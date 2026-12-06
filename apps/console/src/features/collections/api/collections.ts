@@ -1,6 +1,7 @@
 import type { components, paths } from "@student-union/api-client";
 import { queryOptions } from "@tanstack/react-query";
 import { adminClient } from "../../../lib/clients";
+import { loadReorderPages } from "../../../lib/load-reorder-pages";
 
 type Schema = components["schemas"];
 type Filters = NonNullable<paths["/api/v1/admin/collections"]["get"]["parameters"]["query"]>;
@@ -30,8 +31,31 @@ export function collectionDetailOptions(collectionId: string) {
     },
   });
 }
+
+export function cityCollectionsAllOptions(cityCode: string) {
+  return queryOptions({
+    queryKey: [...collectionKey, "reorder", cityCode],
+    enabled: Boolean(cityCode),
+    queryFn: ({ signal }) =>
+      loadReorderPages(async (page, size) => {
+        const { data } = await adminClient.fetch.GET("/api/v1/admin/collections", {
+          params: { query: { cityCode, publishStatus: null, page, size } },
+          signal,
+        });
+        return data;
+      }),
+  });
+}
+export async function reorderCollections(
+  cityCode: string,
+  items: Schema["OrderItem"][],
+): Promise<void> {
+  await adminClient.fetch.PATCH("/api/v1/admin/collections/order", {
+    body: { cityCode, items },
+  });
+}
 export async function saveCollection(
-  body: Schema["CreateCollectionRequest"],
+  body: Omit<Schema["CreateCollectionRequest"], "sortOrder">,
   existing?: { id: string; version: number },
 ): Promise<Schema["AdminCollectionDetail"]> {
   const result = existing

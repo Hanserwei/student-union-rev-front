@@ -2,6 +2,7 @@ import type { components } from "@student-union/api-client";
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { publishLabels } from "../../../lib/catalog-search";
 import { adminClient } from "../../../lib/clients";
+import { loadReorderPages } from "../../../lib/load-reorder-pages";
 import type { ContentDetail } from "../schemas/draft-defaults";
 import {
   announcementCategory,
@@ -10,7 +11,7 @@ import {
   entertainmentCategory,
   entertainmentLabels,
 } from "../schemas/kinds";
-import { booleanFilter, type ContentSearch } from "../schemas/search";
+import { booleanFilter, type ContentSearch, contentSearch } from "../schemas/search";
 
 type Schema = components["schemas"];
 type ListItem =
@@ -64,6 +65,7 @@ function listRow(item: ListItem) {
     enabled: "enabled" in item && item.enabled,
     pinned: "pinned" in item && item.pinned,
     pinOrder: "pinOrder" in item ? item.pinOrder : 0,
+    sortOrder: "sortOrder" in item ? item.sortOrder : 0,
     featured: "featured" in item && item.featured,
     startsAt: "startsAt" in item ? item.startsAt : null,
     endsAt: "endsAt" in item ? item.endsAt : null,
@@ -133,6 +135,28 @@ export function contentListOptions(kind: ContentKind, s: ContentSearch) {
       const data = await list(kind, s, signal);
       if (!data) throw new Error("未收到内容列表，请刷新。");
       return { rows: (data.items ?? []).map(listRow), total: data.totalElements ?? 0 };
+    },
+  });
+}
+export type ReorderableContentKind = "notices" | "faqs" | "announcements";
+
+export function contentReorderOptions(kind: ReorderableContentKind, cityCode: string) {
+  const targetCity = cityCode || null;
+  return queryOptions({
+    queryKey: [...contentKey, "reorder", kind, targetCity],
+    queryFn: async ({ signal }): Promise<ContentRow[]> => {
+      const filters = contentSearch.parse({
+        cityCode,
+        scope: targetCity ? "CITY" : "GLOBAL",
+        pinned: true,
+      });
+      const rows = await loadReorderPages((page, size) =>
+        list(kind, { ...filters, page, size }, signal),
+      );
+      // 问答与公告列表接口在 cityCode 为空时返回全城与全站混合结果，按“全站”排序前须过滤出 city === null。
+      return rows
+        .map(listRow)
+        .filter((row) => row.city === targetCity && (kind !== "announcements" || row.pinned));
     },
   });
 }

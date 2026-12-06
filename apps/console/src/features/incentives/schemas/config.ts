@@ -9,10 +9,6 @@ const natural = z
   .regex(/^\d+$/, "请输入非负整数")
   .refine((v) => Number.isSafeInteger(Number(v)), "数值超出可精确提交的范围");
 const count = natural.refine((v) => Number(v) <= 2_147_483_647, "数值超过允许范围");
-const sortOrder = z
-  .string()
-  .regex(/^-?\d+$/, "请输入整数")
-  .refine((v) => Number(v) >= -2_147_483_648 && Number(v) <= 2_147_483_647, "排序超过允许范围");
 
 export const activitySchema = z
   .object({
@@ -22,7 +18,6 @@ export const activitySchema = z
     coverUrl: publicMediaUrl.or(z.literal("")),
     startsAt: utcInput,
     endsAt: utcInput,
-    sortOrder,
   })
   .refine((v) => Date.parse(`${v.endsAt}Z`) > Date.parse(`${v.startsAt}Z`), {
     path: ["endsAt"],
@@ -37,7 +32,6 @@ export const taskSchema = z.object({
   targetValue: count.refine((v) => Number(v) > 0, "目标值必须为正整数"),
   rewardPoints: natural,
   rewardReputation: natural,
-  sortOrder,
 });
 export type TaskForm = z.input<typeof taskSchema>;
 export const progressSchema = z.object({

@@ -47,6 +47,10 @@ export function LinkedFields({ form, name }: Props): ReactElement {
                           </Typography.Text>
                         )
                       }
+                      canMoveUp={i > 0}
+                      canMoveDown={i < array.state.value.length - 1}
+                      onMoveUp={() => array.swapValues(i, i - 1)}
+                      onMoveDown={() => array.swapValues(i, i + 1)}
                       removeLabel={`移除链接 ${i + 1}`}
                       onRemove={() => array.removeValue(i)}
                     >

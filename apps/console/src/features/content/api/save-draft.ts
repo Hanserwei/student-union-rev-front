@@ -27,7 +27,6 @@ export async function saveDraft(
         title: values.title,
         summary: values.summary,
         content: values.content,
-        sortOrder: Number(values.sortOrder),
         startsAt: utcIso(values.startsAt),
         endsAt: values.endsAt ? utcIso(values.endsAt) : null,
         links: links(values.links),
@@ -52,8 +51,6 @@ export async function saveDraft(
         thumbnailUrl: values.thumbnailUrl || null,
         sourceName: values.sourceName,
         sourceAvatarUrl: values.sourceAvatarUrl || null,
-        pinned: values.pinned,
-        pinOrder: Number(values.pinOrder),
         externalLinks: links(values.externalLinks),
         topics: lines(values.topics),
         referencedListingCodes: lines(values.referencedListingCodes),
@@ -96,7 +93,6 @@ export async function saveDraft(
         question: values.question,
         answer: values.answer,
         category: values.category.trim(),
-        sortOrder: Number(values.sortOrder),
         keywords: lines(values.keywords),
       } satisfies Schema["FaqDraft"];
       result = existing

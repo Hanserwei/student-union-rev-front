@@ -1,6 +1,7 @@
+import type { components } from "@student-union/api-client";
 import { adminClient } from "../../../lib/clients";
 import type { ContentKind } from "../schemas/kinds";
-import type { ContentRow } from "./queries";
+import type { ContentRow, ReorderableContentKind } from "./queries";
 
 export type ContentAction = "status" | "pin" | "feature" | "publish" | "unpublish";
 export function actionLabel(action: ContentAction, row: ContentRow): string {
@@ -22,7 +23,6 @@ export async function changeContent(
   row: ContentRow,
   action: ContentAction,
   publishedAt: string | null,
-  pinOrder: number,
 ): Promise<void> {
   if (!row.id) throw new Error("缺少内容编号，请刷新。");
   // 快捷操作固定用户打开确认框时看到的范围和版本，避免后台刷新将旧决定套用到新稿。
@@ -36,9 +36,10 @@ export async function changeContent(
       });
       return;
     case "pin":
+      // 省略 pinOrder：置顶时由后端自动排入同范围置顶末尾，取消置顶保留原序号。
       await adminClient.fetch.PATCH("/api/v1/admin/content/announcements/{id}/pin", {
         params,
-        body: { ...body, pinned: !row.pinned, pinOrder },
+        body: { ...body, pinned: !row.pinned },
       });
       return;
     case "feature":
@@ -61,6 +62,23 @@ export async function changeContent(
           body,
         });
       }
+  }
+}
+export async function reorderContent(
+  kind: ReorderableContentKind,
+  cityCode: string | null,
+  items: components["schemas"]["OrderItem"][],
+): Promise<void> {
+  const body = { cityCode, items };
+  switch (kind) {
+    case "notices":
+      await adminClient.fetch.PATCH("/api/v1/admin/content/notices/order", { body });
+      return;
+    case "faqs":
+      await adminClient.fetch.PATCH("/api/v1/admin/content/faqs/order", { body });
+      return;
+    case "announcements":
+      await adminClient.fetch.PATCH("/api/v1/admin/content/announcements/pin-order", { body });
   }
 }
 export async function deleteContent(

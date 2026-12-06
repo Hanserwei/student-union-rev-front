@@ -19,8 +19,9 @@ it("切换分组再返回时，仍在提交的标签保持锁定", async () => {
       return HttpResponse.json({ id: tag.id, version: 3 });
     }),
   );
+
   await renderRoute("/admin/tags");
-  fireEvent.click(await screen.findByRole("switch", { name: "切换 肖像 快捷筛选" }));
+  fireEvent.click(await screen.findByRole("button", { name: "切换 肖像 快捷筛选" }));
   const nav = within(screen.getByRole("navigation", { name: "标签组目录" }));
   try {
     fireEvent.click(nav.getByRole("button", { name: "风格" }));
@@ -44,7 +45,7 @@ it("切换分组再返回时，仍在提交的标签保持锁定", async () => {
   );
 });
 
-it("启停标签的请求完成时保留随后打开的新增表单", async () => {
+it("启停标签的请求完成时保留随后打开的新增抽屉输入", async () => {
   const response = deferred();
   server.use(
     http.put("*/api/v1/admin/tags/:id", async () => {
@@ -52,6 +53,7 @@ it("启停标签的请求完成时保留随后打开的新增表单", async () =
       return HttpResponse.json({ id: tag.id, version: 3 });
     }),
   );
+
   await renderRoute("/admin/tags");
   const toggle = await screen.findByRole("switch", { name: "切换 肖像 启用状态" });
   fireEvent.click(toggle);
@@ -67,10 +69,11 @@ it("启停标签的请求完成时保留随后打开的新增表单", async () =
   expect(screen.getByLabelText("标签名称")).toHaveProperty("value", "未保存的标签");
 });
 
-it("支持行内开关一键切换标签组启用、标签启用与快捷筛选状态", async () => {
+it("支持行内开关与星标一键切换标签组启用、标签启用与快捷筛选状态", async () => {
   let currentGroup: components["schemas"]["TagGroupAdminView"] = { ...group, tags: [{ ...tag }] };
   const groupWrites: unknown[] = [];
   const tagWrites: unknown[] = [];
+
   server.use(
     http.get("*/api/v1/admin/tag-groups", () => HttpResponse.json([currentGroup])),
     http.put(`*/api/v1/admin/tag-groups/${groupId}`, async ({ request }) => {
@@ -102,8 +105,8 @@ it("支持行内开关一键切换标签组启用、标签启用与快捷筛选�
 
   await renderRoute("/admin/tags");
 
-  const quickSwitch = await screen.findByRole("switch", { name: "切换 肖像 快捷筛选" });
-  fireEvent.click(quickSwitch);
+  const starButton = await screen.findByRole("button", { name: "切换 肖像 快捷筛选" });
+  fireEvent.click(starButton);
   await waitFor(() =>
     expect(tagWrites[0]).toMatchObject({
       groupId,
@@ -115,7 +118,7 @@ it("支持行内开关一键切换标签组启用、标签启用与快捷筛选�
     }),
   );
 
-  await waitFor(() => expect(quickSwitch.getAttribute("aria-checked")).toBe("true"));
+  await waitFor(() => expect(starButton.getAttribute("aria-pressed")).toBe("true"));
   const enabledSwitch = screen.getByRole("switch", { name: "切换 肖像 启用状态" });
   fireEvent.click(enabledSwitch);
   await waitFor(() =>
@@ -132,7 +135,6 @@ it("支持行内开关一键切换标签组启用、标签启用与快捷筛选�
     expect(groupWrites[0]).toEqual({
       code: "photo",
       name: "摄影",
-      sortOrder: 1,
       multiSelect: true,
       enabled: false,
       expectedVersion: 5,
@@ -140,9 +142,37 @@ it("支持行内开关一键切换标签组启用、标签启用与快捷筛选�
   );
 });
 
-it("行内开关遇到 409 冲突时展示错误提示并在刷新后基于最新版本重试", async () => {
+it("行内切换乐观更新失败时自动回滚状态并展示错误提示", async () => {
+  const response = deferred();
+  server.use(
+    http.put(`*/api/v1/admin/tags/${tag.id}`, async () => {
+      await response.promise;
+      return HttpResponse.json(
+        { code: "INTERNAL_ERROR", detail: "内部堆栈不应泄露", traceId: "trace-rollback-500" },
+        { status: 500, headers: { "Content-Type": "application/problem+json" } },
+      );
+    }),
+  );
+
+  await renderRoute("/admin/tags");
+  const enabledSwitch = await screen.findByRole("switch", { name: "切换 肖像 启用状态" });
+  expect(enabledSwitch.getAttribute("aria-checked")).toBe("true");
+
+  fireEvent.click(enabledSwitch);
+  // 乐观更新：请求尚未返回时界面已切至关闭态
+  await waitFor(() => expect(enabledSwitch.getAttribute("aria-checked")).toBe("false"));
+
+  response.resolve();
+  // 失败后自动回滚回启用态并展示脱敏错误提示与可追踪 traceId
+  await waitFor(() => expect(enabledSwitch.getAttribute("aria-checked")).toBe("true"));
+  expect(await screen.findByText(/trace-rollback-500/)).toBeDefined();
+  expect(screen.queryByText("内部堆栈不应泄露")).toBeNull();
+});
+
+it("行内开关遇到 409 冲突时回滚状态、展示冲突提示并在刷新后基于最新版本重试", async () => {
   let currentTag: components["schemas"]["TagAdminView"] = { ...tag, version: 2 };
   let attempts = 0;
+
   server.use(
     http.get("*/api/v1/admin/tag-groups", () =>
       HttpResponse.json([{ ...group, tags: [currentTag] }]),
@@ -164,8 +194,10 @@ it("行内开关遇到 409 冲突时展示错误提示并在刷新后基于最�
   );
 
   await renderRoute("/admin/tags");
-  fireEvent.click(await screen.findByRole("switch", { name: "切换 肖像 快捷筛选" }));
+  const starButton = await screen.findByRole("button", { name: "切换 肖像 快捷筛选" });
+  fireEvent.click(starButton);
   expect(await screen.findByText("标签已被他人修改")).toBeDefined();
+  expect(starButton.getAttribute("aria-pressed")).toBe("false");
   expect(screen.getByRole("switch", { name: "切换 肖像 启用状态" })).toHaveProperty(
     "disabled",
     true,
@@ -174,10 +206,6 @@ it("行内开关遇到 409 冲突时展示错误提示并在刷新后基于最�
   fireEvent.click(screen.getByRole("button", { name: "重新加载最新版本" }));
   await waitFor(() => expect(screen.queryByText("标签已被他人修改")).toBeNull());
 
-  fireEvent.click(screen.getByRole("switch", { name: "切换 肖像 快捷筛选" }));
-  await waitFor(() =>
-    expect(
-      screen.getByRole("switch", { name: "切换 肖像 快捷筛选" }).getAttribute("aria-checked"),
-    ).toBe("true"),
-  );
+  fireEvent.click(starButton);
+  await waitFor(() => expect(starButton.getAttribute("aria-pressed")).toBe("true"));
 });

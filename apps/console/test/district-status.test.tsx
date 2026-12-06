@@ -58,7 +58,7 @@ it("行政区无需打开编辑弹窗即可在行内直接停用并解锁删除�
 
   await chooseRowAction("停用", "锦江区");
   await waitFor(() =>
-    expect(updates).toEqual([{ name: "锦江区", sortOrder: 0, enabled: false, expectedVersion: 7 }]),
+    expect(updates).toEqual([{ name: "锦江区", enabled: false, expectedVersion: 7 }]),
   );
 
   await waitFor(() => {
@@ -89,7 +89,7 @@ it("行政区行内启停遇到 409 冲突时展示顶部提示并支持刷新�
           { status: 409, headers: { "Content-Type": "application/problem+json" } },
         );
       }
-      expect(body).toEqual({ name: "锦江区", sortOrder: 0, enabled: false, expectedVersion: 9 });
+      expect(body).toEqual({ name: "锦江区", enabled: false, expectedVersion: 9 });
       districts = [{ ...districtFixture, enabled: false, version: 10 }];
       return HttpResponse.json(districts[0]);
     }),

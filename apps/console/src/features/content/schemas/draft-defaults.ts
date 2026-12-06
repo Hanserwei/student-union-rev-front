@@ -29,11 +29,8 @@ export function draftDefaults(detail?: ContentDetail): DraftValues {
     coverUrl: "",
     thumbnailUrl: "",
     sourceAvatarUrl: "",
-    pinned: false,
-    pinOrder: "0",
     featured: false,
     enabled: false,
-    sortOrder: "0",
     links: [],
     externalLinks: [],
     media: [],
@@ -52,7 +49,6 @@ export function draftDefaults(detail?: ContentDetail): DraftValues {
       content: detail.content ?? "",
       startsAt: utcValue(detail.startsAt),
       endsAt: utcValue(detail.endsAt),
-      sortOrder: String(detail.sortOrder),
       links: links(detail.links),
       enabled: detail.enabled,
     };
@@ -67,8 +63,6 @@ export function draftDefaults(detail?: ContentDetail): DraftValues {
       sourceAvatarUrl: detail.sourceAvatarUrl ?? "",
       coverUrl: detail.coverUrl ?? "",
       thumbnailUrl: detail.thumbnailUrl ?? "",
-      pinned: detail.pinned,
-      pinOrder: String(detail.pinOrder),
       topics: detail.topics?.join("\n") ?? "",
       referencedListingCodes: detail.referencedListingCodes?.join("\n") ?? "",
       externalLinks: links(detail.externalLinks),
@@ -95,7 +89,6 @@ export function draftDefaults(detail?: ContentDetail): DraftValues {
     question: detail.question ?? "",
     answer: detail.answer ?? "",
     category: detail.category ?? "",
-    sortOrder: String(detail.sortOrder),
     keywords: detail.keywords?.join("\n") ?? "",
   };
 }

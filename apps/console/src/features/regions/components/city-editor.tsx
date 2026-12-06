@@ -19,7 +19,6 @@ export function CityEditor({ city, onClose, onRefresh }: CityEditorProps): React
         ...value,
         name: value.name.trim(),
         siteDomain: value.siteDomain.trim(),
-        sortOrder: Number(value.sortOrder),
         supportContactUrl: value.supportContactUrl.trim() || null,
       },
       city,
@@ -32,7 +31,6 @@ export function CityEditor({ city, onClose, onRefresh }: CityEditorProps): React
       name: city?.name ?? "",
       siteDomain: city?.siteDomain ?? "",
       supportContactUrl: city?.supportContactUrl ?? "",
-      sortOrder: String(city?.sortOrder ?? 0),
       enabled: city?.enabled ?? false,
     },
     validators: { onSubmit: cityFormSchema },
@@ -57,9 +55,6 @@ export function CityEditor({ city, onClose, onRefresh }: CityEditorProps): React
       </form.AppField>
       <form.AppField name="supportContactUrl">
         {(f) => <f.TextControl label="客服入口（选填）" type="url" />}
-      </form.AppField>
-      <form.AppField name="sortOrder">
-        {(f) => <f.TextControl label="排序" type="number" />}
       </form.AppField>
       {!city && (
         <form.AppField name="enabled">{(f) => <f.ToggleControl label="启用站点" />}</form.AppField>

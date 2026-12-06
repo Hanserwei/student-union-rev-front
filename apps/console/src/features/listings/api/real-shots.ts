@@ -21,7 +21,6 @@ export async function uploadShot(
   expectedVersion: number,
   file: File,
   thumbnail: File | null,
-  sortOrder: number,
 ): Promise<components["schemas"]["RealShotCreated"]> {
   const error = mediaError(file) || (thumbnail && mediaError(thumbnail, true));
   if (error) throw new Error(error);
@@ -30,7 +29,6 @@ export async function uploadShot(
     expectedVersion,
     file: file.name,
     mediaType: videos.includes(file.type) ? ("VIDEO" as const) : ("IMAGE" as const),
-    sortOrder,
     ...(thumbnail && { thumbnail: thumbnail.name }),
   };
   const { data } = await adminClient.fetch.POST("/api/v1/admin/listings/{listingId}/real-shots", {
@@ -43,12 +41,27 @@ export async function uploadShot(
       if (thumbnail) parts.set("thumbnail", thumbnail);
       parts.set("cityCode", cityCode);
       parts.set("expectedVersion", String(expectedVersion));
-      parts.set("sortOrder", String(sortOrder));
       parts.set("mediaType", body.mediaType);
       return parts;
     },
   });
   if (!data) throw new Error("未收到上传回执，请刷新档案。");
+  return data;
+}
+export async function reorderShots(
+  listingId: string,
+  cityCode: string,
+  expectedVersion: number,
+  orderedMediaIds: string[],
+): Promise<components["schemas"]["ListingChangeResult"]> {
+  const { data } = await adminClient.fetch.PATCH(
+    "/api/v1/admin/listings/{listingId}/real-shots/order",
+    {
+      params: { path: { listingId }, query: { cityCode: cityCode || null } },
+      body: { cityCode: cityCode || null, expectedVersion, orderedMediaIds },
+    },
+  );
+  if (!data) throw new Error("未收到排序回执，请刷新档案。");
   return data;
 }
 export async function deleteShot(

@@ -15,8 +15,9 @@ it("填写城市站点资料后应提交新城市并刷新列表", async () => {
     http.post<never, components["schemas"]["CityCreation"]>(
       "*/api/v1/admin/regions/cities",
       async ({ request }) => {
-        const body: components["schemas"]["CityCreation"] = await request.json();
-        cities = [{ ...body, districtCount: 0, version: 1 }];
+        const { sortOrder, ...body }: components["schemas"]["CityCreation"] = await request.json();
+        expect(sortOrder).toBeUndefined();
+        cities = [{ ...body, sortOrder: 0, districtCount: 0, version: 1 }];
         return HttpResponse.json(cities[0], { status: 201 });
       },
     ),
@@ -24,6 +25,7 @@ it("填写城市站点资料后应提交新城市并刷新列表", async () => {
   await renderRoute("/admin/regions");
   fireEvent.click(await screen.findByRole("button", { name: "新建城市" }));
   const dialog = within(await screen.findByRole("dialog"));
+  expect(dialog.queryByLabelText("排序")).toBeNull();
   fireEvent.change(dialog.getByLabelText("城市代码"), { target: { value: "wh" } });
   fireEvent.change(dialog.getByLabelText("城市名称"), { target: { value: "武汉" } });
   fireEvent.change(dialog.getByLabelText("站点域名"), { target: { value: "wh.example.org" } });
@@ -47,7 +49,7 @@ it("编辑选定城市的行政区时应写入该区读取时的版本", async (
   await waitFor(() =>
     expect(body).toEqual({
       id: districtFixture.id,
-      fields: { name: "锦江新区", enabled: true, sortOrder: 0, expectedVersion: 7 },
+      fields: { name: "锦江新区", enabled: true, expectedVersion: 7 },
     }),
   );
 });

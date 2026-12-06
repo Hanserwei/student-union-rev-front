@@ -16,9 +16,14 @@ it("连续编辑站点时应使用刚保存的版本并显示最新资料", asyn
     http.put<never, components["schemas"]["CityRevision"]>(
       "*/api/v1/admin/regions/cities/cd",
       async ({ request }) => {
-        const { expectedVersion, ...fields } = await request.json();
+        const { expectedVersion, sortOrder, ...fields } = await request.json();
         versions.push(expectedVersion);
-        city = { ...city, ...fields, version: city.version + 1 };
+        city = {
+          ...city,
+          ...fields,
+          sortOrder: sortOrder ?? city.sortOrder,
+          version: city.version + 1,
+        };
         return HttpResponse.json(city);
       },
     ),
@@ -59,9 +64,15 @@ it("在选中站点新建行政区后应刷新该站点行政区列表", async (
     http.post<never, components["schemas"]["DistrictCreation"]>(
       "*/api/v1/admin/regions/cities/cd/districts",
       async ({ request }) => {
-        const fields = await request.json();
+        const { sortOrder, ...fields } = await request.json();
         districts = [
-          { ...fields, id: "28419279-37b4-4412-9dd5-a34572995281", cityCode: "cd", version: 0 },
+          {
+            ...fields,
+            sortOrder: sortOrder ?? 0,
+            id: "28419279-37b4-4412-9dd5-a34572995281",
+            cityCode: "cd",
+            version: 0,
+          },
         ];
         return HttpResponse.json(districts[0], { status: 201 });
       },

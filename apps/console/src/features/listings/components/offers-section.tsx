@@ -3,7 +3,6 @@ import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { RepeatableItemCard } from "../../../lib/forms/repeatable-item-card";
 import { RepeatableSection } from "../../../lib/forms/repeatable-section";
-import { moveListingRow, nextListingRowOrder } from "./listing-row-order";
 import type { ListingForm } from "./use-listing-form";
 
 function formatPriceBadge(amount: string, currency: string): string | null {
@@ -32,7 +31,6 @@ export function OffersSection({ form }: { form: ListingForm }): ReactElement {
               currency: "CNY",
               serviceCount: "1",
               durationMinutes: "",
-              sortOrder: nextListingRowOrder(form.state.values.offers),
             })
           }
         >
@@ -70,8 +68,8 @@ export function OffersSection({ form }: { form: ListingForm }): ReactElement {
                     onRemove={() => array.removeValue(i)}
                     canMoveUp={i > 0}
                     canMoveDown={i < array.state.value.length - 1}
-                    onMoveUp={() => moveListingRow(array, i, i - 1)}
-                    onMoveDown={() => moveListingRow(array, i, i + 1)}
+                    onMoveUp={() => array.swapValues(i, i - 1)}
+                    onMoveDown={() => array.swapValues(i, i + 1)}
                   >
                     <div className="grid gap-3 sm:grid-cols-3">
                       <form.AppField name={`offers[${i}].label`}>
@@ -100,16 +98,6 @@ export function OffersSection({ form }: { form: ListingForm }): ReactElement {
                             label="时长（分钟）"
                             type="number"
                             placeholder="选填，如 60"
-                          />
-                        )}
-                      </form.AppField>
-                      <form.AppField name={`offers[${i}].sortOrder`}>
-                        {(f) => (
-                          <f.TextControl
-                            label="排序"
-                            type="number"
-                            placeholder="0"
-                            hint="数字越小越靠前，也可使用右上角箭头调整"
                           />
                         )}
                       </form.AppField>

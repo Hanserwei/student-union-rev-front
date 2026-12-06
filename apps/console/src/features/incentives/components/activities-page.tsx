@@ -1,8 +1,8 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import { formatUtc } from "@student-union/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { App, Button, Card, Tag, Typography } from "antd";
+import { App, Button, Card, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
@@ -21,6 +21,7 @@ import {
   activitySearch,
   activityStatus,
 } from "../schemas/search";
+import { ActivityReorderDialog } from "./activity-reorder-dialog";
 import { ConfirmAction } from "./confirm-action";
 
 interface Props {
@@ -40,6 +41,7 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const [selection, setSelection] = useState<Publication>();
+  const [reordering, setReordering] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Activity>();
 
   function select(row: Activity, action: Publication["action"]): void {
@@ -54,14 +56,23 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
         <Typography.Title level={3} className="m-0!">
           限时活动
         </Typography.Title>
-        <Button
-          type="primary"
-          autoInsertSpace={false}
-          icon={<PlusOutlined aria-hidden="true" />}
-          onClick={() => void navigate({ to: "/admin/incentives/activities/new" })}
-        >
-          新建活动
-        </Button>
+        <Space size="small">
+          <Button
+            autoInsertSpace={false}
+            icon={<OrderedListOutlined aria-hidden="true" />}
+            onClick={() => setReordering(true)}
+          >
+            调整排序
+          </Button>
+          <Button
+            type="primary"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => void navigate({ to: "/admin/incentives/activities/new" })}
+          >
+            新建活动
+          </Button>
+        </Space>
       </header>
       <Card size="small">
         <div className="max-w-52">
@@ -149,6 +160,14 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
           },
         ]}
       />
+      {reordering && (
+        <ActivityReorderDialog
+          onClose={() => setReordering(false)}
+          onSaved={async () => {
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+        />
+      )}
       {selection && (
         <ConfirmAction
           title={`${actionLabel}活动`}

@@ -1,4 +1,4 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import { formatLocal } from "@student-union/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -18,6 +18,7 @@ import { type ContentKind, contentLabels, editPath, newPath } from "../schemas/k
 import { type ContentSearch, contentSearch } from "../schemas/search";
 import { type ActionSelection, ContentActionDialog } from "./content-action-dialog";
 import { ContentFilters } from "./content-filters";
+import { ContentReorderDialog } from "./content-reorder-dialog";
 import { ContentStats } from "./content-stats";
 
 interface Props {
@@ -41,7 +42,9 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
   const navigate = useNavigate();
   const [selection, setSelection] = useState<ActionSelection | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ContentRow | null>(null);
+  const [reordering, setReordering] = useState(false);
   const label = contentLabels[kind];
+  const supportsReorder = kind !== "entertainments";
 
   return (
     <div className="grid min-w-0 gap-4">
@@ -49,14 +52,25 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
         <Typography.Title level={3} className="m-0!">
           {label}管理
         </Typography.Title>
-        <Button
-          type="primary"
-          autoInsertSpace={false}
-          icon={<PlusOutlined aria-hidden="true" />}
-          onClick={() => void navigate({ to: newPath(kind) })}
-        >
-          新建{label}
-        </Button>
+        <Space size="small">
+          {supportsReorder && (
+            <Button
+              autoInsertSpace={false}
+              icon={<OrderedListOutlined aria-hidden="true" />}
+              onClick={() => setReordering(true)}
+            >
+              {kind === "announcements" ? "调整置顶排序" : "调整排序"}
+            </Button>
+          )}
+          <Button
+            type="primary"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => void navigate({ to: newPath(kind) })}
+          >
+            新建{label}
+          </Button>
+        </Space>
       </header>
       <ContentStats cityCode={search.cityCode} />
       <ContentFilters
@@ -112,8 +126,8 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
                   {r.status}
                 </Tag>
                 {r.pinned && (
-                  <Tag variant="filled" color="warning" className="m-0!">
-                    置顶
+                  <Tag variant="filled" color="warning" className="m-0! tabular-nums">
+                    置顶 #{r.pinOrder}
                   </Tag>
                 )}
                 {r.featured && (
@@ -124,6 +138,14 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
               </Space>
             ),
           },
+          ...(kind === "notices" || kind === "faqs"
+            ? [
+                {
+                  header: "排序",
+                  cell: (r: ContentRow) => <span className="tabular-nums">{r.sortOrder}</span>,
+                },
+              ]
+            : []),
           ...(kind === "notices"
             ? [
                 {
@@ -178,6 +200,16 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
           },
         ]}
       />
+      {reordering && kind !== "entertainments" && (
+        <ContentReorderDialog
+          kind={kind}
+          initialCityCode={search.scope === "GLOBAL" ? "" : search.cityCode}
+          onClose={() => setReordering(false)}
+          onSaved={async () => {
+            await client.invalidateQueries({ queryKey: contentKey });
+          }}
+        />
+      )}
       {selection && (
         <ContentActionDialog
           {...selection}

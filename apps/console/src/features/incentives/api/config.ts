@@ -1,6 +1,7 @@
 import type { components } from "@student-union/api-client";
 import { queryOptions } from "@tanstack/react-query";
 import { adminClient } from "../../../lib/clients";
+import { loadReorderPages } from "../../../lib/load-reorder-pages";
 import { utcIso } from "../../../lib/utc-input";
 import type { ActivityForm, TaskForm } from "../schemas/config";
 import type { ActivitySearch, RankingSearch } from "../schemas/search";
@@ -26,6 +27,23 @@ export function activitiesOptions(search: ActivitySearch) {
           })
         ).data,
       ),
+  });
+}
+
+export const allActivitiesOptions = queryOptions({
+  queryKey: [...configKey, "activities", "reorder"],
+  queryFn: ({ signal }) =>
+    loadReorderPages(async (page, size) => {
+      const { data } = await adminClient.fetch.GET("/api/v1/admin/incentives/activities", {
+        signal,
+        params: { query: { publishStatus: null, page, size } },
+      });
+      return data;
+    }),
+});
+export async function reorderActivities(items: Schema["OrderItem"][]): Promise<void> {
+  await adminClient.fetch.PATCH("/api/v1/admin/incentives/activities/order", {
+    body: { items },
   });
 }
 export function activityOptions(id: string) {
@@ -54,7 +72,6 @@ export async function saveActivity(
     coverUrl: value.coverUrl || null,
     startsAt: utcIso(value.startsAt),
     endsAt: utcIso(value.endsAt),
-    sortOrder: Number(value.sortOrder),
   };
   if (snapshot) {
     await adminClient.fetch.PUT("/api/v1/admin/incentives/activities/{id}", {
@@ -116,7 +133,6 @@ export async function saveTask(
     targetValue: Number(value.targetValue),
     rewardPoints: Number(value.rewardPoints),
     rewardReputation: Number(value.rewardReputation),
-    sortOrder: Number(value.sortOrder),
   };
   if (snapshot) {
     await adminClient.fetch.PUT("/api/v1/admin/incentives/tasks/{id}", {
@@ -126,6 +142,11 @@ export async function saveTask(
   } else {
     await adminClient.fetch.POST("/api/v1/admin/incentives/tasks", { body });
   }
+}
+export async function reorderTasks(items: Schema["OrderItem"][]): Promise<void> {
+  await adminClient.fetch.PATCH("/api/v1/admin/incentives/tasks/order", {
+    body: { items },
+  });
 }
 export async function setTaskStatus(
   id: string,

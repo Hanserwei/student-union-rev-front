@@ -129,7 +129,7 @@ it("公开图片填写 HTTPS 地址后展示封面预览，移除后回到空态
   expect(screen.getByText("尚未配置公开媒体，车库列表将显示默认占位图。")).toBeDefined();
 });
 
-it("新增媒体排在已有非连续排序值之后，无缩略图的视频不会成为封面", async () => {
+it("卡片内不再提供手动排序数字框，无缩略图的视频不会成为封面，首张有效图片作为封面", async () => {
   await renderRoute("/admin/listings/new?cityCode=cd");
   const add = screen.getByRole("button", { name: "手动添加链接" });
   fireEvent.click(add);
@@ -137,7 +137,7 @@ it("新增媒体排在已有非连续排序值之后，无缩略图的视频不�
   fireEvent.change(screen.getByLabelText("媒体链接"), {
     target: { value: "https://cdn.example.com/video.mp4" },
   });
-  fireEvent.change(screen.getByLabelText("排序"), { target: { value: "20" } });
+  expect(screen.queryByLabelText("排序")).toBeNull();
 
   fireEvent.click(add);
   const second = within(screen.getByRole("group", { name: "第 2 项" }));
@@ -145,7 +145,6 @@ it("新增媒体排在已有非连续排序值之后，无缩略图的视频不�
     target: { value: "https://cdn.example.com/cover.webp" },
   });
 
-  expect(second.getByLabelText("排序")).toHaveProperty("value", "21");
   expect(second.getByText("封面首图")).toBeDefined();
 });
 

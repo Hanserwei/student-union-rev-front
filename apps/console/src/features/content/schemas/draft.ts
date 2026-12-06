@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { publicMediaUrl, publicUrl } from "../../../lib/catalog-validation";
-import { position } from "../../../lib/forms/position";
 import { announcementCategory, type ContentKind, entertainmentCategory } from "./kinds";
 import { utcInput, utcIso } from "./time";
 
@@ -37,10 +36,7 @@ export function draftSchema(kind: ContentKind) {
       thumbnailUrl: optionalMediaUrl,
       sourceName: announcement ? required : text,
       sourceAvatarUrl: optionalUrl,
-      pinOrder: position,
-      sortOrder: position,
       enabled: z.boolean(),
-      pinned: z.boolean(),
       featured: z.boolean(),
       topics: text,
       keywords: text,

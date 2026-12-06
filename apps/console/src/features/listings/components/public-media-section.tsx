@@ -4,7 +4,6 @@ import { safePublicMediaUrl } from "@student-union/domain";
 import { useStore } from "@tanstack/react-form";
 import { Alert, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
-import { position } from "../../../lib/forms/position";
 import { PublicMediaInput } from "../../../lib/forms/public-media-input";
 import { PublicMediaThumbnail } from "../../../lib/forms/public-media-thumbnail";
 import { PublicMediaUploadButton } from "../../../lib/forms/public-media-upload-button";
@@ -13,7 +12,6 @@ import { RepeatableSection } from "../../../lib/forms/repeatable-section";
 import type { PublicMediaUploadResult } from "../../../lib/public-media-upload";
 import { TraceId } from "../../../lib/trace-id";
 import { type ListingValues, mediaTypes } from "../schemas/profile";
-import { moveListingRow, nextListingRowOrder } from "./listing-row-order";
 import type { ListingForm } from "./use-listing-form";
 
 const mediaTypeOptions = mediaTypes.options.map((value) => ({
@@ -22,21 +20,11 @@ const mediaTypeOptions = mediaTypes.options.map((value) => ({
 }));
 
 function coverEntryKey(items: ListingValues["publicMedia"]): string | undefined {
-  let firstOrder = Infinity;
-  let key: string | undefined;
   for (const item of items) {
     const cover = item.thumbnailUrl || (item.mediaType === "IMAGE" ? item.url : "");
-    if (!safePublicMediaUrl(cover) || !position.safeParse(item.sortOrder).success) continue;
-    const order = Number(item.sortOrder);
-    if (order < firstOrder) {
-      firstOrder = order;
-      key = item.key;
-    } else if (order === firstOrder) {
-      // 保存时服务端重新分配媒体 ID，同排序值不能预测谁会成为封面。
-      key = undefined;
-    }
+    if (safePublicMediaUrl(cover)) return item.key;
   }
-  return key;
+  return undefined;
 }
 
 function applyMediaUpload(
@@ -96,7 +84,6 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                   mediaType: result.mediaType,
                   url: result.url,
                   thumbnailUrl: result.thumbnailUrl ?? "",
-                  sortOrder: nextListingRowOrder(form.state.values.publicMedia),
                 });
               }}
             />
@@ -129,7 +116,6 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
               mediaType: "IMAGE",
               url: "",
               thumbnailUrl: "",
-              sortOrder: nextListingRowOrder(form.state.values.publicMedia),
             })
           }
         >
@@ -157,8 +143,8 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                     onRemove={() => array.removeValue(i)}
                     canMoveUp={i > 0}
                     canMoveDown={i < array.state.value.length - 1}
-                    onMoveUp={() => moveListingRow(array, i, i - 1)}
-                    onMoveDown={() => moveListingRow(array, i, i + 1)}
+                    onMoveUp={() => array.swapValues(i, i - 1)}
+                    onMoveDown={() => array.swapValues(i, i + 1)}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                       <PublicMediaThumbnail
@@ -192,13 +178,10 @@ export function PublicMediaSection({ form }: { form: ListingForm }): ReactElemen
                             />
                           )}
                         </form.Field>
-                        <form.AppField name={`publicMedia[${i}].sortOrder`}>
-                          {(f) => <f.TextControl label="排序" type="number" placeholder="0" />}
-                        </form.AppField>
                         <form.Field name={`publicMedia[${i}].thumbnailUrl`}>
                           {(f) => (
                             <PublicMediaInput
-                              className="sm:col-span-2"
+                              className="sm:col-span-3"
                               label="缩略图链接"
                               name={f.name}
                               value={f.state.value}

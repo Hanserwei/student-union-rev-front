@@ -1,8 +1,8 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import type { components } from "@student-union/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { App, Button, Card, Col, Row, Tag, Typography } from "antd";
+import { App, Button, Card, Col, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { catalogPageSearch, publishLabels } from "../../../lib/catalog-search";
@@ -19,6 +19,7 @@ import {
   publishCollection,
 } from "../api/collections";
 import { modeLabels } from "../schemas/collection-form";
+import { CollectionReorderDialog } from "./collection-reorder-dialog";
 
 const route = getRouteApi("/admin/collections/");
 type CollectionRow = components["schemas"]["AdminCollectionRow"];
@@ -29,6 +30,7 @@ export function CollectionListPage(): ReactElement {
   const client = useQueryClient();
   const { message } = App.useApp();
   const [deleteTarget, setDeleteTarget] = useState<CollectionRow>();
+  const [reordering, setReordering] = useState(false);
   const set = (s: Partial<typeof search>) =>
     void navigate({ search: { ...search, page: 0, ...s }, replace: true });
   const { cityCode, publishStatus, page, size } = search;
@@ -68,14 +70,23 @@ export function CollectionListPage(): ReactElement {
         <Typography.Title level={3} className="m-0!">
           专区管理
         </Typography.Title>
-        <Button
-          type="primary"
-          autoInsertSpace={false}
-          icon={<PlusOutlined aria-hidden="true" />}
-          onClick={() => void navigate({ to: "/admin/collections/new", search: { cityCode } })}
-        >
-          新建专区
-        </Button>
+        <Space size="small">
+          <Button
+            autoInsertSpace={false}
+            icon={<OrderedListOutlined aria-hidden="true" />}
+            onClick={() => setReordering(true)}
+          >
+            调整排序
+          </Button>
+          <Button
+            type="primary"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => void navigate({ to: "/admin/collections/new", search: { cityCode } })}
+          >
+            新建专区
+          </Button>
+        </Space>
       </header>
       <Card size="small">
         <Row gutter={[12, 12]}>
@@ -182,6 +193,13 @@ export function CollectionListPage(): ReactElement {
           },
         ]}
       />
+      {reordering && (
+        <CollectionReorderDialog
+          initialCityCode={cityCode}
+          onClose={() => setReordering(false)}
+          onSaved={refreshAll}
+        />
+      )}
       {deleteTarget && (
         <ReasonDialog
           title="删除专区"

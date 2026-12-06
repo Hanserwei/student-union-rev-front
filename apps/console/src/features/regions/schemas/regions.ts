@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { position } from "../../../lib/forms/position";
 
 export const regionsSearch = z.object({
   cityCode: z.string().trim().min(1).optional().catch(undefined),
@@ -8,7 +7,6 @@ export const regionsSearch = z.object({
 export const districtFormSchema = z.object({
   code: z.string().trim().min(1, "请填写行政区编码"),
   name: z.string().trim().min(1, "请填写名称"),
-  sortOrder: position,
   enabled: z.boolean(),
 });
 export const cityFormSchema = districtFormSchema.extend({

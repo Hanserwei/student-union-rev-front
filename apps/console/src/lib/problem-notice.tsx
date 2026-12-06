@@ -6,6 +6,7 @@ import { TraceId } from "./trace-id";
 interface ProblemNoticeProps {
   error: unknown;
   conflictMessage?: string | undefined;
+  retryLabel?: string | undefined;
   onRetry?: (() => void) | undefined;
 }
 
@@ -13,6 +14,7 @@ export function ProblemNotice({
   error,
   onRetry,
   conflictMessage,
+  retryLabel,
 }: ProblemNoticeProps): ReactElement | null {
   if (!error) return null;
   const conflict = isConflictError(error) && Boolean(onRetry);
@@ -64,8 +66,9 @@ export function ProblemNotice({
       }
       action={
         onRetry ? (
-          <Button size="small" onClick={onRetry}>
-            {conflict ? (conflictMessage ? "刷新状态" : "重新加载最新版本") : "重试"}
+          <Button size="small" autoInsertSpace={false} onClick={onRetry}>
+            {retryLabel ??
+              (conflict ? (conflictMessage ? "刷新状态" : "重新加载最新版本") : "重试")}
           </Button>
         ) : undefined
       }

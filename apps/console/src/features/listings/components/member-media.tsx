@@ -1,18 +1,26 @@
-import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
+import { DeleteOutlined, OrderedListOutlined, UploadOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
+import { useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { Alert, Button, Card, Col, Empty, Form, Row, Space, Tag, Typography } from "antd";
+import { Alert, App, Button, Card, Col, Empty, Form, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { z } from "zod";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { errorText } from "../../../lib/forms/field-errors";
-import { position } from "../../../lib/forms/position";
 import { useEditorSave } from "../../../lib/forms/use-editor-save";
 import { ProblemNotice } from "../../../lib/problem-notice";
-import { deleteShot, imageAccept, mediaAccept, mediaError, uploadShot } from "../api/real-shots";
+import {
+  deleteShot,
+  imageAccept,
+  mediaAccept,
+  mediaError,
+  reorderShots,
+  uploadShot,
+} from "../api/real-shots";
 import type { OperationProps } from "./listing-operations";
+import { MemberMediaOrder } from "./member-media-order";
 
-type UploadValues = { file: File | null; thumbnail: File | null; sortOrder: string };
+type UploadValues = { file: File | null; thumbnail: File | null };
 
 export function MemberMedia({
   listingId,
@@ -21,27 +29,35 @@ export function MemberMedia({
   onChanged,
   refresh,
 }: OperationProps): ReactElement {
-  // 操作表单和理由弹窗绑定打开时的档案快照，后台刷新不能推进待提交的版本。
+  // 操作表单和排序草稿绑定打开时的档案快照，后台刷新不能推进待提交的版本。
   const [detail] = useState(latest);
+  const { message } = App.useApp();
+  const [reordering, setReordering] = useState(false);
+
+  const shots = detail.memberMedia ?? [];
+  const identifiedShots = shots.filter((shot): shot is typeof shot & { id: string } =>
+    Boolean(shot.id),
+  );
+
   const del = useMutation({
     mutationFn: async (id: string) =>
       await onChanged(await deleteShot(listingId, cityCode, detail.version, id)),
   });
+  const reorder = useMutation({
+    mutationFn: async (orderedMediaIds: string[]) =>
+      await reorderShots(listingId, cityCode, detail.version, orderedMediaIds),
+    onSuccess: async (result) => {
+      message.success("已更新排序");
+      setReordering(false);
+      await onChanged(result);
+    },
+  });
   const { submit, error } = useEditorSave(async (v: UploadValues) => {
     if (!v.file) throw new Error("请选择原件。");
-    await onChanged(
-      await uploadShot(
-        listingId,
-        cityCode,
-        detail.version,
-        v.file,
-        v.thumbnail,
-        Number(v.sortOrder),
-      ),
-    );
+    await onChanged(await uploadShot(listingId, cityCode, detail.version, v.file, v.thumbnail));
   });
   const form = useEditorForm({
-    defaultValues: { file: null, thumbnail: null, sortOrder: "0" } as UploadValues,
+    defaultValues: { file: null, thumbnail: null } as UploadValues,
     validators: {
       onSubmit: z.object({
         file: z
@@ -55,19 +71,62 @@ export function MemberMedia({
           const issue = f && mediaError(f, true);
           if (issue) ctx.addIssue({ code: "custom", message: issue });
         }),
-        sortOrder: position,
       }),
     },
     onSubmit: submit,
   });
 
-  const shots = detail.memberMedia ?? [];
+  const uploading = useStore(form.store, (state) => state.isSubmitting);
+  const reorderConflict = isConflictError(reorder.error);
+  // 三种写操作共享档案版本；任一操作进行中或遇到版本冲突时，须等待写回或刷新详情。
+  const locked =
+    uploading ||
+    del.isPending ||
+    reorder.isPending ||
+    reorderConflict ||
+    isConflictError(del.error) ||
+    isConflictError(error);
 
   return (
-    <Card size="small" title="会员实拍管理">
+    <Card
+      size="small"
+      title="会员实拍管理"
+      extra={
+        shots.length >= 2 && identifiedShots.length === shots.length && !reordering ? (
+          <Button
+            size="small"
+            autoInsertSpace={false}
+            icon={<OrderedListOutlined aria-hidden="true" />}
+            disabled={locked}
+            onClick={() => {
+              reorder.reset();
+              setReordering(true);
+            }}
+          >
+            调整顺序
+          </Button>
+        ) : undefined
+      }
+    >
       <div className="grid gap-4">
-        <Alert type="warning" showIcon title="增删实拍将使已有核验结论失效，请重新核验。" />
-        {shots.length > 0 ? (
+        <Alert
+          type={reordering ? "info" : "warning"}
+          showIcon
+          title={
+            reordering
+              ? "拖拽或使用快捷按钮调整会员实拍展示顺序，仅重排不会使已有核验结论失效。"
+              : "增删实拍将使已有核验结论失效，请重新核验；新上传实拍将自动排在末尾。"
+          }
+        />
+        {reordering ? (
+          <MemberMediaOrder
+            shots={identifiedShots}
+            busy={reorder.isPending}
+            locked={locked}
+            onCancel={() => setReordering(false)}
+            onSave={(ids) => reorder.mutate(ids)}
+          />
+        ) : shots.length > 0 ? (
           <ul className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0">
             {shots.map((shot) => (
               <li
@@ -86,7 +145,7 @@ export function MemberMedia({
                   danger
                   autoInsertSpace={false}
                   icon={<DeleteOutlined aria-hidden="true" />}
-                  disabled={del.isPending || isConflictError(del.error)}
+                  disabled={locked || !shot.id}
                   onClick={() => {
                     if (shot.id) del.mutate(shot.id);
                   }}
@@ -99,13 +158,19 @@ export function MemberMedia({
         ) : (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="此档案暂无会员实拍。" />
         )}
+        <ProblemNotice
+          error={reorder.error}
+          conflictMessage="列表顺序或数据已被他人修改"
+          retryLabel={reorderConflict ? "刷新最新顺序" : undefined}
+          onRetry={refresh}
+        />
         <ProblemNotice error={del.error} onRetry={refresh} />
         <form
           className="grid gap-3"
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            if (!form.state.isSubmitting && !isConflictError(error)) void form.handleSubmit();
+            if (!form.state.isSubmitting && !locked && !reordering) void form.handleSubmit();
           }}
         >
           <Row gutter={[12, 12]} align="bottom">
@@ -140,25 +205,16 @@ export function MemberMedia({
                 </form.Field>
               </Col>
             ))}
-            <Col xs={24} sm={12}>
-              <form.AppField name="sortOrder">
-                {(field) => <field.TextControl label="实拍排序" type="number" />}
-              </form.AppField>
-            </Col>
-            <Col xs={24} sm={12}>
-              <form.Subscribe selector={(s) => s.isSubmitting}>
-                {(busy) => (
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    autoInsertSpace={false}
-                    icon={<UploadOutlined aria-hidden="true" />}
-                    disabled={busy || isConflictError(error)}
-                  >
-                    上传会员实拍
-                  </Button>
-                )}
-              </form.Subscribe>
+            <Col xs={24}>
+              <Button
+                type="primary"
+                htmlType="submit"
+                autoInsertSpace={false}
+                icon={<UploadOutlined aria-hidden="true" />}
+                disabled={locked || reordering}
+              >
+                上传会员实拍
+              </Button>
             </Col>
           </Row>
         </form>

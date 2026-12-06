@@ -90,6 +90,10 @@ export function MediaFields({ form }: { form: DraftForm }): ReactElement {
                           {entry.mediaType === "IMAGE" ? "图片" : "视频"}
                         </Tag>
                       }
+                      canMoveUp={i > 0}
+                      canMoveDown={i < array.state.value.length - 1}
+                      onMoveUp={() => array.swapValues(i, i - 1)}
+                      onMoveDown={() => array.swapValues(i, i + 1)}
                       removeLabel={`移除媒体 ${i + 1}`}
                       onRemove={() => array.removeValue(i)}
                     >

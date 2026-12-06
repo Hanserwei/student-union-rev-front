@@ -74,10 +74,10 @@ it("一次选择图片和视频后按顺序追加到已有媒体，并随档案�
       expect.objectContaining({
         expectedVersion: listingFixture.version,
         publicMedia: [
-          { mediaType: "IMAGE", url: existing, thumbnailUrl: null, sortOrder: 8 },
-          { mediaType: "IMAGE", url: imageUrl, thumbnailUrl: null, sortOrder: 9 },
-          { mediaType: "VIDEO", url: videoUrl, thumbnailUrl: null, sortOrder: 10 },
-          { mediaType: "IMAGE", url: lastUrl, thumbnailUrl: null, sortOrder: 11 },
+          { mediaType: "IMAGE", url: existing, thumbnailUrl: null, sortOrder: 0 },
+          { mediaType: "IMAGE", url: imageUrl, thumbnailUrl: null, sortOrder: 1 },
+          { mediaType: "VIDEO", url: videoUrl, thumbnailUrl: null, sortOrder: 2 },
+          { mediaType: "IMAGE", url: lastUrl, thumbnailUrl: null, sortOrder: 3 },
         ],
       }),
     ),

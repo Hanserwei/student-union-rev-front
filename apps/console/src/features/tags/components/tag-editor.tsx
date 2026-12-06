@@ -14,6 +14,10 @@ interface TagEditorProps {
   onClose: () => void;
   onRefresh: () => Promise<void>;
 }
+
+/**
+ * 居中卡片式标签编辑弹窗：支持新建与编辑、RFC 9457 字段级校验回填与 409 乐观锁冲突刷新。
+ */
 export function TagEditor({
   groupId,
   groups,
@@ -28,18 +32,17 @@ export function TagEditor({
         code: value.code.trim(),
         name: value.name.trim(),
         supportNote: value.supportNote.trim() || null,
-        sortOrder: Number(value.sortOrder),
       },
       tag,
     );
     await onRefresh();
   });
+
   const form = useEditorForm({
     defaultValues: {
       code: tag?.code ?? "",
       name: tag?.name ?? "",
       groupId: tag?.groupId ?? groupId,
-      sortOrder: String(tag?.sortOrder ?? 0),
       description: tag?.description ?? "",
       supportNote: tag?.supportNote ?? "",
       quickFilter: tag?.quickFilter ?? false,
@@ -48,7 +51,9 @@ export function TagEditor({
     validators: { onSubmit: tagSchema },
     onSubmit: submit,
   });
+
   const busy = useStore(form.store, (s) => s.isSubmitting);
+
   return (
     <EditorDialog
       title={tag ? "编辑标签" : "新增标签"}
@@ -68,16 +73,13 @@ export function TagEditor({
           />
         )}
       </form.AppField>
-      <form.AppField name="code">{(f) => <f.TextControl label="标签编码" />}</form.AppField>
       <form.AppField name="name">{(f) => <f.TextControl label="标签名称" />}</form.AppField>
+      <form.AppField name="code">{(f) => <f.TextControl label="标签编码" />}</form.AppField>
       <form.AppField name="description">
         {(f) => <f.TextControl label="说明" multiline />}
       </form.AppField>
       <form.AppField name="supportNote">
         {(f) => <f.TextControl label="扶持说明（选填）" multiline />}
-      </form.AppField>
-      <form.AppField name="sortOrder">
-        {(f) => <f.TextControl label="排序" type="number" />}
       </form.AppField>
       <form.AppField name="quickFilter">
         {(f) => <f.ToggleControl label="用作快捷筛选" />}

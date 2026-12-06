@@ -28,7 +28,7 @@ it("预约发布将所填 UTC 可见起点连同已读版本提交", async () =>
     }),
   );
 });
-it("置顶公告时提交所属城市、顺序及读取版本", async () => {
+it("置顶公告时无需手填置顶顺序，直接提交所属城市与读取版本", async () => {
   const pin = vi.fn();
   server.use(
     http.patch("*/api/v1/admin/content/announcements/:id/pin", async ({ request }) => {
@@ -38,14 +38,13 @@ it("置顶公告时提交所属城市、顺序及读取版本", async () => {
   );
   await renderRoute("/admin/content/announcements");
   await chooseRowAction("置顶");
-  fireEvent.change(screen.getByLabelText("置顶顺序"), { target: { value: "9" } });
+  expect(screen.queryByLabelText("置顶顺序")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "确认置顶" }));
   await waitFor(() =>
     expect(pin).toHaveBeenCalledWith({
       cityCode: "cd",
       expectedVersion: 3,
       pinned: true,
-      pinOrder: 9,
     }),
   );
 });

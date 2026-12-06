@@ -42,7 +42,6 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
       summary: row?.summary ?? "",
       body: row?.body ?? "",
       coverUrl: row?.coverUrl ?? "",
-      sortOrder: String(row?.sortOrder ?? 0),
       startsAt: utcValue(row?.startsAt),
       endsAt: utcValue(row?.endsAt),
     },
@@ -63,8 +62,9 @@ export function ActivityEditor({ existing, onSaved, onRefresh }: Props): ReactEl
     >
       <Card size="small">
         <div className="grid gap-3 md:grid-cols-2">
-          <form.AppField name="title">{(f) => <f.TextControl label="活动标题" />}</form.AppField>
-          <form.AppField name="sortOrder">{(f) => <f.TextControl label="排序" />}</form.AppField>
+          <div className="md:col-span-2">
+            <form.AppField name="title">{(f) => <f.TextControl label="活动标题" />}</form.AppField>
+          </div>
           <form.AppField name="summary">
             {(f) => <f.TextControl label="活动摘要" multiline />}
           </form.AppField>

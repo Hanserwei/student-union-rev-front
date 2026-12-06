@@ -32,7 +32,6 @@ export function TaskEditor({ existing, onClose, onSaved, onRefresh }: Props): Re
       targetValue: String(row?.targetValue ?? 1),
       rewardPoints: String(row?.rewardPoints ?? 0),
       rewardReputation: String(row?.rewardReputation ?? 0),
-      sortOrder: String(row?.sortOrder ?? 0),
     },
     validators: { onSubmit: taskSchema },
     onSubmit: submit,
@@ -73,7 +72,6 @@ export function TaskEditor({ existing, onClose, onSaved, onRefresh }: Props): Re
         <form.AppField name="targetValue">
           {(f) => <f.TextControl label="目标值" type="number" />}
         </form.AppField>
-        <form.AppField name="sortOrder">{(f) => <f.TextControl label="排序" />}</form.AppField>
         <form.AppField name="rewardPoints">
           {(f) => <f.TextControl label="积分奖励" type="number" />}
         </form.AppField>

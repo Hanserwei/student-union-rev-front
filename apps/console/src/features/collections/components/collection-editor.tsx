@@ -110,14 +110,11 @@ export function CollectionEditor({
             [
               ["title", "专区名称"],
               ["slug", "专区路径"],
-              ["sortOrder", "展示排序"],
             ] as const
           ).map(([key, label]) => (
             <Col xs={24} sm={12} lg={8} key={key}>
               <form.AppField name={key}>
-                {(field) => (
-                  <field.TextControl label={label} type={key === "sortOrder" ? "number" : "text"} />
-                )}
+                {(field) => <field.TextControl label={label} type="text" />}
               </form.AppField>
             </Col>
           ))}

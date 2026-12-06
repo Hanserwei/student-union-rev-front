@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { position } from "../../../lib/forms/position";
 
 export const tagsSearch = z.object({
   groupId: z.uuid().optional().catch(undefined),
@@ -8,7 +7,6 @@ export const tagsSearch = z.object({
 const dictionaryEntry = z.object({
   code: z.string().trim().min(1, "请填写编码"),
   name: z.string().trim().min(1, "请填写名称"),
-  sortOrder: position,
   enabled: z.boolean(),
 });
 export const groupSchema = dictionaryEntry.extend({ multiSelect: z.boolean() });

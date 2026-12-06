@@ -1,20 +1,20 @@
 import { isConflictError } from "@student-union/api-client";
 import { useRef, useState } from "react";
 
-interface RowUpdate<Field extends string> {
+interface RowUpdate<Field> {
   pending?: Field;
   error?: unknown;
   blocked: boolean;
 }
 
-export interface RowUpdates<Field extends string> {
+export interface RowUpdates<Field> {
   get: (id: string | undefined) => RowUpdate<Field> | undefined;
   submit: (id: string | undefined, field: Field, write: () => Promise<void>) => Promise<void>;
   reload: (id: string | undefined, read: () => Promise<boolean>) => Promise<void>;
 }
 
 /** 按对象锁定行内操作。切换分栏时保留进行中的请求，409 须等用户重新读取该对象后解锁。 */
-export function useRowUpdates<Field extends string>(): RowUpdates<Field> {
+export function useRowUpdates<Field>(): RowUpdates<Field> {
   const [rows, setRows] = useState<ReadonlyMap<string, RowUpdate<Field>>>(() => new Map());
   const current = useRef(rows);
 

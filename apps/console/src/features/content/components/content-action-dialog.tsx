@@ -4,7 +4,6 @@ import { Button, Modal, Typography } from "antd";
 import { type ReactElement, useEffect, useState } from "react";
 import { z } from "zod";
 import { useEditorForm } from "../../../lib/forms/editor-form";
-import { position } from "../../../lib/forms/position";
 import { useEditorSave } from "../../../lib/forms/use-editor-save";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { actionLabel, type ContentAction, changeContent } from "../api/publication";
@@ -53,20 +52,14 @@ export function ContentActionDialog({
   const schedule = action === "publish" && kind !== "faqs";
   const label = actionLabel(action, row);
   const destructive = action === "unpublish" || (action === "status" && row.enabled);
-  const { error, submit } = useEditorSave(async (v: { publishedAt: string; pinOrder: string }) => {
-    await changeContent(
-      kind,
-      row,
-      action,
-      v.publishedAt ? utcIso(v.publishedAt) : null,
-      Number(v.pinOrder),
-    );
+  const { error, submit } = useEditorSave(async (v: { publishedAt: string }) => {
+    await changeContent(kind, row, action, v.publishedAt ? utcIso(v.publishedAt) : null);
     await onSaved();
   });
   const form = useEditorForm({
-    defaultValues: { publishedAt: "", pinOrder: String(row.pinOrder) },
+    defaultValues: { publishedAt: "" },
     validators: {
-      onSubmit: z.object({ publishedAt: utcInput.or(z.literal("")), pinOrder: position }),
+      onSubmit: z.object({ publishedAt: utcInput.or(z.literal("")) }),
     },
     onSubmit: submit,
   });
@@ -89,6 +82,10 @@ export function ContentActionDialog({
           <Typography.Paragraph type="secondary" className="mb-3!">
             {row.city || "全站"}
             {schedule && "。留空立即发布，预约时间是公开可见的起点。"}
+            {action === "pin" &&
+              (row.pinned
+                ? "。取消置顶后将移出置顶区域，不影响当前发布状态。"
+                : "。置顶后将自动排入当前范围置顶末尾；如需调整置顶先后顺序，请使用列表页的「调整置顶排序」。")}
             {action === "feature" &&
               (row.featured
                 ? "。取消精选后将移出精选展示，不影响当前发布状态。"
@@ -105,11 +102,6 @@ export function ContentActionDialog({
             {schedule && (
               <form.AppField name="publishedAt">
                 {(f) => <f.DateControl timeZone="UTC" label="预约发布时间（UTC，可选）" />}
-              </form.AppField>
-            )}
-            {action === "pin" && (
-              <form.AppField name="pinOrder">
-                {(f) => <f.TextControl label="置顶顺序" type="number" />}
               </form.AppField>
             )}
             <ProblemNotice

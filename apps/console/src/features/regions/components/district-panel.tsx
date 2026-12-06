@@ -1,10 +1,12 @@
-import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
+import { CloseOutlined, OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { App, Button, Card, Space, Tag, Typography } from "antd";
+import { App, Button, Card, Space, Tag, Tooltip, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { toOrderItems } from "../../../lib/order-list";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
+import { ReorderDialog } from "../../../lib/reorder-dialog";
 import { RowActions } from "../../../lib/row-actions";
 import type { RowUpdates } from "../../../lib/use-row-updates";
 import {
@@ -12,6 +14,7 @@ import {
   deleteDistrict,
   districtOptions,
   regionsKey,
+  reorderDistricts,
   toggleDistrictStatus,
 } from "../api/regions";
 import { DistrictEditor } from "./district-editor";
@@ -31,7 +34,11 @@ export function DistrictPanel({
   const cache = useQueryClient();
   const { message } = App.useApp();
   const [edit, setEdit] = useState<District | "new">();
+  const [reordering, setReordering] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<District>();
+  const reorderableDistricts = (districts.data ?? []).filter((d): d is District & { id: string } =>
+    Boolean(d.id),
+  );
 
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
@@ -51,6 +58,29 @@ export function DistrictPanel({
       title={`${cityName} · 行政区`}
       extra={
         <Space size="small">
+          {reorderableDistricts.length < 2 ? (
+            <Tooltip title="至少需要 2 个行政区才可调整排序">
+              <span className="inline-block">
+                <Button
+                  size="small"
+                  autoInsertSpace={false}
+                  icon={<OrderedListOutlined aria-hidden="true" />}
+                  disabled
+                >
+                  调整排序
+                </Button>
+              </span>
+            </Tooltip>
+          ) : (
+            <Button
+              size="small"
+              autoInsertSpace={false}
+              icon={<OrderedListOutlined aria-hidden="true" />}
+              onClick={() => setReordering(true)}
+            >
+              调整排序
+            </Button>
+          )}
           <Button
             size="small"
             autoInsertSpace={false}
@@ -160,6 +190,35 @@ export function DistrictPanel({
           }}
           onDismiss={() => setDeleteTarget(undefined)}
           onRefresh={() => void refresh()}
+        />
+      )}
+      {reordering && (
+        <ReorderDialog
+          title={`调整「${cityName}」行政区排序`}
+          description="拖拽或使用快捷按钮调整该城市行政区顺序，保存后按从上到下生成连续序号。"
+          key={cityCode}
+          items={reorderableDistricts.map((d) => ({
+            key: d.id,
+            title: d.name ?? d.code ?? d.id,
+            subtitle: d.code,
+            badge: (
+              <Tag variant="filled" color={d.enabled ? "success" : "default"} className="m-0!">
+                {d.enabled ? "启用" : "停用"}
+              </Tag>
+            ),
+            currentOrder: d.sortOrder,
+            version: d.version,
+          }))}
+          loading={districts.isPending}
+          loadError={districts.error}
+          onReload={async () => {
+            await districts.refetch({ throwOnError: true });
+          }}
+          onSave={async (ordered) => {
+            await reorderDistricts(cityCode, toOrderItems(ordered));
+            await refresh();
+          }}
+          onClose={() => setReordering(false)}
         />
       )}
       {edit && (

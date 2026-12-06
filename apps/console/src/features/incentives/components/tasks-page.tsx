@@ -1,11 +1,20 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Tag, Typography } from "antd";
+import { Alert, App, Button, Space, Tag, Tooltip, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { toOrderItems } from "../../../lib/order-list";
 import { ReasonDialog } from "../../../lib/reason-dialog";
+import { ReorderDialog } from "../../../lib/reorder-dialog";
 import { RowActions } from "../../../lib/row-actions";
-import { configKey, deleteTask, setTaskStatus, type Task, tasksOptions } from "../api/config";
+import {
+  configKey,
+  deleteTask,
+  reorderTasks,
+  setTaskStatus,
+  type Task,
+  tasksOptions,
+} from "../api/config";
 import { ConfirmAction } from "./confirm-action";
 import { TaskDetailDialog } from "./task-detail-dialog";
 import { TaskEditor } from "./task-editor";
@@ -20,7 +29,11 @@ export function TasksPage(): ReactElement {
   const client = useQueryClient();
   const { message } = App.useApp();
   const [selection, setSelection] = useState<Selection>();
+  const [reordering, setReordering] = useState(false);
   const [receipt, setReceipt] = useState("");
+  const reorderableTasks = (list.data ?? []).filter((t): t is Task & { id: string } =>
+    Boolean(t.id),
+  );
   const close = () => setSelection(undefined);
   const refresh = async () => {
     await client.invalidateQueries({ queryKey: configKey });
@@ -36,14 +49,37 @@ export function TasksPage(): ReactElement {
         <Typography.Title level={3} className="m-0!">
           任务规则
         </Typography.Title>
-        <Button
-          type="primary"
-          autoInsertSpace={false}
-          icon={<PlusOutlined aria-hidden="true" />}
-          onClick={() => setSelection({ kind: "new" })}
-        >
-          新建任务
-        </Button>
+        <Space size="small">
+          {reorderableTasks.length < 2 ? (
+            <Tooltip title="至少需要 2 条任务规则才可调整排序">
+              <span className="inline-block">
+                <Button
+                  autoInsertSpace={false}
+                  icon={<OrderedListOutlined aria-hidden="true" />}
+                  disabled
+                >
+                  调整排序
+                </Button>
+              </span>
+            </Tooltip>
+          ) : (
+            <Button
+              autoInsertSpace={false}
+              icon={<OrderedListOutlined aria-hidden="true" />}
+              onClick={() => setReordering(true)}
+            >
+              调整排序
+            </Button>
+          )}
+          <Button
+            type="primary"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => setSelection({ kind: "new" })}
+          >
+            新建任务
+          </Button>
+        </Space>
       </header>
       {receipt && <Alert role="status" type="success" showIcon title={receipt} />}
       <DataTable
@@ -69,6 +105,7 @@ export function TasksPage(): ReactElement {
           { header: "积分奖励", cell: (r) => r.rewardPoints },
           { header: "信誉奖励", cell: (r) => r.rewardReputation },
           { header: "已领取人数", cell: (r) => r.claimedCount },
+          { header: "排序", cell: (r) => <span className="tabular-nums">{r.sortOrder}</span> },
           {
             header: "状态",
             cell: (r) => (
@@ -112,6 +149,34 @@ export function TasksPage(): ReactElement {
           },
         ]}
       />
+      {reordering && (
+        <ReorderDialog
+          title="调整任务排序"
+          description="拖拽或使用快捷按钮调整任务规则展示顺序，保存后按从上到下生成连续序号。"
+          items={reorderableTasks.map((t) => ({
+            key: t.id,
+            title: t.title ?? t.code ?? t.id,
+            subtitle: t.code,
+            badge: (
+              <Tag variant="filled" color={t.enabled ? "success" : "default"} className="m-0!">
+                {t.enabled ? "已启用" : "已停用"}
+              </Tag>
+            ),
+            currentOrder: t.sortOrder,
+            version: t.version,
+          }))}
+          loading={list.isPending}
+          loadError={list.error}
+          onReload={async () => {
+            await list.refetch({ throwOnError: true });
+          }}
+          onSave={async (ordered) => {
+            await reorderTasks(toOrderItems(ordered));
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+          onClose={() => setReordering(false)}
+        />
+      )}
       {selection?.kind === "new" && <TaskEditor onClose={close} onSaved={refresh} />}
       {selection?.kind === "edit" && (
         <TaskDetailDialog id={selection.id} onClose={close} onSaved={refresh} />

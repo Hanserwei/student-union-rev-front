@@ -1,19 +1,27 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { App, Button, Card, Space, Switch, Tag, Tooltip, Typography } from "antd";
-import type { ReactElement } from "react";
+import { Button, Empty, Typography } from "antd";
+import { type DragEvent, type ReactElement, useEffect, useRef, useState } from "react";
+import { moveOrderItem, moveOrderItemDown, moveOrderItemUp } from "../../../lib/order-list";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import type { RowUpdates } from "../../../lib/use-row-updates";
-import { type TagFlag, type TagGroup, type Tag as TagItem, toggleGroupEnabled } from "../api/tags";
-
+import type { TagFlag, TagGroup, Tag as TagItem, TagToggle } from "../api/tags";
 import type { FilteredTagGroup } from "./tag-filter";
-import { TagTable } from "./tag-table";
+import { TagGroupHeader } from "./tag-group-header";
+import { TagQuickAdd } from "./tag-quick-add";
+import { TagRow } from "./tag-row";
 
 interface TagGroupDetailProps {
   item: FilteredTagGroup;
   keyword: string;
-  updates: RowUpdates<TagFlag>;
+  updates: RowUpdates<TagToggle>;
+  tagReorderError: unknown;
+  tagReordering: boolean;
+  onReloadTagOrder: () => void;
   onReload: () => Promise<boolean>;
   onClearSearch: () => void;
+  onToggleGroup: (group: TagGroup, enabled: boolean) => void;
+  onToggleTag: (groupId: string, tag: TagItem, field: TagFlag, checked: boolean) => void;
+  onReorderTags: (groupId: string, nextTags: TagItem[]) => void;
   onEditGroup: (group: TagGroup) => void;
   onDeleteGroup: (group: TagGroup) => void;
   onAddTag: (groupId: string) => void;
@@ -22,12 +30,21 @@ interface TagGroupDetailProps {
   onRefresh: () => Promise<void>;
 }
 
+/**
+ * 右侧标签组详情卡片：两行精简头部 + 卡片式标签行（原生拖拽/键盘排序）+ 底部行内快捷添加。
+ */
 export function TagGroupDetail({
   item,
   keyword,
   updates,
+  tagReorderError,
+  tagReordering,
+  onReloadTagOrder,
   onReload,
   onClearSearch,
+  onToggleGroup,
+  onToggleTag,
+  onReorderTags,
   onEditGroup,
   onDeleteGroup,
   onAddTag,
@@ -35,25 +52,78 @@ export function TagGroupDetail({
   onDeleteTag,
   onRefresh,
 }: TagGroupDetailProps): ReactElement {
-  const { message } = App.useApp();
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+
   const { group, groupMatched, matchedTags } = item;
   const allTags = group.tags ?? [];
   const tagCount = allTags.length;
-  const hasTags = tagCount > 0;
   const filteredByTags = Boolean(keyword) && !groupMatched;
   const displayedTags = filteredByTags ? matchedTags : allTags;
   const groupKey = group.id ? `group:${group.id}` : undefined;
   const groupUpdate = updates.get(groupKey);
+  const groupTitle = group.name ?? group.code ?? "标签组";
+  const reorderDisabledReason = keyword
+    ? "清空搜索后可拖拽调整顺序"
+    : !group.id || allTags.length < 2
+      ? "组内至少需要 2 个标签才可排序"
+      : undefined;
+  const reorderDisabled = Boolean(reorderDisabledReason) || tagReordering;
+  const firstMatchedTagId = keyword ? matchedTags[0]?.id : undefined;
 
-  function handleToggleGroup(enabled: boolean): void {
-    void updates.submit(groupKey, "enabled", async () => {
-      await toggleGroupEnabled(group, enabled);
-      message.success(enabled ? "已启用标签组" : "已停用标签组");
-      await onRefresh();
-    });
+  useEffect(() => {
+    // 搜索命中组内标签时自动将首个命中标签滚动至可视区。
+    if (!firstMatchedTagId || !listRef.current) return;
+    const row = listRef.current.querySelector<HTMLElement>(`[data-tag-id="${firstMatchedTagId}"]`);
+    if (typeof row?.scrollIntoView === "function") {
+      row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, [firstMatchedTagId]);
+
+  function handleDragStart(event: DragEvent<HTMLLIElement>, index: number): void {
+    if (reorderDisabled) return;
+    const target = displayedTags[index];
+    if (!target?.id) return;
+    setDraggingIndex(index);
+    setOverIndex(index);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", target.id);
   }
 
-  function updateError(key: string | undefined, label: string | undefined): ReactElement | null {
+  function handleDragOver(event: DragEvent<HTMLLIElement>, index: number): void {
+    if (reorderDisabled || draggingIndex === null) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    if (overIndex !== index) setOverIndex(index);
+  }
+
+  function handleDrop(event: DragEvent<HTMLLIElement>, index: number): void {
+    if (reorderDisabled || draggingIndex === null || !group.id) return;
+    event.preventDefault();
+    if (draggingIndex !== index) {
+      onReorderTags(group.id, moveOrderItem(allTags, draggingIndex, index));
+    }
+    setDraggingIndex(null);
+    setOverIndex(null);
+  }
+
+  function handleDragEnd(): void {
+    setDraggingIndex(null);
+    setOverIndex(null);
+  }
+
+  function moveTag(index: number, direction: "up" | "down"): void {
+    if (reorderDisabled || !group.id) return;
+    const next =
+      direction === "up" ? moveOrderItemUp(allTags, index) : moveOrderItemDown(allTags, index);
+    onReorderTags(group.id, next);
+  }
+
+  function renderUpdateError(
+    key: string | undefined,
+    label: string | undefined,
+  ): ReactElement | null {
     const error = updates.get(key)?.error;
     if (!error) return null;
     return (
@@ -64,101 +134,110 @@ export function TagGroupDetail({
     );
   }
 
-  const deleteGroupButton = (
-    <Button
-      size="small"
-      danger
-      autoInsertSpace={false}
-      disabled={!group.id || hasTags || groupUpdate?.blocked === true}
-      onClick={() => onDeleteGroup(group)}
-    >
-      删除标签组
-    </Button>
-  );
+  const hasErrors =
+    Boolean(updates.get(groupKey)?.error) ||
+    allTags.some((t) => Boolean(updates.get(t.id)?.error)) ||
+    Boolean(tagReorderError);
 
   return (
-    <Card size="small">
-      <div className="grid min-w-0 gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ant-color-border-secondary)] pb-3">
-          <Space wrap size="small">
-            <Typography.Title level={4} className="m-0!">
-              {group.name ?? group.code}
-            </Typography.Title>
-            <Typography.Text type="secondary" className="font-mono text-xs">
-              {group.code}
-            </Typography.Text>
-            <Tag variant="filled" className="m-0!">
-              {group.multiSelect ? "多选" : "单选"}
-            </Tag>
-            <Typography.Text type="secondary" className="text-xs tabular-nums">
-              排序 {group.sortOrder}
-            </Typography.Text>
-          </Space>
-          <Space wrap size="small">
-            <Switch
-              size="small"
-              checked={group.enabled}
-              loading={groupUpdate?.pending === "enabled"}
-              disabled={!group.id || groupUpdate?.blocked === true}
-              checkedChildren="启用"
-              unCheckedChildren="停用"
-              aria-label={`切换标签组 ${group.name ?? group.code ?? ""} 启用状态`}
-              onChange={handleToggleGroup}
-            />
-            <Button
-              size="small"
-              autoInsertSpace={false}
-              disabled={!group.id || groupUpdate?.blocked === true}
-              onClick={() => onEditGroup(group)}
-            >
-              编辑标签组
-            </Button>
-            {hasTags ? (
-              <Tooltip title={`该组下仍有 ${tagCount} 个标签，请先删除组内标签`}>
-                <span className="inline-block">{deleteGroupButton}</span>
-              </Tooltip>
-            ) : (
-              deleteGroupButton
-            )}
-            <Button
-              type="primary"
-              size="small"
-              autoInsertSpace={false}
-              icon={<PlusOutlined aria-hidden="true" />}
-              disabled={!group.id}
-              onClick={() => {
-                if (group.id) onAddTag(group.id);
-              }}
-            >
-              新增标签
-            </Button>
-          </Space>
+    <section className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-bg-container)]">
+      <TagGroupHeader
+        group={groupUpdate?.pending ? { ...group, enabled: groupUpdate.pending.checked } : group}
+        keyword={keyword}
+        toggleLoading={groupUpdate?.pending?.field === "enabled"}
+        blocked={groupUpdate?.blocked === true}
+        onToggleGroup={onToggleGroup}
+        onAddTag={onAddTag}
+        onEditGroup={onEditGroup}
+        onDeleteGroup={onDeleteGroup}
+      />
+
+      {hasErrors && (
+        <div className="grid gap-2 border-b border-[var(--ant-color-border-secondary)] px-5 py-3">
+          {renderUpdateError(groupKey, groupTitle)}
+          {allTags.map((tag) => renderUpdateError(tag.id, tag.name ?? tag.code))}
+          {Boolean(tagReorderError) && (
+            <ProblemNotice error={tagReorderError} onRetry={onReloadTagOrder} />
+          )}
         </div>
+      )}
 
-        {updateError(groupKey, group.name ?? group.code)}
-        {allTags.map((tag) => updateError(tag.id, tag.name ?? tag.code))}
-        {keyword && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-[var(--ant-color-fill-quaternary)] px-3 py-1.5 text-xs text-[var(--ant-color-text-secondary)]">
-            <span>
-              {filteredByTags
-                ? `当前搜索「${keyword}」：显示 ${displayedTags.length} / ${tagCount} 个匹配标签`
-                : `当前搜索「${keyword}」命中分组本身，展示全部 ${tagCount} 个标签`}
-            </span>
-            <Button type="link" size="small" autoInsertSpace={false} onClick={onClearSearch}>
-              清空搜索
-            </Button>
-          </div>
-        )}
+      {keyword && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-quaternary)] px-5 py-2 text-[13px] text-[var(--ant-color-text-secondary)]">
+          <span>
+            {filteredByTags
+              ? `当前搜索「${keyword}」：显示 ${displayedTags.length} / ${tagCount} 个匹配标签`
+              : `当前搜索「${keyword}」命中分组本身，展示全部 ${tagCount} 个标签`}
+          </span>
+          <Button type="link" size="small" autoInsertSpace={false} onClick={onClearSearch}>
+            清空搜索
+          </Button>
+        </div>
+      )}
 
-        <TagTable
-          rows={displayedTags}
-          groupId={group.id}
-          updates={updates}
-          onRefresh={onRefresh}
-          onEditTag={onEditTag}
-          onDeleteTag={onDeleteTag}
-        />
-      </div>
-    </Card>
+      {tagCount === 0 ? (
+        <div className="px-5 py-12">
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={
+              <span className="text-[15px] text-[var(--ant-color-text-secondary)]">
+                该标签组下还没有标签，添加一个开始使用
+              </span>
+            }
+          >
+            {group.id && (
+              <Button
+                type="primary"
+                autoInsertSpace={false}
+                icon={<PlusOutlined aria-hidden="true" />}
+                onClick={() => {
+                  if (group.id) onAddTag(group.id);
+                }}
+              >
+                添加第一个标签
+              </Button>
+            )}
+          </Empty>
+        </div>
+      ) : (
+        <ol
+          ref={listRef}
+          aria-label={`${groupTitle}标签列表`}
+          className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0"
+        >
+          {displayedTags.map((tag, index) => (
+            <TagRow
+              key={tag.id ?? tag.code}
+              tag={tag}
+              index={index}
+              totalCount={displayedTags.length}
+              groupId={group.id}
+              keyword={keyword}
+              updates={updates}
+              reorderDisabled={reorderDisabled}
+              reorderDisabledReason={reorderDisabledReason}
+              isDragging={draggingIndex === index}
+              isDropTarget={
+                overIndex === index && draggingIndex !== null && draggingIndex !== index
+              }
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              onDragEnd={handleDragEnd}
+              onMove={moveTag}
+              onToggle={(target, field, checked) => {
+                if (group.id) onToggleTag(group.id, target, field, checked);
+              }}
+              onEdit={(target) => {
+                if (group.id) onEditTag(group.id, target);
+              }}
+              onDelete={onDeleteTag}
+            />
+          ))}
+        </ol>
+      )}
+
+      {group.id && !keyword && <TagQuickAdd groupId={group.id} onCreated={onRefresh} />}
+    </section>
   );
 }
