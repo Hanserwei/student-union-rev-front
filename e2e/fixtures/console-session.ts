@@ -9,17 +9,59 @@ const cities = [
   { cityCode: "cq", name: "重庆" },
 ];
 
-export async function consoleSession(context: BrowserContext): Promise<string[]> {
+export interface ConsoleSessionOptions {
+  /** 覆盖默认测试账号（默认管理员 operator），便于按角色验证权限与引导差异。 */
+  account?: {
+    userId?: string;
+    username: string;
+    displayName: string;
+    roles: string[];
+  };
+  /**
+   * 控制台新手引导初始态：
+   * - `"completed"`（默认）：预置当前版本入门引导已读态，避免遮罩阻塞既有业务回归测试；
+   * - `"fresh"`：保持干净的 `localStorage`，用于真实端到端验证首次进入自动弹出。
+   */
+  onboarding?: "completed" | "fresh";
+}
+
+export async function consoleSession(
+  context: BrowserContext,
+  options: ConsoleSessionOptions = {},
+): Promise<string[]> {
   let loggedIn = false,
     verified = false,
     approved = false;
   const requests: string[] = [];
   const account = {
-    username: "operator",
-    displayName: "审核管理员",
-    roles: ["ADMIN"],
+    username: options.account?.username ?? "operator",
+    displayName: options.account?.displayName ?? "审核管理员",
+    roles: options.account?.roles ?? ["ADMIN"],
     favoriteCount: 0,
+    ...(options.account?.userId ? { userId: options.account.userId } : {}),
   };
+  if ((options.onboarding ?? "completed") === "completed") {
+    const accountKey = account.userId ?? account.username;
+    await context.addInitScript(
+      ({ key, payload }) => {
+        if (!window.localStorage.getItem(key)) {
+          window.localStorage.setItem(key, payload);
+        }
+      },
+      {
+        key: "su.console.onboarding",
+        payload: JSON.stringify({
+          state: {
+            version: 1,
+            completed: {
+              [accountKey]: { "admin-intro": 1, "reviewer-intro": 1 },
+            },
+          },
+          version: 1,
+        }),
+      },
+    );
+  }
   await context.route("**/api/v1/**", async (route) => {
     const req = route.request(),
       url = new URL(req.url()),
@@ -34,7 +76,7 @@ export async function consoleSession(context: BrowserContext): Promise<string[]>
         headers: { "Set-Cookie": `XSRF-TOKEN=${csrf}; Path=/; SameSite=Lax` },
       });
     if (path === "/public/auth/login") {
-      expect(req.postDataJSON()).toEqual({ username: "operator", password: "test-password" });
+      expect(req.postDataJSON()).toEqual({ username: account.username, password: "test-password" });
       loggedIn = true;
       return route.fulfill({
         json: account,

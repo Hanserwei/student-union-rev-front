@@ -58,11 +58,12 @@ export function referralListOptions(search: ReferralSearch) {
   return queryOptions({
     queryKey: [...referralsKey, search],
     queryFn: async ({ signal }): Promise<components["schemas"]["PageResultAdminReferralEntry"]> => {
-      const { inviterUserId, inviteeUserId, status, page, size } = search;
+      const { q, inviterUserId, inviteeUserId, status, page, size } = search;
       const { data } = await adminClient.fetch.GET("/api/v1/admin/referrals", {
         signal,
         params: {
           query: {
+            q: q ?? null,
             inviterUserId: inviterUserId ?? null,
             inviteeUserId: inviteeUserId ?? null,
             status: status ?? null,

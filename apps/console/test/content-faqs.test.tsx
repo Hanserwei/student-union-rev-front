@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
+import { chooseRowAction } from "./choose-option";
 import { contentServer, faq } from "./content-fixtures";
 import { renderRoute } from "./render-route";
 
@@ -29,10 +30,11 @@ it("全站 FAQ 发布后从刷新列表取得新版本并下架", async () => {
     }),
   );
   await renderRoute("/admin/content/faqs");
-  fireEvent.click(await screen.findByRole("button", { name: "发布" }));
+  await chooseRowAction("发布");
   expect(screen.queryByLabelText(/预约发布时间/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "确认发布" }));
-  fireEvent.click(await screen.findByRole("button", { name: "下架" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await chooseRowAction("下架");
   fireEvent.click(screen.getByRole("button", { name: "确认下架" }));
   await waitFor(() =>
     expect(withdraw).toHaveBeenCalledWith({ cityCode: null, expectedVersion: 4 }),

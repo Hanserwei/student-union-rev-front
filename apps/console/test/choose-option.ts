@@ -39,11 +39,53 @@ export async function expectSelectedOption(label: string, choice: string): Promi
   fireEvent.keyDown(trigger, { key: "Escape", which: 27, keyCode: 27 });
 }
 
+function findVisibleMenuItem(label: string): HTMLElement | undefined {
+  return screen
+    .queryAllByRole("menuitem", { name: label })
+    .find((el) => !el.closest('.ant-dropdown-hidden, [class*="-leave"]'));
+}
+
+/**
+ * 打开表格行末的 `RowActions` 更多操作菜单。
+ */
+export async function openRowActions(rowLabel?: string): Promise<HTMLElement> {
+  const trigger = await screen.findByRole("button", {
+    name: rowLabel ? `${rowLabel}的更多操作` : /的更多操作$/,
+  });
+  fireEvent.click(trigger);
+  return trigger;
+}
+
 /**
  * 打开表格行末的 `RowActions` 更多操作菜单并点击指定菜单项。
  */
-export async function chooseRowAction(label: string): Promise<void> {
-  const trigger = await screen.findByRole("button", { name: /的更多操作$/ });
+export async function chooseRowAction(label: string, rowLabel?: string): Promise<void> {
+  await openRowActions(rowLabel);
+  const item = await waitFor(() => {
+    const found = findVisibleMenuItem(label);
+    if (!found) throw new Error(`等待打开菜单项「${label}」`);
+    return found;
+  });
+  fireEvent.click(item);
+}
+
+/**
+ * 断言表格行末 `RowActions` 菜单中指定操作项处于禁用状态，并关闭该菜单以免干扰后续操作。
+ */
+export async function expectRowActionDisabled(label: string, rowLabel?: string): Promise<void> {
+  const trigger = await openRowActions(rowLabel);
+  const item = await waitFor(() => {
+    const found = findVisibleMenuItem(label);
+    if (!found) throw new Error(`等待打开菜单项「${label}」`);
+    return found;
+  });
+  if (item.getAttribute("aria-disabled") !== "true") {
+    throw new Error(`期望菜单项「${label}」处于禁用状态`);
+  }
   fireEvent.click(trigger);
-  fireEvent.click(await screen.findByRole("menuitem", { name: label }));
+  await waitFor(() => {
+    if (findVisibleMenuItem(label)) {
+      throw new Error(`等待关闭菜单项「${label}」`);
+    }
+  });
 }

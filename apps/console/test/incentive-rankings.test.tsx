@@ -88,3 +88,39 @@ it("凌晨进入日榜默认取前一个 UTC 自然日", async () => {
     clock.mockRestore();
   }
 });
+
+it("展示参榜会员用户名并支持按关键词检索同步到 URL 与日榜请求", async () => {
+  const queries: URL[] = [];
+  server.use(
+    http.get("*/api/v1/admin/incentives/rankings/:statDate", ({ request, params }) => {
+      queries.push(new URL(request.url));
+      return HttpResponse.json({
+        statDate: params.statDate,
+        participantCount: 1,
+        settled: false,
+        rankings: {
+          items: [
+            {
+              userId: "e1630fd2-1609-4bfc-9393-b24f6716d13b",
+              username: "alice_tg",
+              statDate: String(params.statDate),
+              rankPosition: 1,
+              messageCount: 8,
+              rewardPoints: 20,
+            },
+          ],
+          totalElements: 1,
+        },
+      });
+    }),
+  );
+  const router = await renderRoute(`/admin/incentives/rankings?statDate=${day}&page=1`);
+  const memberLink = await screen.findByRole("link", { name: "alice_tg" });
+  expect(memberLink.getAttribute("href")).toBe("/admin/users/e1630fd2-1609-4bfc-9393-b24f6716d13b");
+
+  const searchBox = screen.getByLabelText("会员搜索");
+  fireEvent.change(searchBox, { target: { value: "alice" } });
+  fireEvent.blur(searchBox);
+  await waitFor(() => expect(queries.at(-1)?.searchParams.get("q")).toBe("alice"));
+  expect(router.state.location.search).toMatchObject({ statDate: day, q: "alice", page: 0 });
+});

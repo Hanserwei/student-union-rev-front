@@ -72,3 +72,14 @@ export async function changeListing(
   if (!response.data) throw new Error("未收到操作回执，请刷新档案。");
   return response.data;
 }
+export async function deleteListing(
+  listingId: string,
+  cityCode: string,
+  expectedVersion: number,
+  reason: string,
+): Promise<void> {
+  await adminClient.fetch.DELETE("/api/v1/admin/listings/{listingId}", {
+    params: { path: { listingId }, query: { cityCode } },
+    body: { cityCode, expectedVersion, reason },
+  });
+}

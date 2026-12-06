@@ -10,16 +10,16 @@ const time = (value: string | undefined | null): string | undefined =>
 export function AuctionOverview({ detail }: { detail: AuctionDetail }): ReactElement {
   const rules = detail.rules;
   const entries = Object.entries({
-    开始时间: time(detail.startsAt),
-    原定截止: time(detail.scheduledEndsAt),
-    实际截止: time(detail.effectiveEndsAt),
+    "开始时间（本地）": time(detail.startsAt),
+    "原定截止（本地）": time(detail.scheduledEndsAt),
+    "实际截止（本地）": time(detail.effectiveEndsAt),
     累计延时秒数: detail.totalExtendedSeconds,
     出价次数: detail.bidCount,
     最高出价: detail.highestBidAmount,
     冻结持仓数: detail.heldCount,
     冻结总积分: detail.heldPointsTotal,
     已退回持仓数: detail.refundedCount,
-    交割时间: time(detail.settledAt),
+    "交割时间（本地）": time(detail.settledAt),
     起拍积分: rules?.startingPrice,
     最小加价积分: rules?.minBidIncrement,
     防狙击窗口秒数: rules?.antiSnipingWindowSeconds,

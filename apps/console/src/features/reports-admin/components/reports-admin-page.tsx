@@ -1,8 +1,8 @@
 import { isConflictError } from "@student-union/api-client";
 import { reportReviewLabels } from "@student-union/domain";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
-import { Button, Card, Col, Row, Skeleton, Statistic, Tag, Typography } from "antd";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { Button, Card, Col, Row, Skeleton, Space, Statistic, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
@@ -133,19 +133,32 @@ export function ReportsAdminPage(): ReactElement {
               },
               {
                 header: "操作",
-                cell: (r) =>
-                  canPin(r) ? (
-                    <Button
-                      size="small"
-                      autoInsertSpace={false}
-                      disabled={pin.isPending || isConflictError(pin.error)}
-                      onClick={() => pin.mutate(r)}
-                    >
-                      {r.pinned ? "取消置顶" : "置顶"}
-                    </Button>
-                  ) : (
-                    <Typography.Text type="secondary">不可置顶</Typography.Text>
-                  ),
+                cell: (r) => (
+                  <Space size="small" wrap>
+                    {canPin(r) ? (
+                      <Button
+                        size="small"
+                        autoInsertSpace={false}
+                        disabled={pin.isPending || isConflictError(pin.error)}
+                        onClick={() => pin.mutate(r)}
+                      >
+                        {r.pinned ? "取消置顶" : "置顶"}
+                      </Button>
+                    ) : (
+                      <Typography.Text type="secondary">不可置顶</Typography.Text>
+                    )}
+                    {r.reportId && (
+                      <Link
+                        className="text-sm text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
+                        to="/review/reports/$reportId"
+                        params={{ reportId: r.reportId }}
+                        search={r.cityCode ? { reviewCity: r.cityCode } : {}}
+                      >
+                        查看审核详情
+                      </Link>
+                    )}
+                  </Space>
+                ),
               },
             ]}
           />

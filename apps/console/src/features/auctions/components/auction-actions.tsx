@@ -5,7 +5,12 @@ import { Alert, Button, Modal, Space, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
-import { cancelAuction, changeStatus } from "../api/mutations";
+import {
+  auctionDeleteBlockReason,
+  cancelAuction,
+  changeStatus,
+  deleteAuction,
+} from "../api/mutations";
 import type { AuctionDetail } from "../api/queries";
 
 interface Props {
@@ -13,9 +18,16 @@ interface Props {
   detail: AuctionDetail;
   now: number;
   refresh: () => Promise<void>;
+  onDeleted: () => Promise<void>;
 }
 
-export function AuctionActions({ auctionId, detail, now, refresh }: Props): ReactElement {
+export function AuctionActions({
+  auctionId,
+  detail,
+  now,
+  refresh,
+  onDeleted,
+}: Props): ReactElement {
   const [settleVersion, setSettleVersion] = useState<number | null>(null);
   const [receipt, setReceipt] = useState("");
   const action = useMutation({
@@ -39,6 +51,7 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
 
   const reversible = detail.status === "ACTIVE" || detail.status === "SCHEDULED";
   const due = now >= Date.parse(detail.effectiveEndsAt ?? "");
+  const deleteBlockReason = auctionDeleteBlockReason(detail.status, detail.bidCount);
 
   return (
     <div className="grid gap-2">
@@ -88,6 +101,18 @@ export function AuctionActions({ auctionId, detail, now, refresh }: Props): Reac
             onRefresh={() => void refresh()}
           />
         )}
+        <ReasonDialog
+          title="删除场次"
+          danger
+          description={`即将永久删除竞拍场次「${detail.title ?? auctionId}」，删除后不可恢复。`}
+          disabled={action.isPending || Boolean(deleteBlockReason)}
+          {...(deleteBlockReason ? { disabledReason: deleteBlockReason } : {})}
+          onConfirm={async (reason) => {
+            await deleteAuction(auctionId, detail.version, reason);
+            await onDeleted();
+          }}
+          onRefresh={() => void refresh()}
+        />
       </Space>
       {receipt && <Alert role="status" type="success" showIcon title={receipt} />}
       {settleVersion === null && (

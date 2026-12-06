@@ -115,6 +115,15 @@ export async function consoleContentFixtures(context: BrowserContext): Promise<v
         } satisfies components["schemas"]["AdminUserDetail"],
       });
     }
+    if (path === "/audit-logs/facets") {
+      return route.fulfill({
+        json: {
+          modules: [entry.module],
+          actions: [entry.action],
+          targetTypes: [entry.targetType],
+        } satisfies components["schemas"]["AdminAuditFacets"],
+      });
+    }
     if (path === "/audit-logs") {
       const matches =
         url.searchParams.get("targetId") === memberId &&

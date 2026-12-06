@@ -61,7 +61,10 @@ export function DashboardPage(): ReactElement {
             城市筛选适用于车库、内容和私有凭证统计；各卡片支持自由切换可视化图表与明细数值
           </Typography.Text>
         </div>
-        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+        <div
+          data-tour="dashboard-controls"
+          className="flex w-full flex-wrap items-end gap-3 sm:w-auto"
+        >
           <Form.Item layout="vertical" label="全局视图" className="mb-0!">
             <Segmented<DashboardViewMode | "mixed">
               name="dashboard-view"
@@ -109,6 +112,7 @@ export function DashboardPage(): ReactElement {
             cardId="listings"
             title="车库档案"
             to="/admin/listings"
+            tourId="dashboard-stat-card"
             query={listings}
             cityCode={cityCode}
             metrics={listingMetrics}

@@ -73,7 +73,10 @@ export function UserDetailPage(): ReactElement {
 
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header
+        data-tour="user-detail-header"
+        className="flex flex-wrap items-center justify-between gap-3"
+      >
         <Typography.Title level={3} className="m-0!">
           会员治理详情
         </Typography.Title>
@@ -161,16 +164,18 @@ export function UserDetailPage(): ReactElement {
                 </nav>
               </div>
             </Card>
-            <GovernancePanel
-              key={userId}
-              userId={userId}
-              user={user}
-              self={self}
-              refreshing={detail.isFetching}
-              onRefresh={async () => {
-                await detail.refetch();
-              }}
-            />
+            <div data-tour="user-governance-panel">
+              <GovernancePanel
+                key={userId}
+                userId={userId}
+                user={user}
+                self={self}
+                refreshing={detail.isFetching}
+                onRefresh={async () => {
+                  await detail.refetch();
+                }}
+              />
+            </div>
           </>
         )
       )}

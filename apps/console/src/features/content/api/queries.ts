@@ -1,7 +1,8 @@
 import type { components } from "@student-union/api-client";
-import { queryOptions } from "@tanstack/react-query";
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import { publishLabels } from "../../../lib/catalog-search";
 import { adminClient } from "../../../lib/clients";
+import type { ContentDetail } from "../schemas/draft-defaults";
 import {
   announcementCategory,
   announcementLabels,
@@ -16,7 +17,8 @@ type ListItem =
   | Schema["AdminNotice"]
   | Schema["AdminAnnouncementCard"]
   | Schema["AdminEntertainmentCard"]
-  | Schema["AdminFaq"];
+  | Schema["AdminFaq"]
+  | ContentDetail;
 export const contentKey = ["console", "admin", "content"] as const;
 
 export function contentStatsOptions(cityCode: string) {
@@ -68,6 +70,9 @@ function listRow(item: ListItem) {
   };
 }
 export type ContentRow = ReturnType<typeof listRow>;
+export function detailToRow(id: string, detail: ContentDetail): ContentRow {
+  return { ...listRow(detail), id: detail.id ?? id };
+}
 async function list(kind: ContentKind, s: ContentSearch, signal: AbortSignal) {
   const base = { cityCode: s.cityCode || null, page: s.page, size: s.size };
   const article = { ...base, publishStatus: s.publishStatus || null, q: s.q.trim() || null };
@@ -144,4 +149,14 @@ export function contentDetailOptions(kind: ContentKind, id: string) {
       return data;
     },
   });
+}
+
+export async function refreshAfterContentDeletion(
+  client: QueryClient,
+  kind: ContentKind,
+  id: string,
+): Promise<void> {
+  // 历史导航可能重新打开已删除的编辑页，先移除详情快照，再更新列表与统计。
+  client.removeQueries({ queryKey: contentDetailOptions(kind, id).queryKey, exact: true });
+  await client.invalidateQueries({ queryKey: contentKey });
 }

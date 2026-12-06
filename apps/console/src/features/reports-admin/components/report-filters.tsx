@@ -1,6 +1,7 @@
 import { reportReviewLabels } from "@student-union/domain";
 import { Button } from "antd";
 import type { ReactElement } from "react";
+import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { useEditorForm } from "../../../lib/forms/editor-form";
 import { complianceLabels, type ReportSearch, reportAdminSearch } from "../schemas/reports-search";
 
@@ -37,9 +38,18 @@ export function ReportFilters({
         void form.handleSubmit();
       }}
     >
-      <form.AppField name="cityCode">
-        {(field) => <field.TextControl label="城市代码" placeholder="全站" />}
-      </form.AppField>
+      <div className="w-44">
+        <form.Field name="cityCode">
+          {(field) => (
+            <CatalogCityField
+              filter
+              emptyLabel="全站"
+              value={field.state.value}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+      </div>
       <form.AppField name="reviewStatus">
         {(field) => (
           <field.SelectControl

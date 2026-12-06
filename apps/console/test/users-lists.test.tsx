@@ -91,3 +91,41 @@ it("按邀请双方和生效状态查询时显示可跳转的双方账号与邀�
       `/admin/users/${id}`,
     );
 });
+it("邀请台账优先展示会员昵称与用户名并支持关键词 q 检索", async () => {
+  const requests: URL[] = [];
+  server.use(
+    http.get("*/api/v1/admin/referrals", ({ request }) => {
+      requests.push(new URL(request.url));
+      return HttpResponse.json({
+        items: [
+          {
+            id: "relation-named",
+            inviterUserId: actorId,
+            inviterDisplayName: "林知夏",
+            inviterUsername: "linzhixia",
+            inviteeUserId: targetId,
+            inviteeDisplayName: "东桥读者",
+            inviteeUsername: "reader",
+            inviteCodeUsed: "INV-SUMMER",
+            status: "QUALIFIED",
+            createdAt: "2026-03-01T10:00:00Z",
+            qualifiedAt: "2026-03-02T10:00:00Z",
+          },
+        ],
+        totalElements: 1,
+      });
+    }),
+  );
+  const router = await renderRoute("/admin/referrals?page=1");
+  expect(
+    (await screen.findByRole("link", { name: "林知夏 @linzhixia" })).getAttribute("href"),
+  ).toBe(`/admin/users/${actorId}`);
+  expect((await screen.findByRole("link", { name: "东桥读者 @reader" })).getAttribute("href")).toBe(
+    `/admin/users/${targetId}`,
+  );
+
+  enter("关键词", "SUMMER");
+  fireEvent.click(screen.getByRole("button", { name: "筛选" }));
+  await waitFor(() => expect(requests.at(-1)?.searchParams.get("q")).toBe("SUMMER"));
+  expect(router.state.location.search).toMatchObject({ q: "SUMMER", page: 0 });
+});

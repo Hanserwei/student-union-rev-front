@@ -1,22 +1,30 @@
 import { PlusOutlined } from "@ant-design/icons";
+import type { components } from "@student-union/api-client";
 import { formatLocal, formatUtc } from "@student-union/domain";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Button, Tag, Tooltip, Typography } from "antd";
-import type { ReactElement } from "react";
+import { App, Button, Tag, Tooltip, Typography } from "antd";
+import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { ReasonDialog } from "../../../lib/reason-dialog";
+import { RowActions } from "../../../lib/row-actions";
 import { StatusBadge } from "../../../lib/status-badge";
-import { auctionsOptions } from "../api/queries";
+import { auctionDeleteBlockReason, deleteAuction } from "../api/mutations";
+import { auctionKey, auctionsOptions } from "../api/queries";
 import { useAuctionClock } from "../hooks/use-auction-clock";
 import { auctionSearch, statusLabels } from "../schemas/search";
 import { AuctionFilters } from "./auction-filters";
 import { AuctionStats } from "./auction-stats";
 
 const route = getRouteApi("/admin/auctions/");
+type AuctionRow = components["schemas"]["AdminAuctionSummary"];
 
 export function AuctionListPage(): ReactElement {
   const search = route.useSearch();
   const navigate = route.useNavigate();
+  const client = useQueryClient();
+  const { message } = App.useApp();
+  const [deleteTarget, setDeleteTarget] = useState<AuctionRow>();
   const list = useQuery(auctionsOptions(search));
   const rows = list.data?.items ?? [];
   const now = useAuctionClock(
@@ -26,7 +34,10 @@ export function AuctionListPage(): ReactElement {
 
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header
+        data-tour="auctions-header"
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <Typography.Title level={3} className="m-0!">
           竞拍场次
         </Typography.Title>
@@ -88,9 +99,9 @@ export function AuctionListPage(): ReactElement {
                 <StatusBadge labels={statusLabels} value={r.status} />
               ),
           },
-          { header: "开始时间", cell: (r) => r.startsAt && formatLocal(r.startsAt) },
+          { header: "开始时间（本地）", cell: (r) => r.startsAt && formatLocal(r.startsAt) },
           {
-            header: "实际截止",
+            header: "实际截止（本地）",
             cell: (r) =>
               r.effectiveEndsAt && (
                 <Tooltip title={`${formatUtc(r.effectiveEndsAt)} UTC`}>
@@ -102,9 +113,56 @@ export function AuctionListPage(): ReactElement {
           },
           { header: "最高出价", cell: (r) => r.highestBidAmount ?? "尚无出价" },
           { header: "出价次数", cell: (r) => r.bidCount },
-          { header: "创建时间", cell: (r) => r.createdAt && formatLocal(r.createdAt) },
+          { header: "创建时间（本地）", cell: (r) => r.createdAt && formatLocal(r.createdAt) },
+          {
+            header: "操作",
+            cell: (r) => {
+              const blockReason = auctionDeleteBlockReason(r.status, r.bidCount);
+              return (
+                <RowActions
+                  label={r.title ?? r.auctionId ?? "竞拍场次"}
+                  disabled={!r.auctionId}
+                  items={[
+                    {
+                      label: "查看详情",
+                      onClick: () => {
+                        if (r.auctionId) {
+                          void navigate({
+                            to: "/admin/auctions/$auctionId",
+                            params: { auctionId: r.auctionId },
+                          });
+                        }
+                      },
+                    },
+                    {
+                      label: "删除场次",
+                      destructive: true,
+                      separatorBefore: true,
+                      disabled: Boolean(blockReason),
+                      ...(blockReason ? { disabledReason: blockReason } : {}),
+                      onClick: () => setDeleteTarget(r),
+                    },
+                  ]}
+                />
+              );
+            },
+          },
         ]}
       />
+      {deleteTarget && (
+        <ReasonDialog
+          title="删除场次"
+          description={`即将永久删除竞拍场次「${deleteTarget.title ?? deleteTarget.auctionId}」，删除后不可恢复。`}
+          onDismiss={() => setDeleteTarget(undefined)}
+          onRefresh={() => void client.invalidateQueries({ queryKey: auctionKey })}
+          onConfirm={async (reason) => {
+            if (!deleteTarget.auctionId) throw new Error("缺少场次标识。");
+            await deleteAuction(deleteTarget.auctionId, deleteTarget.version, reason);
+            message.success("已删除竞拍场次");
+            await client.invalidateQueries({ queryKey: auctionKey });
+          }}
+        />
+      )}
     </section>
   );
 }

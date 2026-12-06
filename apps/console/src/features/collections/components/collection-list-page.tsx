@@ -1,21 +1,34 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { useQuery } from "@tanstack/react-query";
+import type { components } from "@student-union/api-client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Button, Card, Col, Row, Tag, Typography } from "antd";
-import type { ReactElement } from "react";
+import { App, Button, Card, Col, Row, Tag, Typography } from "antd";
+import { type ReactElement, useState } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { catalogPageSearch, publishLabels } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
+import { ProblemNotice } from "../../../lib/problem-notice";
+import { ReasonDialog } from "../../../lib/reason-dialog";
+import { RowActions } from "../../../lib/row-actions";
 import { StatusBadge } from "../../../lib/status-badge";
-import { collectionOptions } from "../api/collections";
+import {
+  collectionKey,
+  collectionOptions,
+  deleteCollection,
+  publishCollection,
+} from "../api/collections";
 import { modeLabels } from "../schemas/collection-form";
 
 const route = getRouteApi("/admin/collections/");
+type CollectionRow = components["schemas"]["AdminCollectionRow"];
 
 export function CollectionListPage(): ReactElement {
   const search = route.useSearch();
   const navigate = route.useNavigate();
+  const client = useQueryClient();
+  const { message } = App.useApp();
+  const [deleteTarget, setDeleteTarget] = useState<CollectionRow>();
   const set = (s: Partial<typeof search>) =>
     void navigate({ search: { ...search, page: 0, ...s }, replace: true });
   const { cityCode, publishStatus, page, size } = search;
@@ -27,6 +40,27 @@ export function CollectionListPage(): ReactElement {
       size,
     }),
   );
+
+  async function refreshAll(): Promise<void> {
+    await client.invalidateQueries({ queryKey: collectionKey });
+  }
+
+  const togglePublish = useMutation({
+    mutationFn: async (row: CollectionRow) => {
+      if (!row.id) throw new Error("缺少专区标识。");
+      const nextPublished = row.publishStatus !== "PUBLISHED";
+      await publishCollection(
+        row.id,
+        { cityCode: row.cityCode ?? cityCode, expectedVersion: row.version },
+        nextPublished,
+      );
+      return nextPublished;
+    },
+    onSuccess: async (nextPublished) => {
+      message.success(nextPublished ? "已发布专区" : "已下架专区");
+      await refreshAll();
+    },
+  });
 
   return (
     <div className="grid min-w-0 gap-4">
@@ -60,6 +94,15 @@ export function CollectionListPage(): ReactElement {
           </Col>
         </Row>
       </Card>
+      {togglePublish.error && (
+        <ProblemNotice
+          error={togglePublish.error}
+          onRetry={() => {
+            togglePublish.reset();
+            void refreshAll();
+          }}
+        />
+      )}
       <DataTable
         rows={list.data?.items ?? []}
         rowKey={(r) => r.id ?? r.slug ?? ""}
@@ -106,8 +149,58 @@ export function CollectionListPage(): ReactElement {
             cell: (r) => <StatusBadge labels={publishLabels} value={r.publishStatus} />,
           },
           { header: "排序", cell: (r) => <span className="tabular-nums">{r.sortOrder}</span> },
+          {
+            header: "操作",
+            cell: (r) => {
+              const published = r.publishStatus === "PUBLISHED";
+              return (
+                <RowActions
+                  label={r.title ?? r.slug ?? "专区"}
+                  disabled={!r.id}
+                  items={[
+                    {
+                      label: published ? "下架专区" : "发布专区",
+                      destructive: published,
+                      disabled: togglePublish.isPending,
+                      onClick: () => togglePublish.mutate(r),
+                    },
+                    {
+                      label: "删除专区",
+                      destructive: true,
+                      separatorBefore: true,
+                      disabled: published,
+                      ...(published ? { disabledReason: "请先下架后再删除" } : {}),
+                      onClick: () => {
+                        togglePublish.reset();
+                        setDeleteTarget(r);
+                      },
+                    },
+                  ]}
+                />
+              );
+            },
+          },
         ]}
       />
+      {deleteTarget && (
+        <ReasonDialog
+          title="删除专区"
+          description={`即将永久删除专区「${deleteTarget.title ?? deleteTarget.slug ?? deleteTarget.id}」（${deleteTarget.slug ?? deleteTarget.id}），删除后不可恢复。`}
+          onDismiss={() => setDeleteTarget(undefined)}
+          onRefresh={() => void refreshAll()}
+          onConfirm={async (reason) => {
+            if (!deleteTarget.id) throw new Error("缺少专区标识。");
+            await deleteCollection(
+              deleteTarget.id,
+              deleteTarget.cityCode ?? cityCode,
+              deleteTarget.version,
+              reason,
+            );
+            message.success("已删除专区");
+            await refreshAll();
+          }}
+        />
+      )}
     </div>
   );
 }

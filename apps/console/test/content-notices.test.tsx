@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it, vi } from "vitest";
-import { chooseOption } from "./choose-option";
+import { chooseOption, chooseRowAction } from "./choose-option";
 import { contentServer, notice } from "./content-fixtures";
 import { renderRoute } from "./render-route";
 
@@ -54,11 +54,11 @@ it("通知启停遇到版本冲突时重新加载后使用更新版本", async (
     }),
   );
   await renderRoute("/admin/content/notices");
-  fireEvent.click(await screen.findByRole("button", { name: "停用" }));
+  await chooseRowAction("停用");
   fireEvent.click(screen.getByRole("button", { name: "确认停用" }));
   fireEvent.click(await screen.findByRole("button", { name: "重新加载最新版本" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  fireEvent.click(screen.getByRole("button", { name: "停用" }));
+  await chooseRowAction("停用");
   fireEvent.click(screen.getByRole("button", { name: "确认停用" }));
   await waitFor(() =>
     expect(writes).toHaveBeenLastCalledWith({ cityCode: null, expectedVersion: 4, enabled: false }),

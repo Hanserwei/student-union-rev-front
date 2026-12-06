@@ -39,6 +39,7 @@ export function auctionsOptions({ status, from, to, page, size }: AuctionSearch)
   });
 }
 export function qualificationOptions({
+  q,
   userId,
   auctionId,
   qualificationCode,
@@ -46,6 +47,7 @@ export function qualificationOptions({
   size,
 }: QualificationSearch) {
   const filters = {
+    q: q ?? null,
     userId: userId ?? null,
     auctionId: auctionId ?? null,
     qualificationCode: qualificationCode ?? null,

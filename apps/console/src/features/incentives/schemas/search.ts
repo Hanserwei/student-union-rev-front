@@ -14,9 +14,16 @@ export const activitySearch = paging
 export function previousUtcDay(): string {
   return formatUtc(Date.now() - 86_400_000, "yyyy-MM-dd");
 }
+const textFilter = z
+  .union([z.string(), z.number(), z.boolean()])
+  .transform(String)
+  .pipe(z.string().trim().min(1))
+  .optional()
+  .catch(undefined);
 export const rankingSearch = paging
   .extend({
     statDate: z.iso.date().catch(previousUtcDay).default(previousUtcDay),
+    q: textFilter,
   })
   .transform(limitCatalogPage);
 export type ActivitySearch = z.output<typeof activitySearch>;

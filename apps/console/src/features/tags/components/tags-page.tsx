@@ -1,11 +1,19 @@
 import { DownOutlined, PlusOutlined, RightOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Button, Card, Empty, Skeleton, Space, Tag, Typography } from "antd";
+import { App, Button, Card, Empty, Skeleton, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
-import { type TagGroup, type Tag as TagItem, tagGroupOptions } from "../api/tags";
+import { ReasonDialog } from "../../../lib/reason-dialog";
+import { RowActions } from "../../../lib/row-actions";
+import {
+  deleteTag,
+  deleteTagGroup,
+  type TagGroup,
+  type Tag as TagItem,
+  tagGroupOptions,
+} from "../api/tags";
 import { GroupEditor } from "./group-editor";
 import { TagEditor } from "./tag-editor";
 
@@ -14,13 +22,16 @@ const route = getRouteApi("/admin/tags");
 type Editor =
   | { kind: "group"; value?: TagGroup }
   | { kind: "tag"; groupId: string; value?: TagItem };
+type Deletion = { kind: "group"; value: TagGroup } | { kind: "tag"; value: TagItem };
 
 export function TagsPage(): ReactElement {
   const { groupId } = route.useSearch();
   const navigate = route.useNavigate();
   const groups = useQuery(tagGroupOptions());
   const cache = useQueryClient();
+  const { message } = App.useApp();
   const [edit, setEdit] = useState<Editor>();
+  const [deletion, setDeletion] = useState<Deletion>();
 
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: tagGroupOptions().queryKey });
@@ -29,7 +40,7 @@ export function TagsPage(): ReactElement {
 
   return (
     <div className="grid gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header data-tour="tags-header" className="flex flex-wrap items-center justify-between gap-2">
         <Typography.Title level={3} className="m-0!">
           标签字典
         </Typography.Title>
@@ -89,14 +100,33 @@ export function TagsPage(): ReactElement {
                       {group.sortOrder}
                     </Typography.Text>
                   </Space>
-                  <Button
-                    size="small"
-                    autoInsertSpace={false}
-                    disabled={!group.id}
-                    onClick={() => setEdit({ kind: "group", value: group })}
-                  >
-                    编辑标签组
-                  </Button>
+                  <Space size="small">
+                    <Button
+                      size="small"
+                      autoInsertSpace={false}
+                      disabled={!group.id}
+                      onClick={() => setEdit({ kind: "group", value: group })}
+                    >
+                      编辑标签组
+                    </Button>
+                    <RowActions
+                      label={group.name ?? group.code ?? "标签组"}
+                      disabled={!group.id}
+                      items={[
+                        {
+                          label: "删除标签组",
+                          destructive: true,
+                          disabled: (group.tags?.length ?? 0) > 0,
+                          ...((group.tags?.length ?? 0) > 0
+                            ? {
+                                disabledReason: `该组下仍有 ${group.tags?.length ?? 0} 个标签，请先删除组内标签`,
+                              }
+                            : {}),
+                          onClick: () => setDeletion({ kind: "group", value: group }),
+                        },
+                      ]}
+                    />
+                  </Space>
                 </div>
                 {expanded && group.id && (
                   <div className="grid gap-3 border-t border-[var(--ant-color-border-secondary)] pt-3">
@@ -150,25 +180,59 @@ export function TagsPage(): ReactElement {
                           ),
                         },
                         {
+                          header: "引用",
+                          cell: (item) => {
+                            const refs = item.listingCount + item.collectionCount;
+                            if (refs === 0) {
+                              return (
+                                <Tag variant="filled" color="default" className="m-0!">
+                                  未使用
+                                </Tag>
+                              );
+                            }
+                            return (
+                              <Typography.Text className="text-xs tabular-nums">
+                                档案 {item.listingCount} / 专区 {item.collectionCount}
+                              </Typography.Text>
+                            );
+                          },
+                        },
+                        {
                           header: "排序",
                           cell: (item) => <span className="tabular-nums">{item.sortOrder}</span>,
                         },
                         {
                           header: "操作",
-                          cell: (item) => (
-                            <Button
-                              size="small"
-                              type="link"
-                              autoInsertSpace={false}
-                              disabled={!item.id}
-                              onClick={() => {
-                                if (group.id)
-                                  setEdit({ kind: "tag", groupId: group.id, value: item });
-                              }}
-                            >
-                              编辑标签
-                            </Button>
-                          ),
+                          cell: (item) => {
+                            const refs = item.listingCount + item.collectionCount;
+                            return (
+                              <RowActions
+                                label={item.name ?? item.code ?? "标签"}
+                                disabled={!item.id}
+                                items={[
+                                  {
+                                    label: "编辑标签",
+                                    onClick: () => {
+                                      if (group.id)
+                                        setEdit({ kind: "tag", groupId: group.id, value: item });
+                                    },
+                                  },
+                                  {
+                                    label: "删除标签",
+                                    destructive: true,
+                                    separatorBefore: true,
+                                    disabled: refs > 0,
+                                    ...(refs > 0
+                                      ? {
+                                          disabledReason: `仍有 ${refs} 个引用（档案 ${item.listingCount} / 专区 ${item.collectionCount}），无法删除`,
+                                        }
+                                      : {}),
+                                    onClick: () => setDeletion({ kind: "tag", value: item }),
+                                  },
+                                ]}
+                              />
+                            );
+                          },
                         },
                       ]}
                     />
@@ -178,6 +242,31 @@ export function TagsPage(): ReactElement {
             </Card>
           );
         })
+      )}
+      {deletion && (
+        <ReasonDialog
+          title={deletion.kind === "group" ? "删除标签组" : "删除标签"}
+          description={
+            deletion.kind === "group"
+              ? `即将永久删除标签组「${deletion.value.name ?? deletion.value.code}」（${deletion.value.code}），删除后不可恢复。`
+              : `即将永久删除标签「${deletion.value.name ?? deletion.value.code}」（${deletion.value.code}），删除后不可恢复。`
+          }
+          onConfirm={async (reason) => {
+            if (deletion.kind === "group") {
+              await deleteTagGroup(deletion.value, reason);
+              message.success("已删除标签组");
+              if (groupId === deletion.value.id) {
+                void navigate({ search: {}, replace: true });
+              }
+            } else {
+              await deleteTag(deletion.value, reason);
+              message.success("已删除标签");
+            }
+            await refresh();
+          }}
+          onDismiss={() => setDeletion(undefined)}
+          onRefresh={() => void refresh()}
+        />
       )}
       {edit?.kind === "group" && (
         <GroupEditor group={edit.value} onClose={() => setEdit(undefined)} onRefresh={refresh} />

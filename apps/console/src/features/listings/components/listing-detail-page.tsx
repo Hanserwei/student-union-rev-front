@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Alert, Button, Card, Skeleton, Tabs, Tag, Typography } from "antd";
+import { Alert, App, Button, Card, Skeleton, Tabs, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { listingDetailOptions, listingKey } from "../api/queries";
-import { listingDetailSearch } from "../schemas/search";
+import { listingDetailSearch, listingSearch } from "../schemas/search";
 import { ListingEditor } from "./listing-editor";
 import { ListingOperations } from "./listing-operations";
 import { MemberMedia } from "./member-media";
@@ -16,6 +16,7 @@ export function ListingDetailPage(): ReactElement {
   const navigate = route.useNavigate();
   const { cityCode, tab } = route.useSearch();
   const client = useQueryClient();
+  const { message } = App.useApp();
   const options = listingDetailOptions(listingId, cityCode);
   const query = useQuery(options);
   const [revision, setRevision] = useState(0);
@@ -70,12 +71,24 @@ export function ListingDetailPage(): ReactElement {
     );
   }
 
+  async function deleted(): Promise<void> {
+    message.success("已删除档案");
+    // 先移除详情缓存，避免失效列表与统计时触发对已删详情的 404 重取。
+    client.removeQueries({ queryKey: options.queryKey });
+    await client.invalidateQueries({ queryKey: listingKey });
+    await navigate({
+      to: "/admin/listings",
+      search: listingSearch.parse({ cityCode: detail.cityCode ?? cityCode }),
+    });
+  }
+
   const props = {
     listingId,
     detail,
     cityCode: detail.cityCode ?? cityCode,
     refresh: () => void refresh(),
     onChanged: changed,
+    onDeleted: deleted,
   };
 
   const editorKey = `${listingId}-${revision}`;

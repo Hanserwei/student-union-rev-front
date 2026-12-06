@@ -17,11 +17,16 @@ export function MediaPage(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-4 tabular-nums">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header
+        data-tour="ops-media-header"
+        className="flex flex-wrap items-start justify-between gap-3"
+      >
         <Typography.Title level={3} className="m-0!">
           私有凭证运维
         </Typography.Title>
-        <PurgeAction />
+        <div data-tour="ops-media-purge">
+          <PurgeAction />
+        </div>
       </header>
       <MediaStats cityCode={search.cityCode} />
       <Tabs

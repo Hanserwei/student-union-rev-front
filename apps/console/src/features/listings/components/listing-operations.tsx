@@ -4,7 +4,7 @@ import { Alert, Button, Card, Col, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { ReasonDialog } from "../../../lib/reason-dialog";
-import { changeListing } from "../api/update";
+import { changeListing, deleteListing } from "../api/update";
 import { availability, availabilityLabels } from "../schemas/search";
 import { OperationForm } from "./operation-form";
 
@@ -15,6 +15,7 @@ export interface OperationProps {
   detail: Schema["AdminListingDetail"];
   cityCode: string;
   onChanged: (r: Pick<Schema["ListingChangeResult"], "version">) => Promise<void>;
+  onDeleted: () => Promise<void>;
   refresh: () => void;
 }
 
@@ -23,6 +24,7 @@ export function ListingOperations({
   detail: latest,
   cityCode,
   onChanged,
+  onDeleted,
   refresh,
 }: OperationProps): ReactElement {
   // 操作表单和理由弹窗绑定打开时的档案快照，后台刷新不能推进待提交的版本。
@@ -128,6 +130,38 @@ export function ListingOperations({
                 refresh={refresh}
                 run={(code) => run({ type: "alias-add", code })}
               />
+            </div>
+          </Card>
+        </Col>
+        <Col xs={24} lg={12}>
+          <Card size="small" title="危险操作" className="h-full">
+            <div className="grid gap-3">
+              <Alert
+                type="warning"
+                showIcon
+                title="删除档案不可恢复，将级联清理关联公开素材、会员实拍原件、历史别名与会员收藏；已有体验报告的档案将由服务端拒绝。"
+              />
+              <div>
+                <ReasonDialog
+                  title="删除档案"
+                  danger
+                  description={`即将永久删除档案 ${detail.displayCode ?? listingId}${detail.stageName ? `（${detail.stageName}）` : ""}，并级联清理公开素材、实拍原件、历史别名与收藏。删除后不可恢复。`}
+                  disabled={busy || detail.publishStatus === "PUBLISHED"}
+                  {...(detail.publishStatus === "PUBLISHED"
+                    ? { disabledReason: "请先下架后再删除" }
+                    : {})}
+                  onRefresh={refresh}
+                  onConfirm={async (reason) => {
+                    await deleteListing(listingId, cityCode, detail.version, reason);
+                    await onDeleted();
+                  }}
+                />
+              </div>
+              {detail.publishStatus === "PUBLISHED" && (
+                <Typography.Text type="secondary">
+                  已发布的档案需先下架后才可执行删除。
+                </Typography.Text>
+              )}
             </div>
           </Card>
         </Col>

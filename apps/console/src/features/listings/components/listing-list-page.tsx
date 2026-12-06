@@ -17,6 +17,7 @@ import {
   listingSearch,
 } from "../schemas/search";
 import { DistrictField } from "./district-field";
+import { useListingListActions } from "./use-listing-list-actions";
 
 const route = getRouteApi("/admin/listings/");
 
@@ -49,11 +50,15 @@ export function ListingListPage(): ReactElement {
     }),
   );
   const stats = useQuery(listingStatsOptions(cityCode));
+  const actions = useListingListActions(cityCode);
   const reset = () => void navigate({ search: listingSearch.parse({}) });
 
   return (
     <div className="grid min-w-0 gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header
+        data-tour="listings-header"
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <Typography.Title level={3} className="m-0!">
           车库档案
         </Typography.Title>
@@ -90,7 +95,7 @@ export function ListingListPage(): ReactElement {
           </Row>
         )
       )}
-      <Card size="small">
+      <Card size="small" data-tour="listings-filters">
         <Row gutter={[12, 12]} align="bottom">
           <Col xs={24} sm={12} lg={6}>
             <CatalogCityField
@@ -168,6 +173,7 @@ export function ListingListPage(): ReactElement {
           </Col>
         </Row>
       </Card>
+      {actions.notice}
       <DataTable
         rows={list.data?.items ?? []}
         rowKey={(r) => r.id ?? r.displayCode ?? ""}
@@ -215,8 +221,13 @@ export function ListingListPage(): ReactElement {
             header: "营业状态",
             cell: (r) => <StatusBadge labels={availabilityLabels} value={r.availabilityStatus} />,
           },
+          {
+            header: "操作",
+            cell: (r) => actions.renderActions(r),
+          },
         ]}
       />
+      {actions.dialog}
     </div>
   );
 }

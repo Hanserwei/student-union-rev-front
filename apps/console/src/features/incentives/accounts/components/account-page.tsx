@@ -45,6 +45,7 @@ export function AccountPage(): ReactElement {
         <Button
           type="primary"
           autoInsertSpace={false}
+          data-tour="incentive-adjust-trigger"
           disabled={!account.isSuccess}
           onClick={() => setDraft(0)}
         >
@@ -58,7 +59,7 @@ export function AccountPage(): ReactElement {
           <Skeleton active paragraph={{ rows: 2 }} />
         </Card>
       ) : (
-        <Card size="small">
+        <Card size="small" data-tour="incentive-account-summary">
           <Row gutter={[12, 12]}>
             {metrics.map(([label, value]) => (
               <Col key={label} xs={12} sm={6}>

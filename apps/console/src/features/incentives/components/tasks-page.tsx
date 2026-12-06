@@ -1,20 +1,24 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Space, Tag, Typography } from "antd";
+import { Alert, App, Button, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
-import { configKey, setTaskStatus, type Task, tasksOptions } from "../api/config";
+import { configKey, deleteTask, setTaskStatus, type Task, tasksOptions } from "../api/config";
 import { ConfirmAction } from "./confirm-action";
 import { TaskDetailDialog } from "./task-detail-dialog";
 import { TaskEditor } from "./task-editor";
 import { TaskProgressDialog } from "./task-progress-dialog";
 
-type Selection = { kind: "new" } | { kind: "edit" | "status" | "progress"; id: string; task: Task };
+type Selection =
+  | { kind: "new" }
+  | { kind: "edit" | "status" | "progress" | "delete"; id: string; task: Task };
 
 export function TasksPage(): ReactElement {
   const list = useQuery(tasksOptions);
   const client = useQueryClient();
+  const { message } = App.useApp();
   const [selection, setSelection] = useState<Selection>();
   const [receipt, setReceipt] = useState("");
   const close = () => setSelection(undefined);
@@ -22,7 +26,7 @@ export function TasksPage(): ReactElement {
     await client.invalidateQueries({ queryKey: configKey });
     close();
   };
-  const select = (kind: "edit" | "status" | "progress", task: Task) => {
+  const select = (kind: "edit" | "status" | "progress" | "delete", task: Task) => {
     if (task.id) setSelection({ kind, id: task.id, task });
   };
 
@@ -75,31 +79,46 @@ export function TasksPage(): ReactElement {
           },
           {
             header: "操作",
-            cell: (r) => (
-              <Space size={4}>
-                <Button
-                  size="small"
-                  autoInsertSpace={false}
-                  disabled={!r.id}
-                  onClick={() => select("edit", r)}
-                >
-                  编辑
-                </Button>
-                <RowActions
-                  label={r.title ?? "任务"}
-                  disabled={!r.id}
-                  items={[
-                    { label: "同步会员任务进度", onClick: () => select("progress", r) },
-                    {
-                      label: r.enabled ? "停用" : "启用",
-                      destructive: r.enabled,
-                      separatorBefore: true,
-                      onClick: () => select("status", r),
-                    },
-                  ]}
-                />
-              </Space>
-            ),
+            cell: (r) => {
+              const deleteDisabledReason = r.enabled
+                ? "请先停用后再删除"
+                : r.claimedCount > 0
+                  ? `已有 ${r.claimedCount} 名会员领取过该任务，无法删除`
+                  : undefined;
+              return (
+                <Space size={4}>
+                  <Button
+                    size="small"
+                    autoInsertSpace={false}
+                    disabled={!r.id}
+                    onClick={() => select("edit", r)}
+                  >
+                    编辑
+                  </Button>
+                  <RowActions
+                    label={r.title ?? "任务"}
+                    disabled={!r.id}
+                    items={[
+                      { label: "同步会员任务进度", onClick: () => select("progress", r) },
+                      {
+                        label: r.enabled ? "停用" : "启用",
+                        destructive: r.enabled,
+                        separatorBefore: true,
+                        onClick: () => select("status", r),
+                      },
+                      {
+                        label: "删除任务",
+                        destructive: true,
+                        separatorBefore: true,
+                        disabled: Boolean(deleteDisabledReason),
+                        ...(deleteDisabledReason ? { disabledReason: deleteDisabledReason } : {}),
+                        onClick: () => select("delete", r),
+                      },
+                    ]}
+                  />
+                </Space>
+              );
+            },
           },
         ]}
       />
@@ -128,6 +147,19 @@ export function TasksPage(): ReactElement {
           onRefresh={refresh}
           onConfirm={async () => {
             await setTaskStatus(selection.id, selection.task.version, !selection.task.enabled);
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+        />
+      )}
+      {selection?.kind === "delete" && (
+        <ReasonDialog
+          title="删除任务"
+          description={`即将永久删除任务规则「${selection.task.title ?? selection.task.code}」（${selection.task.code}）。若已有任意会员存在进度记录将被服务端拒绝，删除后不可恢复。`}
+          onDismiss={close}
+          onRefresh={() => void refresh()}
+          onConfirm={async (reason) => {
+            await deleteTask(selection.id, selection.task.version, reason);
+            message.success("已删除任务规则");
             await client.invalidateQueries({ queryKey: configKey });
           }}
         />

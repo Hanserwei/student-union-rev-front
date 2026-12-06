@@ -19,12 +19,14 @@ export function ReferralFilters({
 }): ReactElement {
   const form = useEditorForm({
     defaultValues: {
+      q: search.q ?? "",
       inviterUserId: search.inviterUserId ?? "",
       inviteeUserId: search.inviteeUserId ?? "",
       status: String(search.status ?? ""),
     },
     validators: {
       onSubmit: z.object({
+        q: z.string(),
         inviterUserId: referralIdField,
         inviteeUserId: referralIdField,
         status: z.string(),
@@ -44,16 +46,21 @@ export function ReferralFilters({
       >
         <Row gutter={[12, 12]} align="bottom">
           <Col xs={24} sm={12} lg={6}>
+            <form.AppField name="q">
+              {(f) => <f.TextControl label="关键词" placeholder="用户名、昵称或邀请码" />}
+            </form.AppField>
+          </Col>
+          <Col xs={24} sm={12} lg={5}>
             <form.AppField name="inviterUserId">
               {(f) => <f.TextControl label="邀请人 ID" />}
             </form.AppField>
           </Col>
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} lg={5}>
             <form.AppField name="inviteeUserId">
               {(f) => <f.TextControl label="受邀人 ID" />}
             </form.AppField>
           </Col>
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} lg={4}>
             <form.AppField name="status">
               {(f) => (
                 <f.SelectControl
@@ -63,7 +70,7 @@ export function ReferralFilters({
               )}
             </form.AppField>
           </Col>
-          <Col xs={24} sm={12} lg={6}>
+          <Col xs={24} sm={12} lg={4}>
             <Space size="small">
               <Button type="primary" htmlType="submit" autoInsertSpace={false}>
                 筛选
@@ -73,7 +80,7 @@ export function ReferralFilters({
                 htmlType="button"
                 autoInsertSpace={false}
                 onClick={() => {
-                  form.reset({ inviterUserId: "", inviteeUserId: "", status: "" });
+                  form.reset({ q: "", inviterUserId: "", inviteeUserId: "", status: "" });
                   onChange(referralSearch.parse({}));
                 }}
               >

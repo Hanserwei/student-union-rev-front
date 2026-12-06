@@ -76,62 +76,64 @@ export function ReportQueuePage(): ReactElement {
       <Typography.Title level={3} className="m-0!">
         报告审核
       </Typography.Title>
-      <QueueStats
-        metrics={[
-          ["待审核", stats.data?.pendingCount],
-          ["附凭证待审", stats.data?.pendingWithEvidenceCount],
-          ["当日通过", stats.data?.approvedTodayCount],
-          ["合规已撤销", stats.data?.revokedCount],
-        ]}
-        error={stats.error}
-        onRetry={() => void stats.refetch()}
-      />
-      <Card size="small">
-        <div className="flex flex-wrap items-end gap-3">
-          <FilterSelect
-            label="审核状态"
-            value={search.reviewStatus}
-            options={[
-              ["ALL", "全部"],
-              ["PENDING_REVIEW", "待审核"],
-              ["APPROVED", "已通过"],
-              ["REJECTED", "已驳回"],
-            ]}
-            onChange={(v) => change({ reviewStatus: v ?? "PENDING_REVIEW" })}
-          />
-          <FilterSelect
-            label="合规状态"
-            all
-            value={search.complianceStatus}
-            options={[
-              ["PENDING", "待核验"],
-              ["VERIFIED", "已核验"],
-              ["REVOKED", "已撤销"],
-            ]}
-            onChange={(v) => change({ complianceStatus: v })}
-          />
-          {(["hasEvidence", "pinned"] as const).map((key) => (
+      <div className="grid min-w-0 gap-4" data-tour="review-queue-overview">
+        <QueueStats
+          metrics={[
+            ["待审核", stats.data?.pendingCount],
+            ["附凭证待审", stats.data?.pendingWithEvidenceCount],
+            ["当日通过", stats.data?.approvedTodayCount],
+            ["合规已撤销", stats.data?.revokedCount],
+          ]}
+          error={stats.error}
+          onRetry={() => void stats.refetch()}
+        />
+        <Card size="small">
+          <div className="flex flex-wrap items-end gap-3">
             <FilterSelect
-              key={key}
-              label={key === "hasEvidence" ? "附有凭证" : "置顶标志"}
-              all
-              value={search[key] === undefined ? undefined : search[key] ? "yes" : "no"}
+              label="审核状态"
+              value={search.reviewStatus}
               options={[
-                ["yes", "是"],
-                ["no", "否"],
+                ["ALL", "全部"],
+                ["PENDING_REVIEW", "待审核"],
+                ["APPROVED", "已通过"],
+                ["REJECTED", "已驳回"],
               ]}
-              onChange={(v) => change({ [key]: v === undefined ? undefined : v === "yes" })}
+              onChange={(v) => change({ reviewStatus: v ?? "PENDING_REVIEW" })}
             />
-          ))}
-          <QueueSearchInput
-            key={search.listingId ?? ""}
-            label="档案 ID"
-            uuid
-            value={search.listingId}
-            onSubmit={(listingId) => change({ listingId })}
-          />
-        </div>
-      </Card>
+            <FilterSelect
+              label="合规状态"
+              all
+              value={search.complianceStatus}
+              options={[
+                ["PENDING", "待核验"],
+                ["VERIFIED", "已核验"],
+                ["REVOKED", "已撤销"],
+              ]}
+              onChange={(v) => change({ complianceStatus: v })}
+            />
+            {(["hasEvidence", "pinned"] as const).map((key) => (
+              <FilterSelect
+                key={key}
+                label={key === "hasEvidence" ? "附有凭证" : "置顶标志"}
+                all
+                value={search[key] === undefined ? undefined : search[key] ? "yes" : "no"}
+                options={[
+                  ["yes", "是"],
+                  ["no", "否"],
+                ]}
+                onChange={(v) => change({ [key]: v === undefined ? undefined : v === "yes" })}
+              />
+            ))}
+            <QueueSearchInput
+              key={search.listingId ?? ""}
+              label="档案 ID"
+              uuid
+              value={search.listingId}
+              onSubmit={(listingId) => change({ listingId })}
+            />
+          </div>
+        </Card>
+      </div>
       <DataTable
         columns={columns}
         rows={queue.data?.items ?? []}

@@ -52,7 +52,7 @@ export function ReviewWorkspace(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-4">
-      <Card size="small">
+      <Card size="small" data-tour="review-city-bar">
         <Space wrap align="center" size="small">
           <EnvironmentOutlined aria-hidden="true" className="text-[var(--ant-color-primary)]" />
           <label htmlFor="review-city" className="text-sm font-medium">

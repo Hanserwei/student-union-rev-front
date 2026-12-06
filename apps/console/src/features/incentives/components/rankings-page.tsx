@@ -1,11 +1,11 @@
 import type { components } from "@student-union/api-client";
 import { formatUtc } from "@student-union/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Alert, Button, Card, Form, Space, Statistic, Tag, Typography } from "antd";
+import { Alert, Button, Card, Form, Input, Space, Statistic, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ConsoleDatePicker } from "../../../lib/date-picker";
+import { MemberLink } from "../../users";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
 import { previousUtcDay, type RankingSearch, rankingSearch } from "../schemas/search";
 import { ConfirmAction } from "./confirm-action";
@@ -39,24 +39,48 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
       </header>
       <Card size="small">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <Form.Item
-            layout="vertical"
-            label="统计日期（UTC 自然日）"
-            htmlFor="ranking-stat-date"
-            className="mb-0! w-56"
-          >
-            <ConsoleDatePicker
-              id="ranking-stat-date"
-              dateOnly
-              commitOnBlur
-              timeZone="UTC"
-              value={search.statDate}
-              onValueChange={(value) => {
-                close();
-                onSearch({ ...search, statDate: value || previousUtcDay(), page: 0 });
-              }}
-            />
-          </Form.Item>
+          <div className="flex flex-wrap items-end gap-3">
+            <Form.Item
+              layout="vertical"
+              label="统计日期（UTC 自然日）"
+              htmlFor="ranking-stat-date"
+              className="mb-0! w-56"
+            >
+              <ConsoleDatePicker
+                id="ranking-stat-date"
+                dateOnly
+                commitOnBlur
+                timeZone="UTC"
+                value={search.statDate}
+                onValueChange={(value) => {
+                  close();
+                  onSearch({ ...search, statDate: value || previousUtcDay(), page: 0 });
+                }}
+              />
+            </Form.Item>
+            <Form.Item
+              layout="vertical"
+              label="会员搜索"
+              htmlFor="ranking-member-search"
+              className="mb-0! w-56"
+            >
+              <Input.Search
+                key={search.q ?? ""}
+                id="ranking-member-search"
+                defaultValue={search.q ?? ""}
+                allowClear
+                placeholder="输入会员用户名"
+                onSearch={(value) => {
+                  const next = value.trim() || undefined;
+                  if (next !== search.q) onSearch({ ...search, q: next, page: 0 });
+                }}
+                onBlur={(event) => {
+                  const next = event.currentTarget.value.trim() || undefined;
+                  if (next !== search.q) onSearch({ ...search, q: next, page: 0 });
+                }}
+              />
+            </Form.Item>
+          </div>
           {query.data && !query.error && (
             <Space size={24} wrap align="center">
               <Statistic
@@ -129,16 +153,9 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
           { header: "名次", cell: (r) => r.rankPosition },
           {
             header: "会员",
-            cell: (r) =>
-              r.userId && (
-                <Link
-                  className="text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
-                  to="/admin/users/$userId"
-                  params={{ userId: r.userId }}
-                >
-                  {r.userId}
-                </Link>
-              ),
+            cell: (r) => (
+              <MemberLink userId={r.userId} {...(r.username ? { label: r.username } : {})} />
+            ),
           },
           { header: "发言数", cell: (r) => r.messageCount },
           { header: "奖励积分", cell: (r) => r.rewardPoints },

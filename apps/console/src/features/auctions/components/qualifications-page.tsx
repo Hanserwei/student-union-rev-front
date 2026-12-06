@@ -45,18 +45,32 @@ export function QualificationsPage(): ReactElement {
         columns={[
           { header: "资格名称", cell: (r) => r.qualificationName ?? "未提供" },
           { header: "资格编码", cell: (r) => r.qualificationCode },
-          { header: "中标会员", cell: (r) => <MemberLink userId={r.userId} /> },
+          {
+            header: "中标会员",
+            cell: (r) => (
+              <MemberLink userId={r.userId} displayName={r.displayName} username={r.username} />
+            ),
+          },
           {
             header: "竞拍场次",
             cell: (r) =>
-              r.auctionId && (
-                <Link
-                  className="text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
-                  to="/admin/auctions/$auctionId"
-                  params={{ auctionId: r.auctionId }}
-                >
-                  {r.auctionId}
-                </Link>
+              r.auctionId ? (
+                <div className="grid">
+                  <Link
+                    className="font-medium text-[var(--ant-color-link)] hover:text-[var(--ant-color-link-hover)]"
+                    to="/admin/auctions/$auctionId"
+                    params={{ auctionId: r.auctionId }}
+                  >
+                    {r.auctionTitle || r.auctionId}
+                  </Link>
+                  {r.auctionTitle && (
+                    <Typography.Text type="secondary" className="font-mono text-xs break-all">
+                      {r.auctionId}
+                    </Typography.Text>
+                  )}
+                </div>
+              ) : (
+                (r.auctionTitle ?? "—")
               ),
           },
           { header: "发放时间", cell: (r) => r.grantedAt && formatLocal(r.grantedAt) },

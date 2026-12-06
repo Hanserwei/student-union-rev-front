@@ -17,16 +17,18 @@ export const auctionSearch = paging
     to: instant,
   })
   .transform(limitCatalogPage);
+const textFilter = z
+  .union([z.string(), z.number(), z.boolean()])
+  .transform(String)
+  .pipe(z.string().trim().min(1))
+  .optional()
+  .catch(undefined);
 export const qualificationSearch = paging
   .extend({
+    q: textFilter,
     userId: id,
     auctionId: id,
-    qualificationCode: z
-      .union([z.string(), z.number(), z.boolean()])
-      .transform(String)
-      .pipe(z.string().trim().min(1))
-      .optional()
-      .catch(undefined),
+    qualificationCode: textFilter,
   })
   .transform(limitCatalogPage);
 export const activitySearch = paging

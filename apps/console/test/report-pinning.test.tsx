@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { beforeEach, expect, it } from "vitest";
 import { chooseOption } from "./choose-option";
-import { operationsServer } from "./operations-server";
+import { cityFixture, operationsServer } from "./operations-server";
 import { renderRoute } from "./render-route";
 
 const server = operationsServer();
@@ -19,6 +19,7 @@ const report = {
 } satisfies components["schemas"]["AdminReportRow"];
 beforeEach(() =>
   server.use(
+    http.get("*/api/v1/admin/regions/cities", () => HttpResponse.json([cityFixture])),
     http.get("*/api/v1/admin/reports/stats", () =>
       HttpResponse.json({
         approvedCount: 1,
@@ -83,4 +84,22 @@ it("按审核状态筛选时应回到首页并保留城市范围", async () => {
     page: 0,
   });
   expect(screen.queryByRole("button", { name: "置顶" })).toBeNull();
+});
+it("支持通过城市下拉筛选报告，并提供携带 reviewCity 的审核详情直达链接", async () => {
+  const gets: URL[] = [];
+  server.use(
+    http.get("*/api/v1/admin/reports", ({ request }) => {
+      gets.push(new URL(request.url));
+      return HttpResponse.json({ items: [report], totalElements: 1 });
+    }),
+  );
+  const router = await renderRoute("/admin/reports");
+  const reviewLink = await screen.findByRole("link", { name: "查看审核详情" });
+  expect(reviewLink.getAttribute("href")).toBe(`/review/reports/${report.reportId}?reviewCity=cd`);
+
+  await screen.findByRole("combobox", { name: "城市筛选" });
+  await chooseOption("城市筛选", "成都");
+  fireEvent.click(screen.getByRole("button", { name: "筛选" }));
+  await waitFor(() => expect(gets.at(-1)?.searchParams.get("cityCode")).toBe("cd"));
+  expect(router.state.location.search).toMatchObject({ cityCode: "cd", page: 0 });
 });

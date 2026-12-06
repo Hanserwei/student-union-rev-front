@@ -41,6 +41,7 @@ interface StatCardProps<T> {
     | "/admin/ops/media"
     | "/admin/ops/events";
   cityCode?: string;
+  tourId?: string;
   query: UseQueryResult<T>;
   metrics: (data: NonNullable<T>) => StatMetric[];
   visualization: (data: NonNullable<T>) => CardVisualization;
@@ -56,6 +57,7 @@ export function StatCard<T>({
   title,
   to,
   cityCode,
+  tourId,
   query,
   metrics,
   visualization,
@@ -66,7 +68,11 @@ export function StatCard<T>({
   const setCardMode = useDashboardView((state) => state.setCardMode);
 
   return (
-    <section aria-labelledby={titleId} className="h-full min-w-0">
+    <section
+      aria-labelledby={titleId}
+      className="h-full min-w-0"
+      {...(tourId ? { "data-tour": tourId } : {})}
+    >
       <Card
         size="small"
         className="h-full"

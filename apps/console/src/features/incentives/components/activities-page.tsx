@@ -2,12 +2,19 @@ import { PlusOutlined } from "@ant-design/icons";
 import { formatUtc } from "@student-union/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, Card, Tag, Typography } from "antd";
+import { App, Button, Card, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
+import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
-import { type Activity, activitiesOptions, configKey, publishActivity } from "../api/config";
+import {
+  type Activity,
+  activitiesOptions,
+  configKey,
+  deleteActivity,
+  publishActivity,
+} from "../api/config";
 import {
   type ActivitySearch,
   activityLabels,
@@ -30,8 +37,10 @@ interface Publication {
 export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
   const list = useQuery(activitiesOptions(search));
   const client = useQueryClient();
+  const { message } = App.useApp();
   const navigate = useNavigate();
   const [selection, setSelection] = useState<Publication>();
+  const [deleteTarget, setDeleteTarget] = useState<Activity>();
 
   function select(row: Activity, action: Publication["action"]): void {
     if (row.id)
@@ -120,13 +129,20 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
           {
             header: "操作",
             cell: (r) => {
+              const published = r.publishStatus === "PUBLISHED";
               const items = [
-                ...(r.publishStatus === "PUBLISHED"
-                  ? []
-                  : [{ label: "发布", onClick: () => select(r, "publish") }]),
+                ...(published ? [] : [{ label: "发布", onClick: () => select(r, "publish") }]),
                 ...(r.publishStatus === "ARCHIVED"
                   ? []
                   : [{ label: "归档", destructive: true, onClick: () => select(r, "archive") }]),
+                {
+                  label: "删除活动",
+                  destructive: true,
+                  separatorBefore: true,
+                  disabled: published,
+                  ...(published ? { disabledReason: "请先归档后再删除" } : {}),
+                  onClick: () => setDeleteTarget(r),
+                },
               ];
               return <RowActions label={r.title ?? "活动"} disabled={!r.id} items={items} />;
             },
@@ -146,6 +162,20 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
           onRefresh={async () => {
             await list.refetch();
             setSelection(undefined);
+          }}
+        />
+      )}
+      {deleteTarget && (
+        <ReasonDialog
+          title="删除活动"
+          description={`即将永久删除限时活动「${deleteTarget.title ?? deleteTarget.id}」，删除后不可恢复。`}
+          onDismiss={() => setDeleteTarget(undefined)}
+          onRefresh={() => void client.invalidateQueries({ queryKey: configKey })}
+          onConfirm={async (reason) => {
+            if (!deleteTarget.id) throw new Error("缺少活动标识。");
+            await deleteActivity(deleteTarget.id, deleteTarget.version, reason);
+            message.success("已删除活动");
+            await client.invalidateQueries({ queryKey: configKey });
           }}
         />
       )}

@@ -59,7 +59,7 @@ export interface paths {
         get: operations["adminAuctionDetail"];
         put: operations["reviseAuction"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminAuction"];
         options?: never;
         head?: never;
         patch?: never;
@@ -161,6 +161,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/audit-logs/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAdminAuditFacets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/collections": {
         parameters: {
             query?: never;
@@ -187,7 +203,7 @@ export interface paths {
         get: operations["adminCollectionDetail"];
         put: operations["update"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminCollection"];
         options?: never;
         head?: never;
         patch?: never;
@@ -251,7 +267,7 @@ export interface paths {
         get: operations["adminAnnouncementDetail"];
         put: operations["editAdminAnnouncement"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminAnnouncement"];
         options?: never;
         head?: never;
         patch?: never;
@@ -331,10 +347,26 @@ export interface paths {
         get: operations["adminEntertainmentDetail"];
         put: operations["editAdminEntertainment"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminEntertainment"];
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/content/entertainments/{id}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["featureAdminEntertainment"];
         trace?: never;
     };
     "/api/v1/admin/content/entertainments/{id}/publish": {
@@ -395,7 +427,7 @@ export interface paths {
         get: operations["getAdminFaq"];
         put: operations["editAdminFaq"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminFaq"];
         options?: never;
         head?: never;
         patch?: never;
@@ -459,7 +491,7 @@ export interface paths {
         get: operations["getAdminNotice"];
         put: operations["editAdminNotice"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminNotice"];
         options?: never;
         head?: never;
         patch?: never;
@@ -587,7 +619,7 @@ export interface paths {
         get: operations["getAdminActivity"];
         put: operations["reviseIncentiveActivity"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminActivity"];
         options?: never;
         head?: never;
         patch?: never;
@@ -748,7 +780,7 @@ export interface paths {
         get: operations["getAdminTask"];
         put: operations["reviseIncentiveTask"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminTask"];
         options?: never;
         head?: never;
         patch?: never;
@@ -828,7 +860,7 @@ export interface paths {
         get: operations["adminListingDetail"];
         put: operations["revise"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminListing"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1124,7 +1156,7 @@ export interface paths {
         get?: never;
         put: operations["edit"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminCity"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1156,7 +1188,7 @@ export interface paths {
         get?: never;
         put: operations["editDistrict"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminDistrict"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1350,7 +1382,7 @@ export interface paths {
         get?: never;
         put: operations["updateGroup"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminTagGroup"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1382,7 +1414,7 @@ export interface paths {
         get?: never;
         put: operations["updateTag"];
         post?: never;
-        delete?: never;
+        delete: operations["deleteAdminTag"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3208,6 +3240,11 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        AdminAuditFacets: {
+            actions?: string[];
+            modules?: string[];
+            targetTypes?: string[];
+        };
         AdminAuditRecord: {
             action?: string;
             actorRoles?: string[];
@@ -3474,11 +3511,24 @@ export interface components {
         AdminRankingDay: {
             /** Format: int32 */
             participantCount: number;
-            rankings?: components["schemas"]["PageResultSpeechRank"];
+            rankings?: components["schemas"]["PageResultAdminRankingEntry"];
             settled: boolean;
             settledAt?: string | null;
             /** Format: date */
             statDate?: string;
+        };
+        AdminRankingEntry: {
+            /** Format: int32 */
+            messageCount: number;
+            /** Format: int32 */
+            rankPosition: number;
+            /** Format: int64 */
+            rewardPoints: number;
+            /** Format: date */
+            statDate?: string;
+            /** Format: uuid */
+            userId?: string;
+            username?: string | null;
         };
         AdminReferralEntry: {
             /** Format: date-time */
@@ -3486,10 +3536,14 @@ export interface components {
             /** Format: uuid */
             id?: string;
             inviteCodeUsed?: string;
+            readonly inviteeDisplayName?: string;
             /** Format: uuid */
             inviteeUserId?: string;
+            readonly inviteeUsername?: string;
+            readonly inviterDisplayName?: string;
             /** Format: uuid */
             inviterUserId?: string;
+            readonly inviterUsername?: string;
             qualifiedAt?: string | null;
             /** @enum {string} */
             status?: "PENDING_TELEGRAM_BINDING" | "QUALIFIED";
@@ -3807,6 +3861,8 @@ export interface components {
         AuctionQualificationEntry: {
             /** Format: uuid */
             auctionId?: string;
+            readonly auctionTitle?: string;
+            readonly displayName?: string;
             /** Format: date-time */
             grantedAt?: string;
             /** Format: uuid */
@@ -3815,6 +3871,7 @@ export interface components {
             qualificationName?: string;
             /** Format: uuid */
             userId?: string;
+            readonly username?: string;
         };
         AuctionRevision: {
             coverUrl?: string | null;
@@ -3914,6 +3971,12 @@ export interface components {
             totalFrozenForSession: number;
             /** Format: int32 */
             triggeredExtensionSeconds: number;
+        };
+        CatalogDeletionRequest: {
+            cityCode?: string | null;
+            /** Format: int64 */
+            expectedVersion: number;
+            reason: string;
         };
         ChangeDisplayNameRequest: {
             /** @description 去除首尾 Unicode 空格后为 1–32 个码点，可重复。支持中文与 emoji，须为单行可见文本。 */
@@ -4103,6 +4166,11 @@ export interface components {
             media?: components["schemas"]["EntertainmentMedia"][] | null;
             summary: string;
             title: string;
+        };
+        EntertainmentFeatureRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            featured: boolean;
         };
         EntertainmentLink: {
             label?: string;
@@ -4692,6 +4760,13 @@ export interface components {
             /** Format: int64 */
             totalElements?: number;
         };
+        PageResultAdminRankingEntry: {
+            empty?: boolean;
+            items?: components["schemas"]["AdminRankingEntry"][];
+            query?: components["schemas"]["PageQuery"];
+            /** Format: int64 */
+            totalElements?: number;
+        };
         PageResultAdminReferralEntry: {
             empty?: boolean;
             items?: components["schemas"]["AdminReferralEntry"][];
@@ -4821,13 +4896,6 @@ export interface components {
         PageResultReviewQueueItem: {
             empty?: boolean;
             items?: components["schemas"]["ReviewQueueItem"][];
-            query?: components["schemas"]["PageQuery"];
-            /** Format: int64 */
-            totalElements?: number;
-        };
-        PageResultSpeechRank: {
-            empty?: boolean;
-            items?: components["schemas"]["SpeechRank"][];
             query?: components["schemas"]["PageQuery"];
             /** Format: int64 */
             totalElements?: number;
@@ -5250,18 +5318,6 @@ export interface components {
             reason: string;
             roles: ("MEMBER" | "REVIEWER" | "ADMIN")[];
         };
-        SpeechRank: {
-            /** Format: int32 */
-            messageCount: number;
-            /** Format: int32 */
-            rankPosition: number;
-            /** Format: int64 */
-            rewardPoints: number;
-            /** Format: date */
-            statDate?: string;
-            /** Format: uuid */
-            userId?: string;
-        };
         SpeechSampleRequest: {
             /** Format: int32 */
             messageCount: number;
@@ -5301,12 +5357,16 @@ export interface components {
         };
         TagAdminView: {
             code?: string;
+            /** Format: int64 */
+            collectionCount: number;
             description?: string;
             enabled: boolean;
             /** Format: uuid */
             groupId?: string;
             /** Format: uuid */
             id?: string;
+            /** Format: int64 */
+            listingCount: number;
             name?: string;
             quickFilter: boolean;
             /** Format: int32 */
@@ -5469,6 +5529,11 @@ export interface components {
             expectedVersion: number;
             reason: string;
         };
+        VersionedReasonRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+            reason: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -5615,6 +5680,7 @@ export interface operations {
                 userId?: string | null;
                 auctionId?: string | null;
                 qualificationCode?: string | null;
+                q?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -5817,6 +5883,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AuctionChangeReceipt"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminAuction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                auctionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -6321,6 +6465,62 @@ export interface operations {
             };
         };
     };
+    listAdminAuditFacets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditFacets"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     listAdminCollections: {
         parameters: {
             query?: {
@@ -6541,6 +6741,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminCollectionDetail"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                collectionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogDeletionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -6984,6 +7262,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentRevision"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminAnnouncement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -7564,6 +7920,164 @@ export interface operations {
             };
         };
     };
+    deleteAdminEntertainment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    featureAdminEntertainment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntertainmentFeatureRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentRevision"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     publishAdminEntertainment: {
         parameters: {
             query?: never;
@@ -8006,6 +8520,84 @@ export interface operations {
             };
         };
     };
+    deleteAdminFaq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     publishAdminFaq: {
         parameters: {
             query?: never;
@@ -8391,6 +8983,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentRevision"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -9153,6 +9823,84 @@ export interface operations {
             };
         };
     };
+    deleteAdminActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     archive: {
         parameters: {
             query?: never;
@@ -9452,6 +10200,7 @@ export interface operations {
     day: {
         parameters: {
             query?: {
+                q?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -9993,6 +10742,84 @@ export interface operations {
             };
         };
     };
+    deleteAdminTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     setIncentiveTaskStatus: {
         parameters: {
             query?: never;
@@ -10441,6 +11268,86 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ListingChangeResult"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminListing: {
+        parameters: {
+            query?: {
+                cityCode?: string | null;
+            };
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogDeletionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -11610,6 +12517,7 @@ export interface operations {
                 inviterUserId?: string | null;
                 inviteeUserId?: string | null;
                 status?: "PENDING_TELEGRAM_BINDING" | "QUALIFIED" | null;
+                q?: string | null;
                 page?: number;
                 size?: number;
             };
@@ -11873,6 +12781,84 @@ export interface operations {
             };
         };
     };
+    deleteAdminCity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cityCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     adminDistricts: {
         parameters: {
             query?: never;
@@ -12044,6 +13030,85 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AdminDistrict"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminDistrict: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cityCode: string;
+                districtId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -12912,6 +13977,84 @@ export interface operations {
             };
         };
     };
+    deleteAdminTagGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     createTag: {
         parameters: {
             query?: never;
@@ -13004,6 +14147,84 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TagWriteResult"];
                 };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    deleteAdminTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tagId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionedReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {

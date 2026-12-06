@@ -4,8 +4,19 @@ import { adminClient } from "../../../lib/clients";
 import type { AuditSearch } from "../schemas/search";
 
 export type AuditRecord = components["schemas"]["AdminAuditRecord"];
+export type AuditFacets = components["schemas"]["AdminAuditFacets"];
 
 type AuditResult = components["schemas"]["PageResultAdminAuditRecord"];
+
+export const auditFacetsOptions = queryOptions<AuditFacets>({
+  queryKey: ["console", "admin", "audit-logs", "facets"],
+  staleTime: 60_000,
+  queryFn: async ({ signal }): Promise<AuditFacets> => {
+    const { data } = await adminClient.fetch.GET("/api/v1/admin/audit-logs/facets", { signal });
+    if (!data) throw new Error("未收到审计筛选选项，请重试。");
+    return data;
+  },
+});
 
 export function auditLogOptions(search: AuditSearch): ReturnType<typeof queryOptions<AuditResult>> {
   const query = {

@@ -106,7 +106,7 @@ test("管理员编辑公告并校验预览后，可从会员治理进入目标�
   await page.getByRole("link", { name: "作为目标的审计" }).click();
 
   await expect(page.getByLabel("目标 ID")).toHaveValue(memberId);
-  await page.getByLabel("动作", { exact: true }).fill("USER_ACTIVATED");
+  await pickAntdSelectOption(page, page, "动作", "USER_ACTIVATED");
   await page.getByRole("button", { name: "筛选", exact: true }).click();
   await expect(page).toHaveURL(/action=USER_ACTIVATED/);
   await page.getByRole("cell", { name: "按会员申请恢复账号" }).click();

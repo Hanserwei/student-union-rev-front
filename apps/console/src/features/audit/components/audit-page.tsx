@@ -30,10 +30,10 @@ export function AuditPage(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-4">
-      <Typography.Title level={3} className="m-0!">
+      <Typography.Title level={3} className="m-0!" data-tour="audit-header">
         操作审计日志
       </Typography.Title>
-      <Card size="small">
+      <Card size="small" data-tour="audit-filters">
         <AuditFilters
           key={JSON.stringify(search)}
           search={search}

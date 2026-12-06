@@ -43,3 +43,23 @@ export async function cancelAuction(
   });
   return readExactTotals("AuctionCancellationReceipt", data, "refundedPointsTotal");
 }
+export async function deleteAuction(
+  auctionId: string,
+  expectedVersion: number,
+  reason: string,
+): Promise<void> {
+  await adminClient.fetch.DELETE("/api/v1/admin/auctions/{auctionId}", {
+    params: { path: { auctionId } },
+    body: { expectedVersion, reason },
+  });
+}
+export function auctionDeleteBlockReason(
+  status: string | undefined,
+  bidCount: number,
+): string | undefined {
+  if (bidCount > 0) return `已有 ${bidCount} 次出价记录，不可删除`;
+  if (status !== "SCHEDULED" && status !== "CANCELLED") {
+    return status === "ACTIVE" ? "已上架场次不可删除，请先取消后再删除" : "已交割场次不可删除";
+  }
+  return undefined;
+}

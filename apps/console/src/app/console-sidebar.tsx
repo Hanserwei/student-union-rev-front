@@ -22,6 +22,7 @@ export function ConsoleSidebar({
       width={220}
       collapsedWidth={64}
       aria-label="工作台侧栏"
+      data-tour="console-sidebar"
       className="sticky! top-0 h-dvh shrink-0"
       style={{ borderInlineEnd: `1px solid ${token.colorBorderSecondary}` }}
     >

@@ -68,6 +68,13 @@ export async function changeCityStatus(city: City, reason: string): Promise<void
     body: { enabled: !city.enabled, expectedVersion: city.version, reason },
   });
 }
+export async function deleteCity(city: City, reason: string): Promise<void> {
+  if (!city.code) throw new Error("站点缺少城市代码。");
+  await adminClient.fetch.DELETE("/api/v1/admin/regions/cities/{cityCode}", {
+    params: { path: { cityCode: city.code } },
+    body: { expectedVersion: city.version, reason },
+  });
+}
 export async function saveDistrict(
   cityCode: string,
   body: components["schemas"]["DistrictCreation"],
@@ -85,5 +92,16 @@ export async function saveDistrict(
   await adminClient.fetch.PUT("/api/v1/admin/regions/cities/{cityCode}/districts/{districtId}", {
     params: { path: { cityCode, districtId: district.id } },
     body: { name, sortOrder, enabled, expectedVersion: district.version },
+  });
+}
+export async function deleteDistrict(
+  cityCode: string,
+  district: District,
+  reason: string,
+): Promise<void> {
+  if (!district.id) throw new Error("行政区缺少标识。");
+  await adminClient.fetch.DELETE("/api/v1/admin/regions/cities/{cityCode}/districts/{districtId}", {
+    params: { path: { cityCode, districtId: district.id } },
+    body: { expectedVersion: district.version, reason },
   });
 }

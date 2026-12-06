@@ -58,46 +58,48 @@ export function ListingQueuePage(): ReactElement {
       <Typography.Title level={3} className="m-0!">
         档案审核
       </Typography.Title>
-      <QueueStats
-        metrics={[
-          ["待核验", stats.data?.pendingCount],
-          ["已核验待发布", stats.data?.verifiedUnpublishedCount],
-          ["已撤销核验", stats.data?.revokedCount],
-        ]}
-        error={stats.error}
-        onRetry={() => void stats.refetch()}
-      />
-      <Card size="small">
-        <div className="flex flex-wrap items-end gap-3">
-          <FilterSelect
-            label="合规状态"
-            value={search.complianceStatus}
-            options={[
-              ["PENDING", "待核验"],
-              ["VERIFIED", "已核验"],
-              ["REVOKED", "已撤销"],
-            ]}
-            onChange={(v) => change({ complianceStatus: v ?? "PENDING" })}
-          />
-          <FilterSelect
-            label="发布状态"
-            all
-            value={search.publishStatus}
-            options={[
-              ["DRAFT", "草稿"],
-              ["PUBLISHED", "已发布"],
-              ["UNPUBLISHED", "已下架"],
-            ]}
-            onChange={(v) => change({ publishStatus: v })}
-          />
-          <QueueSearchInput
-            key={search.q ?? ""}
-            label="编号、花名或地标"
-            value={search.q}
-            onSubmit={(q) => change({ q })}
-          />
-        </div>
-      </Card>
+      <div className="grid min-w-0 gap-4" data-tour="review-queue-overview">
+        <QueueStats
+          metrics={[
+            ["待核验", stats.data?.pendingCount],
+            ["已核验待发布", stats.data?.verifiedUnpublishedCount],
+            ["已撤销核验", stats.data?.revokedCount],
+          ]}
+          error={stats.error}
+          onRetry={() => void stats.refetch()}
+        />
+        <Card size="small">
+          <div className="flex flex-wrap items-end gap-3">
+            <FilterSelect
+              label="合规状态"
+              value={search.complianceStatus}
+              options={[
+                ["PENDING", "待核验"],
+                ["VERIFIED", "已核验"],
+                ["REVOKED", "已撤销"],
+              ]}
+              onChange={(v) => change({ complianceStatus: v ?? "PENDING" })}
+            />
+            <FilterSelect
+              label="发布状态"
+              all
+              value={search.publishStatus}
+              options={[
+                ["DRAFT", "草稿"],
+                ["PUBLISHED", "已发布"],
+                ["UNPUBLISHED", "已下架"],
+              ]}
+              onChange={(v) => change({ publishStatus: v })}
+            />
+            <QueueSearchInput
+              key={search.q ?? ""}
+              label="编号、花名或地标"
+              value={search.q}
+              onSubmit={(q) => change({ q })}
+            />
+          </div>
+        </Card>
+      </div>
       <DataTable
         columns={columns}
         rows={queue.data?.items ?? []}

@@ -125,7 +125,7 @@ export function DecisionForm({
         void form.handleSubmit();
       }}
     >
-      <fieldset className="m-0 grid gap-2 border-0 p-0">
+      <fieldset data-tour="review-decision-compliance" className="m-0 grid gap-2 border-0 p-0">
         <legend className="mb-2 text-sm font-medium">逐项合规确认</legend>
         {confirmations.map(([name, label]) => (
           <form.Field key={name} name={name}>
@@ -143,7 +143,7 @@ export function DecisionForm({
       {report ? (
         <>
           <Divider className="my-0!" />
-          <fieldset className="m-0 grid gap-2 border-0 p-0">
+          <fieldset data-tour="review-decision-flags" className="m-0 grid gap-2 border-0 p-0">
             <legend className="mb-2 text-sm font-medium">凭证、奖励与署名</legend>
             {reportFlags.map(([name, label]) => (
               <form.Field key={name} name={name}>

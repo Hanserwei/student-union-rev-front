@@ -39,3 +39,17 @@ export async function saveTag(body: components["schemas"]["TagFields"], tag?: Ta
     body: { ...body, expectedVersion: tag.version },
   });
 }
+export async function deleteTagGroup(group: TagGroup, reason: string): Promise<void> {
+  if (!group.id) throw new Error("缺少标签组标识。");
+  await adminClient.fetch.DELETE("/api/v1/admin/tag-groups/{groupId}", {
+    params: { path: { groupId: group.id } },
+    body: { expectedVersion: group.version, reason },
+  });
+}
+export async function deleteTag(tag: Tag, reason: string): Promise<void> {
+  if (!tag.id) throw new Error("缺少标签标识。");
+  await adminClient.fetch.DELETE("/api/v1/admin/tags/{tagId}", {
+    params: { path: { tagId: tag.id } },
+    body: { expectedVersion: tag.version, reason },
+  });
+}

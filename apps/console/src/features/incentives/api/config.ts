@@ -75,6 +75,16 @@ export async function publishActivity(
     body: { expectedVersion },
   });
 }
+export async function deleteActivity(
+  id: string,
+  expectedVersion: number,
+  reason: string,
+): Promise<void> {
+  await adminClient.fetch.DELETE("/api/v1/admin/incentives/activities/{id}", {
+    params: { path: { id } },
+    body: { expectedVersion, reason },
+  });
+}
 export const tasksOptions = queryOptions({
   queryKey: [...configKey, "tasks"],
   queryFn: async ({ signal }) =>
@@ -127,6 +137,16 @@ export async function setTaskStatus(
     body: { expectedVersion, enabled },
   });
 }
+export async function deleteTask(
+  id: string,
+  expectedVersion: number,
+  reason: string,
+): Promise<void> {
+  await adminClient.fetch.DELETE("/api/v1/admin/incentives/tasks/{id}", {
+    params: { path: { id } },
+    body: { expectedVersion, reason },
+  });
+}
 export async function syncProgress(
   taskId: string,
   userId: string,
@@ -153,14 +173,14 @@ export async function reviseBadge(
     body,
   });
 }
-export function rankingOptions({ statDate, page, size }: RankingSearch) {
+export function rankingOptions({ statDate, q, page, size }: RankingSearch) {
   return queryOptions({
-    queryKey: [...configKey, "ranking", statDate, page, size],
+    queryKey: [...configKey, "ranking", statDate, q ?? null, page, size],
     queryFn: async ({ signal }) =>
       requiredData(
         (
           await adminClient.fetch.GET("/api/v1/admin/incentives/rankings/{statDate}", {
-            params: { path: { statDate }, query: { page, size } },
+            params: { path: { statDate }, query: { q: q ?? null, page, size } },
             signal,
           })
         ).data,

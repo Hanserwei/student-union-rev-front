@@ -1,7 +1,10 @@
-import { Button } from "antd";
-import type { ReactElement } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Button, Form, Select, Typography } from "antd";
+import { type ReactElement, useId } from "react";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { useEditorForm } from "../../../lib/forms/editor-form";
+import { ProblemNotice } from "../../../lib/problem-notice";
+import { auditFacetsOptions } from "../api/audit-logs";
 import {
   type AuditSearch,
   applyAuditFilters,
@@ -14,20 +17,63 @@ interface AuditFiltersProps {
   onChange: (next: AuditSearch) => void;
 }
 
-const textFields = [
-  ["actorUserId", "操作者 ID"],
-  ["module", "模块"],
-  ["action", "动作"],
-  ["targetType", "目标类型"],
-  ["targetId", "目标 ID"],
-] as const;
+function buildFacetOptions(
+  values: readonly string[] | undefined,
+  current: string,
+): { value: string; label: string }[] {
+  const unique = new Set(values ?? []);
+  // 网址深链可能携带尚未出现在聚合列表中的自定义值，保留为可回显选项避免静默丢失。
+  if (current) unique.add(current);
+  return Array.from(unique, (value) => ({ value, label: value }));
+}
+
+function FacetSelect({
+  label,
+  value,
+  options,
+  loading,
+  onChange,
+  onBlur,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  loading: boolean;
+  onChange: (next: string) => void;
+  onBlur: () => void;
+}): ReactElement {
+  const id = useId();
+  return (
+    <Form.Item layout="vertical" label={label} htmlFor={id} className="mb-0! min-w-0">
+      <Select<string | null>
+        id={id}
+        className="w-full"
+        allowClear
+        placeholder={`全部${label}`}
+        loading={loading}
+        value={value || null}
+        options={options}
+        showSearch={{ optionFilterProp: "label" }}
+        onBlur={onBlur}
+        onChange={(next) => onChange(next ?? "")}
+      />
+    </Form.Item>
+  );
+}
 
 export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElement {
+  const facets = useQuery(auditFacetsOptions);
   const form = useEditorForm({
     defaultValues: auditFilterValues(search),
     validators: { onSubmit: auditFilterSchema(search) },
     onSubmit: ({ value }) => onChange(applyAuditFilters(value, search)),
   });
+
+  const facetFields = [
+    ["module", "模块", facets.data?.modules],
+    ["action", "动作", facets.data?.actions],
+    ["targetType", "目标类型", facets.data?.targetTypes],
+  ] as const;
 
   return (
     <form
@@ -38,11 +84,32 @@ export function AuditFilters({ search, onChange }: AuditFiltersProps): ReactElem
         void form.handleSubmit();
       }}
     >
-      {textFields.map(([name, label]) => (
-        <form.AppField key={name} name={name}>
-          {(field) => <field.TextControl label={label} />}
-        </form.AppField>
+      {facets.isError && (
+        <section aria-label="审计筛选选项加载失败" className="col-span-full grid gap-1">
+          <Typography.Text strong>审计筛选选项加载失败</Typography.Text>
+          <ProblemNotice error={facets.error} onRetry={() => void facets.refetch()} />
+        </section>
+      )}
+      <form.AppField name="actorUserId">
+        {(field) => <field.TextControl label="操作者 ID" />}
+      </form.AppField>
+      {facetFields.map(([name, label, values]) => (
+        <form.Field key={name} name={name}>
+          {(field) => (
+            <FacetSelect
+              label={label}
+              value={field.state.value}
+              options={buildFacetOptions(values, field.state.value)}
+              loading={facets.isFetching}
+              onChange={field.handleChange}
+              onBlur={field.handleBlur}
+            />
+          )}
+        </form.Field>
       ))}
+      <form.AppField name="targetId">
+        {(field) => <field.TextControl label="目标 ID" />}
+      </form.AppField>
       <form.Field name="cityCode">
         {(field) => (
           <CatalogCityField filter value={field.state.value} onChange={field.handleChange} />

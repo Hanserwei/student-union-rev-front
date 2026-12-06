@@ -22,12 +22,14 @@ export function UserListPage(): ReactElement {
       <Typography.Title level={3} className="m-0!">
         会员治理
       </Typography.Title>
-      <UserStats />
-      <UserFilters
-        key={JSON.stringify(search)}
-        search={search}
-        onChange={(next) => void navigate({ search: next })}
-      />
+      <div className="grid min-w-0 gap-4" data-tour="users-overview">
+        <UserStats />
+        <UserFilters
+          key={JSON.stringify(search)}
+          search={search}
+          onChange={(next) => void navigate({ search: next })}
+        />
+      </div>
       <DataTable
         rows={list.data?.items ?? []}
         rowKey={(r) => r.userId ?? r.username ?? ""}

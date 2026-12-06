@@ -93,3 +93,39 @@ it("台账筛选按资格、场次及会员读取并提供关联详情链接", a
     `/admin/users/${memberId}`,
   );
 });
+it("中标资格台账优先展示会员昵称/用户名与场次标题，并支持关键词 q 检索", async () => {
+  const requests: URL[] = [];
+  server.use(
+    http.get("*/api/v1/admin/auctions/qualifications", ({ request }) => {
+      requests.push(new URL(request.url));
+      return HttpResponse.json({
+        items: [
+          {
+            id: "qual-1",
+            auctionId,
+            auctionTitle: "夏季资格竞拍",
+            userId: memberId,
+            displayName: "南门会员",
+            username: "south_member",
+            qualificationCode: "SAPPER",
+            qualificationName: "工兵",
+            grantedAt: "2026-06-10T10:00:00Z",
+          },
+        ],
+        totalElements: 1,
+      });
+    }),
+  );
+  const router = await renderRoute("/admin/auctions/qualifications?page=1");
+  expect(
+    (await screen.findByRole("link", { name: "南门会员 @south_member" })).getAttribute("href"),
+  ).toBe(`/admin/users/${memberId}`);
+  expect((await screen.findByRole("link", { name: "夏季资格竞拍" })).getAttribute("href")).toBe(
+    auctionPath,
+  );
+
+  setField("关键词", "夏季");
+  fireEvent.click(screen.getByRole("button", { name: "筛选" }));
+  await waitFor(() => expect(requests.at(-1)?.searchParams.get("q")).toBe("夏季"));
+  expect(router.state.location.search).toMatchObject({ q: "夏季", page: 0 });
+});

@@ -44,8 +44,26 @@ export function ReferralListPage(): ReactElement {
             void navigate({ search: { ...search, page, size }, replace }),
         }}
         columns={[
-          { header: "邀请人", cell: (r) => <MemberLink userId={r.inviterUserId} /> },
-          { header: "受邀人", cell: (r) => <MemberLink userId={r.inviteeUserId} /> },
+          {
+            header: "邀请人",
+            cell: (r) => (
+              <MemberLink
+                userId={r.inviterUserId}
+                displayName={r.inviterDisplayName}
+                username={r.inviterUsername}
+              />
+            ),
+          },
+          {
+            header: "受邀人",
+            cell: (r) => (
+              <MemberLink
+                userId={r.inviteeUserId}
+                displayName={r.inviteeDisplayName}
+                username={r.inviteeUsername}
+              />
+            ),
+          },
           {
             header: "使用邀请码",
             cell: (r) => <span className="font-mono">{r.inviteCodeUsed}</span>,

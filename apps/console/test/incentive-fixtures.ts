@@ -56,7 +56,16 @@ export function incentiveServer(): ReturnType<typeof operationsServer> {
           participantCount: 1,
           settled: false,
           rankings: {
-            items: [{ userId: memberId, rankPosition: 1, messageCount: 8, rewardPoints: 0 }],
+            items: [
+              {
+                userId: memberId,
+                username: "alice_tg",
+                statDate: String(params.statDate),
+                rankPosition: 1,
+                messageCount: 8,
+                rewardPoints: 0,
+              } satisfies Schema["AdminRankingEntry"],
+            ],
             totalElements: 1,
           },
         }),

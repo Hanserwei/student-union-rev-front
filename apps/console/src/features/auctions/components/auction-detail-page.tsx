@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Alert, Button, Card, Skeleton, Space, Typography } from "antd";
+import { Alert, App, Button, Card, Skeleton, Space, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { StatusBadge } from "../../../lib/status-badge";
@@ -31,7 +31,10 @@ function revisionRestriction(detail: Detail, now: number): string {
 
 function DetailWorkspace({ auctionId }: { auctionId: string }): ReactElement {
   const cache = useQueryClient();
-  const query = useQuery(auctionDetailOptions(auctionId));
+  const navigate = route.useNavigate();
+  const { message } = App.useApp();
+  const options = auctionDetailOptions(auctionId);
+  const query = useQuery(options);
   // 进入编辑时锁定读取的资料及版本，后台刷新不应将旧草稿绑定到新版本。
   const [draft, setDraft] = useState<Detail | null>(null);
   const now = useAuctionClock(
@@ -65,7 +68,18 @@ function DetailWorkspace({ auctionId }: { auctionId: string }): ReactElement {
           </Button>
         )}
       </header>
-      <AuctionActions auctionId={auctionId} now={now} detail={detail} refresh={refresh} />
+      <AuctionActions
+        auctionId={auctionId}
+        now={now}
+        detail={detail}
+        refresh={refresh}
+        onDeleted={async () => {
+          message.success("已删除竞拍场次");
+          cache.removeQueries({ queryKey: options.queryKey });
+          await cache.invalidateQueries({ queryKey: auctionKey });
+          await navigate({ to: "/admin/auctions", search: {} });
+        }}
+      />
       {restricted && <Alert type="info" showIcon title={restricted} />}
       {draft && !restricted ? (
         <AuctionEditor

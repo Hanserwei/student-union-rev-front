@@ -2,12 +2,18 @@ import { PlusOutlined } from "@ant-design/icons";
 import { formatLocal } from "@student-union/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, Space, Tag, Typography } from "antd";
+import { App, Button, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
+import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
-import { actionLabel, type ContentAction } from "../api/publication";
-import { type ContentRow, contentKey, contentListOptions } from "../api/queries";
+import { actionLabel, type ContentAction, deleteContent } from "../api/publication";
+import {
+  type ContentRow,
+  contentKey,
+  contentListOptions,
+  refreshAfterContentDeletion,
+} from "../api/queries";
 import { type ContentKind, contentLabels, editPath, newPath } from "../schemas/kinds";
 import { type ContentSearch, contentSearch } from "../schemas/search";
 import { type ActionSelection, ContentActionDialog } from "./content-action-dialog";
@@ -23,14 +29,18 @@ interface Props {
 function actions(kind: ContentKind, row: ContentRow): ContentAction[] {
   if (kind === "notices") return ["status"];
   const publish = row.published ? "unpublish" : "publish";
-  return kind === "announcements" ? ["pin", publish] : [publish];
+  if (kind === "announcements") return ["pin", publish];
+  if (kind === "entertainments") return ["feature", publish];
+  return [publish];
 }
 
 export function ContentListPage({ kind, search, onSearch }: Props): ReactElement {
   const query = useQuery(contentListOptions(kind, search));
   const client = useQueryClient();
+  const { message } = App.useApp();
   const navigate = useNavigate();
   const [selection, setSelection] = useState<ActionSelection | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ContentRow | null>(null);
   const label = contentLabels[kind];
 
   return (
@@ -142,11 +152,27 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
             header: "操作",
             cell: (r) => {
               const available = actions(kind, r);
-              const items = available.map((action) => ({
-                label: actionLabel(action, r),
-                destructive: action === "unpublish" || (action === "status" && r.enabled),
-                onClick: () => setSelection({ row: r, action }),
-              }));
+              const deleteBlocked = kind === "notices" ? r.enabled : r.published;
+              const deleteDisabledReason = deleteBlocked
+                ? kind === "notices"
+                  ? "请先停用后再删除"
+                  : "请先下架后再删除"
+                : undefined;
+              const items = [
+                ...available.map((action) => ({
+                  label: actionLabel(action, r),
+                  destructive: action === "unpublish" || (action === "status" && r.enabled),
+                  onClick: () => setSelection({ row: r, action }),
+                })),
+                {
+                  label: "删除",
+                  destructive: true,
+                  separatorBefore: true,
+                  disabled: deleteBlocked,
+                  ...(deleteDisabledReason ? { disabledReason: deleteDisabledReason } : {}),
+                  onClick: () => setDeleteTarget(r),
+                },
+              ];
               return <RowActions label={r.title} disabled={!r.id} items={items} />;
             },
           },
@@ -164,6 +190,20 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
           onSaved={async () => {
             await client.invalidateQueries({ queryKey: contentKey });
             setSelection(null);
+          }}
+        />
+      )}
+      {deleteTarget && (
+        <ReasonDialog
+          title={`删除${label}`}
+          description={`即将永久删除${label}「${deleteTarget.title}」，删除后不可恢复。`}
+          onDismiss={() => setDeleteTarget(null)}
+          onRefresh={() => void client.invalidateQueries({ queryKey: contentKey })}
+          onConfirm={async (reason) => {
+            if (!deleteTarget.id) throw new Error("缺少内容编号，请刷新。");
+            await deleteContent(kind, deleteTarget.id, deleteTarget.version, reason);
+            message.success(`已删除${label}`);
+            await refreshAfterContentDeletion(client, kind, deleteTarget.id);
           }}
         />
       )}

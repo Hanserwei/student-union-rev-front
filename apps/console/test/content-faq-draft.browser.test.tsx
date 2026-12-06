@@ -58,8 +58,13 @@ it("修订 FAQ 时将空白分类和已清空的关键词连同原版本提交",
       return HttpResponse.json({ id: faqId, version: detail.version + 1 });
     }),
   );
+  const done = async (): Promise<void> => {};
   renderEditor(
-    <DraftEditor kind="faqs" existing={{ id: faqId, detail }} onSaved={async () => {}} />,
+    <DraftEditor
+      kind="faqs"
+      existing={{ id: faqId, detail, onRefresh: done, onStatusChanged: done, onDeleted: done }}
+      onSaved={done}
+    />,
   );
 
   await page.getByRole("textbox", { name: "分类（可选）" }).fill("   ");

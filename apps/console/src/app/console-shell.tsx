@@ -13,6 +13,7 @@ import {
 } from "antd";
 import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { LogoutButton } from "../features/identity";
+import { ConsoleTour, GuideMenuButton } from "../features/onboarding";
 import { useAppearance } from "../lib/appearance";
 import type { ConsoleAccount } from "../lib/session";
 import {
@@ -74,6 +75,7 @@ export function ConsoleShell({
       <Typography.Text strong className="hidden max-w-32 truncate leading-normal sm:block">
         {session.displayName || session.username || "当前用户"}
       </Typography.Text>
+      <GuideMenuButton session={session} />
       <Tooltip title={theme === "dark" ? "切换为亮色" : "切换为暗色"}>
         <Button
           type="text"
@@ -113,6 +115,7 @@ export function ConsoleShell({
             <Space size="small" className="min-w-0">
               <Button
                 type="text"
+                data-tour="console-mobile-nav"
                 aria-label="打开导航菜单"
                 icon={<MenuOutlined aria-hidden="true" />}
                 onClick={() => setDrawerOpen(true)}
@@ -172,6 +175,7 @@ export function ConsoleShell({
           {children}
         </Layout.Content>
       </Layout>
+      <ConsoleTour session={session} />
     </Layout>
   );
 }

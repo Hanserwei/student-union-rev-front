@@ -35,11 +35,16 @@ export function EventsPage(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-4 tabular-nums">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header
+        data-tour="ops-events-header"
+        className="flex flex-wrap items-start justify-between gap-3"
+      >
         <Typography.Title level={3} className="m-0!">
           事件投递运维
         </Typography.Title>
-        <EventBatch />
+        <div data-tour="ops-events-actions">
+          <EventBatch />
+        </div>
       </header>
       <EventStats />
       <Card size="small">

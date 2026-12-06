@@ -1,7 +1,7 @@
 import { LoadingOutlined } from "@ant-design/icons";
 import { ApiProblemError, isConflictError } from "@student-union/api-client";
 import { useForm } from "@tanstack/react-form";
-import { Button, Form, Input, Modal, Typography } from "antd";
+import { Button, Form, Input, Modal, Tooltip, Typography } from "antd";
 import { type ReactElement, useId, useRef, useState } from "react";
 import { z } from "zod";
 import { ProblemNotice } from "./problem-notice";
@@ -15,6 +15,10 @@ interface ReasonDialogProps {
   onConfirm: (reason: string) => Promise<void>;
   onRefresh?: () => void;
   disabled?: boolean;
+  /** 以危险按钮样式渲染独立触发按钮（用于详情页删除等高危操作）。 */
+  danger?: boolean;
+  /** 独立触发按钮禁用时通过 Tooltip 展示引导文案。 */
+  disabledReason?: string;
 }
 
 const schema = z.object({
@@ -29,6 +33,8 @@ export function ReasonDialog({
   onRefresh,
   conflictMessage,
   disabled,
+  danger,
+  disabledReason,
 }: ReasonDialogProps): ReactElement {
   const id = useId();
   // 确认框打开时固定操作及其读取版本，后台刷新不能替用户接受新版资料。
@@ -70,13 +76,27 @@ export function ReasonDialog({
     setOpen(true);
   }
 
+  const triggerButton = !onDismiss ? (
+    <Button
+      autoInsertSpace={false}
+      danger={Boolean(danger)}
+      disabled={Boolean(disabled)}
+      onClick={openDialog}
+    >
+      {title}
+    </Button>
+  ) : null;
+
   return (
     <>
-      {!onDismiss && (
-        <Button autoInsertSpace={false} disabled={Boolean(disabled)} onClick={openDialog}>
-          {title}
-        </Button>
-      )}
+      {triggerButton &&
+        (disabled && disabledReason ? (
+          <Tooltip title={disabledReason}>
+            <span className="inline-block">{triggerButton}</span>
+          </Tooltip>
+        ) : (
+          triggerButton
+        ))}
       {open && (
         <form.Subscribe selector={(state) => [state.isSubmitting, state.values.reason] as const}>
           {([busy, reason]) => (

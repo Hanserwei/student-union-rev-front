@@ -89,6 +89,10 @@ export function ContentActionDialog({
           <Typography.Paragraph type="secondary" className="mb-3!">
             {row.city || "全站"}
             {schedule && "。留空立即发布，预约时间是公开可见的起点。"}
+            {action === "feature" &&
+              (row.featured
+                ? "。取消精选后将移出精选展示，不影响当前发布状态。"
+                : "。设为精选后将进入精选展示，不会回退草稿状态。")}
           </Typography.Paragraph>
           <form
             className="grid gap-3"

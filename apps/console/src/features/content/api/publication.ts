@@ -2,13 +2,15 @@ import { adminClient } from "../../../lib/clients";
 import type { ContentKind } from "../schemas/kinds";
 import type { ContentRow } from "./queries";
 
-export type ContentAction = "status" | "pin" | "publish" | "unpublish";
+export type ContentAction = "status" | "pin" | "feature" | "publish" | "unpublish";
 export function actionLabel(action: ContentAction, row: ContentRow): string {
   switch (action) {
     case "status":
       return row.enabled ? "停用" : "启用";
     case "pin":
       return row.pinned ? "取消置顶" : "置顶";
+    case "feature":
+      return row.featured ? "取消精选" : "设为精选";
     case "publish":
       return "发布";
     case "unpublish":
@@ -39,6 +41,12 @@ export async function changeContent(
         body: { ...body, pinned: !row.pinned, pinOrder },
       });
       return;
+    case "feature":
+      await adminClient.fetch.PATCH("/api/v1/admin/content/entertainments/{id}/featured", {
+        params,
+        body: { expectedVersion: row.version, featured: !row.featured },
+      });
+      return;
     case "publish":
     case "unpublish":
       if (kind === "notices") throw new Error("通知条仅支持启停。");
@@ -54,4 +62,15 @@ export async function changeContent(
         });
       }
   }
+}
+export async function deleteContent(
+  kind: ContentKind,
+  id: string,
+  expectedVersion: number,
+  reason: string,
+): Promise<void> {
+  await adminClient.fetch.DELETE(`/api/v1/admin/content/${kind}/{id}`, {
+    params: { path: { id } },
+    body: { expectedVersion, reason },
+  });
 }

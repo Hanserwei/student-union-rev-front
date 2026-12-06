@@ -55,3 +55,14 @@ export async function publishCollection(
   if (!data) throw new Error("未收到发布状态，请刷新专区。");
   return { ...data, id: collectionId };
 }
+export async function deleteCollection(
+  collectionId: string,
+  cityCode: string,
+  expectedVersion: number,
+  reason: string,
+): Promise<void> {
+  await adminClient.fetch.DELETE("/api/v1/admin/collections/{collectionId}", {
+    params: { path: { collectionId } },
+    body: { cityCode: cityCode || null, expectedVersion, reason },
+  });
+}

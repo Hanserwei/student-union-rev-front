@@ -30,6 +30,7 @@ export const userSearch = page
 export const referralIdField = z.guid("请输入有效的会员 ID（UUID）").or(z.literal(""));
 export const referralSearch = page
   .extend({
+    q: textFilter,
     inviterUserId: z.guid().optional().catch(undefined),
     inviteeUserId: z.guid().optional().catch(undefined),
     status: z.enum(["PENDING_TELEGRAM_BINDING", "QUALIFIED"]).optional().catch(undefined),

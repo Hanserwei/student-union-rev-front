@@ -17,11 +17,21 @@ export const auditRecord = {
   detailJson: { revokedSessionCount: 3 },
 } satisfies components["schemas"]["AdminAuditRecord"];
 
+export const auditFacets = {
+  modules: ["identity", "catalog", "content"],
+  actions: ["USER_SESSIONS_REVOKED", "LISTING_DELETED"],
+  targetTypes: ["USER_ACCOUNT", "LISTING"],
+} satisfies components["schemas"]["AdminAuditFacets"];
+
 export function auditHandlers(
   observe?: (url: URL) => void,
   detailJson: unknown = auditRecord.detailJson,
 ) {
   return [
+    http.get("*/api/v1/admin/audit-logs/facets", ({ request }) => {
+      expect(request.headers.has("X-City-Code")).toBe(false);
+      return HttpResponse.json(auditFacets);
+    }),
     http.get("*/api/v1/admin/audit-logs", ({ request }) => {
       expect(request.headers.has("X-City-Code")).toBe(false);
       observe?.(new URL(request.url));

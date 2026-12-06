@@ -1,7 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { Button, Card, Col, Row, Skeleton, Statistic, Tag, Typography } from "antd";
+import { App, Button, Card, Col, Row, Skeleton, Statistic, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
@@ -11,6 +11,7 @@ import {
   type City,
   changeCityStatus,
   cityOptions,
+  deleteCity,
   regionStatsOptions,
   regionsKey,
 } from "../api/regions";
@@ -24,10 +25,12 @@ export function RegionsPage(): ReactElement {
   const { cityCode, districtCity } = route.useSearch();
   const navigate = route.useNavigate();
   const cache = useQueryClient();
+  const { message } = App.useApp();
   const cities = useQuery(cityOptions(cityCode));
   const stats = useQuery(regionStatsOptions);
   const [edit, setEdit] = useState<City | "new">();
   const [statusCity, setStatusCity] = useState<City>();
+  const [deleteTarget, setDeleteTarget] = useState<City>();
   const selected = cities.data?.find((c) => c.code === districtCity);
 
   async function refresh(): Promise<void> {
@@ -37,7 +40,10 @@ export function RegionsPage(): ReactElement {
 
   return (
     <div className="grid gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <header
+        data-tour="regions-header"
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
         <Typography.Title level={3} className="m-0!">
           地区站点
         </Typography.Title>
@@ -86,7 +92,7 @@ export function RegionsPage(): ReactElement {
           </Col>
         </Row>
       )}
-      <Row gutter={[16, 16]} align="top">
+      <Row gutter={[16, 16]} align="top" data-tour="regions-main">
         <Col xs={24} xl={selected?.code ? 14 : 24}>
           <Card size="small">
             <div className="grid min-w-0 gap-3">
@@ -146,21 +152,38 @@ export function RegionsPage(): ReactElement {
                   },
                   {
                     header: "操作",
-                    cell: (c) => (
-                      <RowActions
-                        label={c.name ?? c.code ?? "城市"}
-                        disabled={!c.code}
-                        items={[
-                          { label: "编辑城市", onClick: () => setEdit(c) },
-                          {
-                            label: c.enabled ? "停用站点" : "启用站点",
-                            destructive: c.enabled,
-                            separatorBefore: true,
-                            onClick: () => setStatusCity(c),
-                          },
-                        ]}
-                      />
-                    ),
+                    cell: (c) => {
+                      const deleteDisabledReason = c.enabled
+                        ? "请先停用站点后再删除"
+                        : c.districtCount > 0
+                          ? `该站点下仍有 ${c.districtCount} 个行政区，请先清理行政区后再删除`
+                          : undefined;
+                      return (
+                        <RowActions
+                          label={c.name ?? c.code ?? "城市"}
+                          disabled={!c.code}
+                          items={[
+                            { label: "编辑城市", onClick: () => setEdit(c) },
+                            {
+                              label: c.enabled ? "停用站点" : "启用站点",
+                              destructive: c.enabled,
+                              separatorBefore: true,
+                              onClick: () => setStatusCity(c),
+                            },
+                            {
+                              label: "删除城市",
+                              destructive: true,
+                              separatorBefore: true,
+                              disabled: Boolean(deleteDisabledReason),
+                              ...(deleteDisabledReason
+                                ? { disabledReason: deleteDisabledReason }
+                                : {}),
+                              onClick: () => setDeleteTarget(c),
+                            },
+                          ]}
+                        />
+                      );
+                    },
                   },
                 ]}
               />
@@ -193,6 +216,25 @@ export function RegionsPage(): ReactElement {
             await refresh();
           }}
           onDismiss={() => setStatusCity(undefined)}
+          onRefresh={() => void refresh()}
+        />
+      )}
+      {deleteTarget && (
+        <ReasonDialog
+          title="删除城市"
+          description={`即将永久删除城市站点「${deleteTarget.name ?? deleteTarget.code}」（${deleteTarget.code}），删除后不可恢复。`}
+          onConfirm={async (reason) => {
+            await deleteCity(deleteTarget, reason);
+            message.success("已删除城市站点");
+            if (districtCity === deleteTarget.code) {
+              void navigate({
+                search: (old) => ({ ...old, districtCity: undefined }),
+                replace: true,
+              });
+            }
+            await refresh();
+          }}
+          onDismiss={() => setDeleteTarget(undefined)}
           onRefresh={() => void refresh()}
         />
       )}
