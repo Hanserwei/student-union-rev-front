@@ -1,11 +1,12 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Button, Empty, Typography } from "antd";
+import { Button, Card, Empty, Typography } from "antd";
 import { type DragEvent, type ReactElement, useEffect, useRef, useState } from "react";
 import { moveOrderItem, moveOrderItemDown, moveOrderItemUp } from "../../../lib/order-list";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import type { RowUpdates } from "../../../lib/use-row-updates";
 import type { TagFlag, TagGroup, Tag as TagItem, TagToggle } from "../api/tags";
 import type { FilteredTagGroup } from "./tag-filter";
+import { TagGroupActions } from "./tag-group-actions";
 import { TagGroupHeader } from "./tag-group-header";
 import { TagQuickAdd } from "./tag-quick-add";
 import { TagRow } from "./tag-row";
@@ -30,9 +31,6 @@ interface TagGroupDetailProps {
   onRefresh: () => Promise<void>;
 }
 
-/**
- * 右侧标签组详情卡片：两行精简头部 + 卡片式标签行（原生拖拽/键盘排序）+ 底部行内快捷添加。
- */
 export function TagGroupDetail({
   item,
   keyword,
@@ -139,105 +137,125 @@ export function TagGroupDetail({
     allTags.some((t) => Boolean(updates.get(t.id)?.error)) ||
     Boolean(tagReorderError);
 
+  const displayGroup = groupUpdate?.pending
+    ? { ...group, enabled: groupUpdate.pending.checked }
+    : group;
+
   return (
-    <section className="min-w-0 flex-1 overflow-hidden rounded-xl border border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-bg-container)]">
-      <TagGroupHeader
-        group={groupUpdate?.pending ? { ...group, enabled: groupUpdate.pending.checked } : group}
-        keyword={keyword}
-        toggleLoading={groupUpdate?.pending?.field === "enabled"}
-        blocked={groupUpdate?.blocked === true}
-        onToggleGroup={onToggleGroup}
-        onAddTag={onAddTag}
-        onEditGroup={onEditGroup}
-        onDeleteGroup={onDeleteGroup}
-      />
-
-      {hasErrors && (
-        <div className="grid gap-2 border-b border-[var(--ant-color-border-secondary)] px-5 py-3">
-          {renderUpdateError(groupKey, groupTitle)}
-          {allTags.map((tag) => renderUpdateError(tag.id, tag.name ?? tag.code))}
-          {Boolean(tagReorderError) && (
-            <ProblemNotice error={tagReorderError} onRetry={onReloadTagOrder} />
-          )}
-        </div>
-      )}
-
-      {keyword && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-quaternary)] px-5 py-2 text-[13px] text-[var(--ant-color-text-secondary)]">
-          <span>
-            {filteredByTags
-              ? `当前搜索「${keyword}」：显示 ${displayedTags.length} / ${tagCount} 个匹配标签`
-              : `当前搜索「${keyword}」命中分组本身，展示全部 ${tagCount} 个标签`}
-          </span>
-          <Button type="link" size="small" autoInsertSpace={false} onClick={onClearSearch}>
-            清空搜索
-          </Button>
-        </div>
-      )}
-
-      {tagCount === 0 ? (
-        <div className="px-5 py-12">
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={
-              <span className="text-[15px] text-[var(--ant-color-text-secondary)]">
-                该标签组下还没有标签，添加一个开始使用
-              </span>
-            }
-          >
-            {group.id && (
-              <Button
-                type="primary"
-                autoInsertSpace={false}
-                icon={<PlusOutlined aria-hidden="true" />}
-                onClick={() => {
-                  if (group.id) onAddTag(group.id);
-                }}
-              >
-                添加第一个标签
-              </Button>
+    <section className="min-w-0 flex-1">
+      <Card
+        size="small"
+        title={
+          <TagGroupHeader
+            group={displayGroup}
+            keyword={keyword}
+            toggleLoading={groupUpdate?.pending?.field === "enabled"}
+            blocked={groupUpdate?.blocked === true}
+            onToggleGroup={onToggleGroup}
+          />
+        }
+        extra={
+          <TagGroupActions
+            group={displayGroup}
+            blocked={groupUpdate?.blocked === true}
+            onAddTag={onAddTag}
+            onEditGroup={onEditGroup}
+            onDeleteGroup={onDeleteGroup}
+          />
+        }
+        styles={{ body: { padding: 0 } }}
+      >
+        {hasErrors && (
+          <div className="grid gap-2 border-b border-[var(--ant-color-border-secondary)] px-3 py-2.5">
+            {renderUpdateError(groupKey, groupTitle)}
+            {allTags.map((tag) => renderUpdateError(tag.id, tag.name ?? tag.code))}
+            {Boolean(tagReorderError) && (
+              <ProblemNotice error={tagReorderError} onRetry={onReloadTagOrder} />
             )}
-          </Empty>
-        </div>
-      ) : (
-        <ol
-          ref={listRef}
-          aria-label={`${groupTitle}标签列表`}
-          className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0"
-        >
-          {displayedTags.map((tag, index) => (
-            <TagRow
-              key={tag.id ?? tag.code}
-              tag={tag}
-              index={index}
-              totalCount={displayedTags.length}
-              groupId={group.id}
-              keyword={keyword}
-              updates={updates}
-              reorderDisabled={reorderDisabled}
-              reorderDisabledReason={reorderDisabledReason}
-              isDragging={draggingIndex === index}
-              isDropTarget={
-                overIndex === index && draggingIndex !== null && draggingIndex !== index
-              }
-              onDragStart={handleDragStart}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-              onDragEnd={handleDragEnd}
-              onMove={moveTag}
-              onToggle={(target, field, checked) => {
-                if (group.id) onToggleTag(group.id, target, field, checked);
-              }}
-              onEdit={(target) => {
-                if (group.id) onEditTag(group.id, target);
-              }}
-              onDelete={onDeleteTag}
-            />
-          ))}
-        </ol>
-      )}
+          </div>
+        )}
 
-      {group.id && !keyword && <TagQuickAdd groupId={group.id} onCreated={onRefresh} />}
+        {keyword && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-quaternary)] px-3 py-1.5 text-xs text-[var(--ant-color-text-secondary)]">
+            <span>
+              {filteredByTags
+                ? `当前搜索「${keyword}」：显示 ${displayedTags.length} / ${tagCount} 个匹配标签`
+                : `当前搜索「${keyword}」命中分组本身，展示全部 ${tagCount} 个标签`}
+            </span>
+            <Button
+              className="touch-target"
+              type="link"
+              size="small"
+              autoInsertSpace={false}
+              onClick={onClearSearch}
+            >
+              清空搜索
+            </Button>
+          </div>
+        )}
+
+        {tagCount === 0 ? (
+          <div className="px-4 py-10">
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="该标签组下还没有标签，添加一个开始使用"
+            >
+              {group.id && (
+                <Button
+                  type="primary"
+                  size="small"
+                  className="touch-target"
+                  autoInsertSpace={false}
+                  icon={<PlusOutlined aria-hidden="true" />}
+                  onClick={() => {
+                    if (group.id) onAddTag(group.id);
+                  }}
+                >
+                  添加第一个标签
+                </Button>
+              )}
+            </Empty>
+          </div>
+        ) : (
+          <ol
+            ref={listRef}
+            aria-label={`${groupTitle}标签列表`}
+            className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0"
+          >
+            {displayedTags.map((tag, index) => (
+              <TagRow
+                key={tag.id ?? tag.code}
+                tag={tag}
+                index={index}
+                totalCount={displayedTags.length}
+                groupId={group.id}
+                keyword={keyword}
+                updates={updates}
+                reorderDisabled={reorderDisabled}
+                reorderDisabledReason={reorderDisabledReason}
+                isDragging={draggingIndex === index}
+                isDropTarget={
+                  overIndex === index && draggingIndex !== null && draggingIndex !== index
+                }
+                onDragStart={handleDragStart}
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+                onDragEnd={handleDragEnd}
+                onMove={moveTag}
+                onToggle={(target, field, checked) => {
+                  if (group.id) onToggleTag(group.id, target, field, checked);
+                }}
+                onEdit={(target) => {
+                  if (group.id) onEditTag(group.id, target);
+                }}
+                onDelete={onDeleteTag}
+              />
+            ))}
+          </ol>
+        )}
+
+        {group.id && !keyword && <TagQuickAdd groupId={group.id} onCreated={onRefresh} />}
+      </Card>
     </section>
   );
 }

@@ -31,12 +31,21 @@
   .cm-editor.cm-focused .cm-selectionBackground {
     background-color: var(--ant-color-primary-bg-hover);
   }
+}
 
+@layer utilities {
+  /* 手机 Safari 聚焦小字号输入框时会放大页面，此规则须在 Ant Design 组件样式之后生效。 */
   @media (width < 48rem) {
-    input,
-    textarea {
+    :where(input, textarea) {
       font-size: 1rem;
     }
+  }
+}
+
+@utility touch-target {
+  @media (pointer: coarse) {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

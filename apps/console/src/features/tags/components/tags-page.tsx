@@ -117,17 +117,14 @@ export function TagsPage(): ReactElement {
       ) : groups.error ? (
         <ProblemNotice error={groups.error} onRetry={() => void groups.refetch()} />
       ) : allGroups.length === 0 ? (
-        <Card className="rounded-xl!">
+        <Card size="small">
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={
-              <span className="text-[15px] text-[var(--ant-color-text-secondary)]">
-                尚无标签组，先创建一个分组用于组织档案与专区筛选字典
-              </span>
-            }
+            description="尚无标签组，先创建一个分组用于组织档案与专区筛选字典"
           >
             <Button
               type="primary"
+              className="touch-target"
               autoInsertSpace={false}
               icon={<PlusOutlined aria-hidden="true" />}
               onClick={() => setEdit({ kind: "group" })}
@@ -137,22 +134,20 @@ export function TagsPage(): ReactElement {
           </Empty>
         </Card>
       ) : !activeItem ? (
-        <Card className="rounded-xl!">
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={
-              <span className="text-[15px] text-[var(--ant-color-text-secondary)]">
-                没有匹配的标签组或标签
-              </span>
-            }
-          >
-            <Button autoInsertSpace={false} onClick={() => void changeKeyword("")}>
+        <Card size="small">
+          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="没有匹配的标签组或标签">
+            <Button
+              className="touch-target"
+              size="small"
+              autoInsertSpace={false}
+              onClick={() => void changeKeyword("")}
+            >
               清空搜索
             </Button>
           </Empty>
         </Card>
       ) : (
-        <div className={compact ? "grid gap-4" : "flex items-start gap-4"}>
+        <div className={compact ? "grid grid-cols-1 gap-4" : "flex items-start gap-4"}>
           {compact ? (
             <TagGroupMobileSelect
               items={visibleGroups}

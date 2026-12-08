@@ -62,7 +62,7 @@ export function DeleteBlockedModal({
         </div>
       }
     >
-      <Typography.Paragraph className="mt-2! mb-0! text-[15px]! leading-relaxed!">
+      <Typography.Paragraph className="mt-2! mb-0!">
         {description}
         {canDisable && "停用后会从公开筛选中隐藏，已有引用会保留。"}
       </Typography.Paragraph>

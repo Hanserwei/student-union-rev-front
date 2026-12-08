@@ -20,7 +20,7 @@ export function SelectControl({
       layout="vertical"
       label={label}
       htmlFor={id}
-      className="mb-0! min-w-0"
+      className="mb-0! min-w-[min(8rem,100%)]"
       validateStatus={issue ? "error" : ""}
       {...(issue ? { help: <span id={`${id}-error`}>{issue}</span> } : {})}
     >

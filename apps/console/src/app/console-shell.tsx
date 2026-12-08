@@ -100,6 +100,7 @@ export function ConsoleShell({
       {!narrow && (
         <ConsoleSidebar
           items={buildGroupedMenuItems({ groups, match, reviewCity })}
+          collapsedItems={buildGroupedMenuItems({ groups, match, reviewCity, collapsed: true })}
           selectedKeys={match.selectedKeys}
         />
       )}

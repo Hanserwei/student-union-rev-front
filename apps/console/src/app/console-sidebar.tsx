@@ -6,9 +6,11 @@ import type { ConsoleMenuItem } from "./console-nav-menu";
 
 export function ConsoleSidebar({
   items,
+  collapsedItems,
   selectedKeys,
 }: {
   items: ConsoleMenuItem[];
+  collapsedItems?: ConsoleMenuItem[];
   selectedKeys: string[];
 }): ReactElement {
   const { token } = antdTheme.useToken();
@@ -28,7 +30,11 @@ export function ConsoleSidebar({
     >
       <div className="flex h-full flex-col">
         <div
-          className="flex h-14 shrink-0 items-center gap-3 px-4"
+          className={
+            collapsed
+              ? "flex h-14 shrink-0 items-center justify-center"
+              : "flex h-14 shrink-0 items-center gap-3 px-4"
+          }
           style={{ borderBottom: `1px solid ${token.colorBorderSecondary}` }}
         >
           <span
@@ -48,11 +54,14 @@ export function ConsoleSidebar({
             </div>
           )}
         </div>
-        <nav aria-label="工作台" className="min-h-0 flex-1 overflow-y-auto py-2 scrollbar-thin">
+        <nav
+          aria-label="工作台"
+          className={`min-h-0 flex-1 overflow-y-auto py-2 ${collapsed ? "scrollbar-none" : "scrollbar-thin"}`}
+        >
           <Menu
             mode="inline"
             selectedKeys={selectedKeys}
-            items={items}
+            items={collapsed && collapsedItems ? collapsedItems : items}
             className="border-inline-end-0!"
           />
         </nav>

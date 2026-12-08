@@ -32,6 +32,7 @@ interface BuildMenuOptions {
   groups: readonly ConsoleNavGroup[];
   match: NavMatch;
   reviewCity: string | undefined;
+  collapsed?: boolean;
   onNavigate?: () => void;
 }
 
@@ -57,7 +58,7 @@ function renderNavLink(
 }
 
 export function buildGroupedMenuItems(options: BuildMenuOptions): ConsoleMenuItem[] {
-  return options.groups.flatMap<ConsoleMenuItem>((group) => {
+  return options.groups.flatMap<ConsoleMenuItem>((group, index) => {
     const children: ConsoleMenuItem[] = group.items.map((item) => {
       const Icon = item.icon;
       return {
@@ -66,6 +67,12 @@ export function buildGroupedMenuItems(options: BuildMenuOptions): ConsoleMenuIte
         label: renderNavLink(item, options),
       };
     });
+    if (options.collapsed) {
+      // 侧栏收起时改用细分割线区分业务分组，避免中文分组名被截断为“运...”等残缺文字。
+      return index > 0 && group.title
+        ? [{ type: "divider", key: `divider-${group.title}` }, ...children]
+        : children;
+    }
     if (!group.title) return children;
     return [{ type: "group", key: group.title, label: group.title, children }];
   });

@@ -86,7 +86,7 @@ export function TagQuickAdd({ groupId, onCreated }: TagQuickAddProps): ReactElem
 
   if (!active) {
     return (
-      <div className="border-t border-[var(--ant-color-border-secondary)] p-3">
+      <div className="border-t border-[var(--ant-color-border-secondary)] p-2.5">
         <Button
           type="dashed"
           block
@@ -96,7 +96,7 @@ export function TagQuickAdd({ groupId, onCreated }: TagQuickAddProps): ReactElem
             suffix.current = createShortCodeSuffix();
             setActive(true);
           }}
-          className="h-10! justify-start! rounded-lg! px-4! text-[15px]! text-[var(--ant-color-text-secondary)]!"
+          className="touch-target justify-start! text-[var(--ant-color-text-secondary)]!"
         >
           添加标签
         </Button>
@@ -107,7 +107,7 @@ export function TagQuickAdd({ groupId, onCreated }: TagQuickAddProps): ReactElem
   return (
     <form
       noValidate
-      className="grid gap-2 border-t border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-quaternary)] p-3"
+      className="grid gap-2 border-t border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-quaternary)] p-2.5"
       onSubmit={(event) => {
         event.preventDefault();
         if (!form.state.isSubmitting) void form.handleSubmit();
@@ -122,20 +122,32 @@ export function TagQuickAdd({ groupId, onCreated }: TagQuickAddProps): ReactElem
               const errorId = `${id}-${name}-error`;
               return (
                 <Form.Item
-                  className={isName ? "mb-0! min-w-48 flex-1" : "mb-0! w-48"}
+                  className={isName ? "mb-0! min-w-48 flex-1" : "mb-0! w-44"}
                   validateStatus={issue ? "error" : ""}
                   {...(issue ? { help: <span id={errorId}>{issue}</span> } : {})}
                 >
                   <Input
+                    className="touch-target"
                     ref={isName ? nameRef : codeRef}
-                    size="large"
                     value={field.state.value}
                     readOnly={busy}
                     aria-invalid={Boolean(issue)}
                     aria-describedby={issue ? errorId : undefined}
                     aria-label={isName ? "快速添加标签名称" : "快速添加标签编码"}
                     placeholder={isName ? "输入标签名称，回车快速添加（Esc 退出）" : "自动生成"}
-                    {...(isName ? {} : { prefix: "编码", className: "font-mono" })}
+                    {...(isName
+                      ? {}
+                      : {
+                          prefix: (
+                            <span className="font-sans text-[var(--ant-color-text-tertiary)]">
+                              编码
+                            </span>
+                          ),
+                          classNames: {
+                            prefix: "mr-2!",
+                            ...(field.state.value ? { input: "font-mono" } : {}),
+                          },
+                        })}
                     onBlur={field.handleBlur}
                     onChange={(event) => {
                       const value = event.target.value;
@@ -161,14 +173,14 @@ export function TagQuickAdd({ groupId, onCreated }: TagQuickAddProps): ReactElem
         <div className="flex shrink-0 items-center gap-2">
           <Button
             type="primary"
-            size="large"
+            className="touch-target"
             htmlType="submit"
             autoInsertSpace={false}
             loading={busy}
           >
             添加
           </Button>
-          <Button size="large" autoInsertSpace={false} disabled={busy} onClick={close}>
+          <Button className="touch-target" autoInsertSpace={false} disabled={busy} onClick={close}>
             取消
           </Button>
         </div>

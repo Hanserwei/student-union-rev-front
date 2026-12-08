@@ -58,11 +58,12 @@ export function TagRowMenu({
     <Dropdown menu={{ items: menuItems }} trigger={["click"]} placement="bottomRight">
       <Button
         type="text"
+        size="small"
         autoInsertSpace={false}
         aria-label={`${title}的更多操作`}
         disabled={blocked}
-        icon={<MoreOutlined className="text-[18px]" aria-hidden="true" />}
-        className="flex! h-9! w-9! shrink-0 items-center justify-center p-0! opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        icon={<MoreOutlined aria-hidden="true" />}
+        className="touch-target flex! h-8! w-8! shrink-0 items-center justify-center p-0! opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       />
     </Dropdown>
   );
