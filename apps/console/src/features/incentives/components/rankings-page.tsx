@@ -4,8 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Card, Form, Input, Space, Statistic, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
 import { type BatchOperationResult, BatchResultModal } from "../../../lib/batch";
+import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
 import { ConsoleDatePicker } from "../../../lib/date-picker";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { MemberLink } from "../../users";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
 import { previousUtcDay, type RankingSearch, rankingSearch } from "../schemas/search";
@@ -44,6 +46,14 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
           发言日榜
         </Typography.Title>
         <Space size="small" wrap>
+          <CsvExportButton
+            request={{
+              path: "/api/v1/admin/incentives/rankings/{statDate}/export",
+              pathParams: { statDate: search.statDate },
+              query: { q: search.q ?? null },
+              fallbackFilename: defaultCsvFilename(`rankings-${search.statDate}`),
+            }}
+          />
           <Button autoInsertSpace={false} onClick={() => setDialog("sample")}>
             补录 Telegram 发言采样
           </Button>

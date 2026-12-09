@@ -1,6 +1,8 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { Card, Tabs, Typography } from "antd";
 import type { ReactElement } from "react";
+import { CsvExportButton } from "../../../lib/csv-export-button";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { AccessTable } from "./access-table";
 import { JobsTable } from "./jobs-table";
 import { MediaFilters } from "./media-filters";
@@ -32,6 +34,26 @@ export function MediaPage(): ReactElement {
       <Tabs
         destroyOnHidden
         activeKey={tab}
+        tabBarExtraContent={
+          tab === "audit" ? (
+            <CsvExportButton
+              request={{
+                path: "/api/v1/admin/media/audit-logs/export",
+                query: {
+                  assetId: search.assetId ?? null,
+                  reportId: search.reportId ?? null,
+                  actorUserId: search.actorUserId ?? null,
+                  cityCode: search.cityCode ?? null,
+                  action: search.action ?? null,
+                  granted: search.granted ?? null,
+                  from: search.from ?? null,
+                  to: search.to ?? null,
+                },
+                fallbackFilename: defaultCsvFilename("media-audit-logs"),
+              }}
+            />
+          ) : undefined
+        }
         onChange={(next) =>
           void navigate({
             search: { ...search, tab: next === "audit" ? "audit" : "jobs", page: 0 },

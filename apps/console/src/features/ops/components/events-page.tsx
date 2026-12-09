@@ -3,12 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Card, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { type EventRecord, publicationOptions } from "../api/events";
 import { EventBatch } from "./event-batch";
 import { EventFilters } from "./event-filters";
 import { EventResubmit } from "./event-resubmit";
 import { EventStats } from "./event-stats";
+import { EventsBatchActions } from "./events-batch-actions";
 
 const route = getRouteApi("/admin/ops/events");
 
@@ -27,11 +29,32 @@ const eventStatusColor = (status: string | undefined): string => {
   }
 };
 
+function eventSelectionDisabledReason(row: EventRecord): string | undefined {
+  if (!row.id) return "缺少投递 ID，无法勾选";
+  switch (row.status) {
+    case "FAILED":
+    case "PUBLISHED":
+      return undefined;
+    case "PROCESSING":
+      return "监听器正在处理，无法批量重投";
+    case "RESUBMITTED":
+      return "已提交重投，无法重复重投";
+    default:
+      return "当前状态无法批量重投";
+  }
+}
+
 export function EventsPage(): ReactElement {
   const search = route.useSearch();
   const navigate = route.useNavigate();
   const query = useQuery(publicationOptions(search));
+  const rows = query.data?.items ?? [];
   const { page = 0, size = 20 } = search;
+  const selection = useTableSelection({
+    rows,
+    getRowKey: (row) => (eventSelectionDisabledReason(row) ? "" : (row.id ?? "")),
+    resetKey: JSON.stringify(search),
+  });
 
   return (
     <div className="grid min-w-0 gap-4 tabular-nums">
@@ -53,9 +76,18 @@ export function EventsPage(): ReactElement {
       <Typography.Title level={5} className="m-0!">
         未完成投递
       </Typography.Title>
+      <EventsBatchActions selection={selection} />
       <DataTable<EventRecord>
-        rows={query.data?.items ?? []}
+        rows={rows}
         rowKey={(r) => r.id ?? [r.publicationDate, r.eventType, r.listenerId].join("/")}
+        selection={{
+          selectedKeys: selection.selectedKeys,
+          onChange: selection.setSelectedKeys,
+          getCheckboxProps: (row) => {
+            const reason = eventSelectionDisabledReason(row);
+            return reason ? { disabled: true, title: reason } : {};
+          },
+        }}
         error={query.error}
         loading={query.isPending}
         onRetry={() => void query.refetch()}

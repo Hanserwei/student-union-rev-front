@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Typography } from "antd";
 import type { ReactElement } from "react";
+import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { StatusBadge } from "../../../lib/status-badge";
 import { referralListOptions } from "../api/queries";
 import { referralLabels, referralSearch } from "../schemas/search";
@@ -19,9 +21,23 @@ export function ReferralListPage(): ReactElement {
 
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <Typography.Title level={3} className="m-0!">
-        邀请台账
-      </Typography.Title>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Typography.Title level={3} className="m-0!">
+          邀请台账
+        </Typography.Title>
+        <CsvExportButton
+          request={{
+            path: "/api/v1/admin/referrals/export",
+            query: {
+              inviterUserId: search.inviterUserId ?? null,
+              inviteeUserId: search.inviteeUserId ?? null,
+              status: search.status ?? null,
+              q: search.q ?? null,
+            },
+            fallbackFilename: defaultCsvFilename("admin-referrals"),
+          }}
+        />
+      </header>
       <ReferralFilters
         key={JSON.stringify(search)}
         search={search}

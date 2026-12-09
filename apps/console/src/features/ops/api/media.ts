@@ -79,6 +79,21 @@ export async function retryJob(jobId: string, reason: string): Promise<void> {
     body: { reason },
   });
 }
+
+/**
+ * 批量重试勾选的失败私有凭证处理任务。
+ * 单次最多提交 100 项，后端按请求顺序返回每项提交结果（含部分失败时仍返回 200）。
+ */
+export async function batchRetryJobs(
+  jobIds: readonly string[],
+  reason: string,
+): Promise<S["BatchOperationResult"]> {
+  const { data } = await adminClient.fetch.POST("/api/v1/admin/media/jobs/batch-retry", {
+    body: { reason, jobIds: [...jobIds] },
+  });
+  if (!data) throw new Error("未收到批量重试回执，请刷新任务列表后核对。");
+  return data;
+}
 export async function purgeAssets(
   body: S["EvidencePurgeRequest"],
 ): Promise<S["EvidencePurgeResult"]> {

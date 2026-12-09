@@ -8,6 +8,7 @@ import {
   Table,
   type TableColumnsType,
   type TablePaginationConfig,
+  Tooltip,
 } from "antd";
 import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useId } from "react";
 import { catalogPageCount } from "./catalog-search";
@@ -19,8 +20,8 @@ export interface TableSelection<T> {
   selectedKeys: readonly string[];
   /** 选中项变化回调，始终返回字符串化的行键值。 */
   onChange: (keys: string[]) => void;
-  /** 可选的单行勾选框属性控制，用于禁用不满足前置条件的行。 */
-  getCheckboxProps?: (row: T) => { disabled?: boolean };
+  /** 可选的单行勾选框属性控制，用于禁用不满足前置条件的行并提供禁用原因提示。 */
+  getCheckboxProps?: (row: T) => { disabled?: boolean; title?: string };
   /** 单次批量操作允许勾选的最大条目数，默认 100（与后端单批上限对齐）。 */
   maxSelection?: number;
 }
@@ -166,9 +167,28 @@ export function DataTable<T extends object>({
         getCheckboxProps: (record) => {
           const key = String(rowKey(record));
           const custom = selection.getCheckboxProps?.(record);
-          const disabled =
-            Boolean(custom?.disabled) || (reachedMaxSelection && !selectedKeySet?.has(key));
-          return { disabled };
+          const capped = reachedMaxSelection && !selectedKeySet?.has(key);
+          const disabled = Boolean(custom?.disabled) || capped;
+          const title =
+            custom?.title ?? (capped ? `单次批量操作最多选择 ${maxSelection} 项` : undefined);
+          return {
+            disabled,
+            ...(disabled && title ? { title, "aria-label": title } : {}),
+          };
+        },
+        renderCell: (_checked, record, _index, originNode) => {
+          const key = String(rowKey(record));
+          const custom = selection.getCheckboxProps?.(record);
+          const capped = reachedMaxSelection && !selectedKeySet?.has(key);
+          const disabled = Boolean(custom?.disabled) || capped;
+          const title =
+            custom?.title ?? (capped ? `单次批量操作最多选择 ${maxSelection} 项` : undefined);
+          // 保持外层包裹节点结构稳定，避免达到上限切换禁用态时卸载重挂载复选框节点。
+          return (
+            <Tooltip title={disabled ? title : undefined}>
+              <span className="inline-flex">{originNode}</span>
+            </Tooltip>
+          );
         },
       }
     : undefined;

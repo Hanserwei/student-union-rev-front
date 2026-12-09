@@ -42,6 +42,21 @@ export async function resubmitEvent(publicationId: string, reason: string): Prom
     body: { reason },
   });
 }
+
+/**
+ * 批量精准重投勾选的未完成事件投递记录。
+ * 单次最多提交 100 项，后端按请求顺序返回每项提交结果（含冲突或失败项时仍返回 200）。
+ */
+export async function batchResubmitEvents(
+  publicationIds: readonly string[],
+  reason: string,
+): Promise<S["BatchOperationResult"]> {
+  const { data } = await adminClient.fetch.POST("/api/v1/admin/system/events/batch-resubmit", {
+    body: { reason, publicationIds: [...publicationIds] },
+  });
+  if (!data) throw new Error("未收到批量重投回执，请刷新列表后核对。");
+  return data;
+}
 export async function resubmitFailed(
   body: S["FailedResubmissionRequest"],
 ): Promise<S["FailedResubmissionResult"]> {

@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Typography } from "antd";
 import type { ReactElement } from "react";
+import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { MemberLink } from "../../users";
 import { qualificationOptions } from "../api/queries";
 import { qualificationSearch } from "../schemas/search";
@@ -18,9 +20,23 @@ export function QualificationsPage(): ReactElement {
 
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <Typography.Title level={3} className="m-0!">
-        中标资格台账
-      </Typography.Title>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Typography.Title level={3} className="m-0!">
+          中标资格台账
+        </Typography.Title>
+        <CsvExportButton
+          request={{
+            path: "/api/v1/admin/auctions/qualifications/export",
+            query: {
+              userId: search.userId ?? null,
+              auctionId: search.auctionId ?? null,
+              qualificationCode: search.qualificationCode ?? null,
+              q: search.q ?? null,
+            },
+            fallbackFilename: defaultCsvFilename("auction-qualifications"),
+          }}
+        />
+      </header>
       <QualificationFilters
         key={JSON.stringify(search)}
         search={search}

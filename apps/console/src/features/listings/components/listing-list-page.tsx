@@ -1,13 +1,15 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Button, Card, Col, Form, Input, Row, Skeleton, Statistic, Typography } from "antd";
+import { Button, Card, Col, Form, Input, Row, Skeleton, Space, Statistic, Typography } from "antd";
 import type { ReactElement } from "react";
 import { useTableSelection } from "../../../lib/batch";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { publishLabels } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
+import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { StatusBadge } from "../../../lib/status-badge";
 import { listingOptions, listingStatsOptions } from "../api/queries";
@@ -80,14 +82,30 @@ export function ListingListPage(): ReactElement {
         <Typography.Title level={3} className="m-0!">
           车库档案
         </Typography.Title>
-        <Button
-          type="primary"
-          autoInsertSpace={false}
-          icon={<PlusOutlined aria-hidden="true" />}
-          onClick={() => void navigate({ to: "/admin/listings/new", search: { cityCode } })}
-        >
-          新建档案
-        </Button>
+        <Space size="small" wrap>
+          <CsvExportButton
+            request={{
+              path: "/api/v1/admin/listings/export",
+              query: {
+                cityCode: cityCode || null,
+                districtId: districtId || null,
+                publishStatus: publishStatus || null,
+                complianceStatus: complianceStatus || null,
+                availabilityStatus: availabilityStatus || null,
+                q: q || null,
+              },
+              fallbackFilename: defaultCsvFilename("admin-listings"),
+            }}
+          />
+          <Button
+            type="primary"
+            autoInsertSpace={false}
+            icon={<PlusOutlined aria-hidden="true" />}
+            onClick={() => void navigate({ to: "/admin/listings/new", search: { cityCode } })}
+          >
+            新建档案
+          </Button>
+        </Space>
       </header>
       {stats.isPending ? (
         <Skeleton active paragraph={{ rows: 1 }} />

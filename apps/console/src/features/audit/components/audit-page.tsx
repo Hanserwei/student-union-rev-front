@@ -3,7 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Button, Card, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { TraceId } from "../../../lib/trace-id";
 import { type AuditRecord, auditLogOptions } from "../api/audit-logs";
 import { AuditDetail } from "./audit-detail";
@@ -30,9 +32,30 @@ export function AuditPage(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-4">
-      <Typography.Title level={3} className="m-0!" data-tour="audit-header">
-        操作审计日志
-      </Typography.Title>
+      <header
+        className="flex flex-wrap items-center justify-between gap-2"
+        data-tour="audit-header"
+      >
+        <Typography.Title level={3} className="m-0!">
+          操作审计日志
+        </Typography.Title>
+        <CsvExportButton
+          request={{
+            path: "/api/v1/admin/audit-logs/export",
+            query: {
+              actorUserId: search.actorUserId ?? null,
+              module: search.module ?? null,
+              action: search.action ?? null,
+              targetType: search.targetType ?? null,
+              targetId: search.targetId ?? null,
+              cityCode: search.cityCode ?? null,
+              from: search.from ?? null,
+              to: search.to ?? null,
+            },
+            fallbackFilename: defaultCsvFilename("admin-audit-logs"),
+          }}
+        />
+      </header>
       <Card size="small" data-tour="audit-filters">
         <AuditFilters
           key={JSON.stringify(search)}

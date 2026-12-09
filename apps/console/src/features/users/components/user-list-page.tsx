@@ -4,7 +4,9 @@ import { getRouteApi } from "@tanstack/react-router";
 import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import { useTableSelection } from "../../../lib/batch";
+import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
+import { defaultCsvFilename } from "../../../lib/export-csv";
 import { userListOptions } from "../api/queries";
 import { MAX_USER_BATCH } from "../schemas/batch";
 import { statusLabels, userSearch } from "../schemas/search";
@@ -29,9 +31,24 @@ export function UserListPage(): ReactElement {
 
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
-      <Typography.Title level={3} className="m-0!">
-        会员治理
-      </Typography.Title>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <Typography.Title level={3} className="m-0!">
+          会员治理
+        </Typography.Title>
+        <CsvExportButton
+          request={{
+            path: "/api/v1/admin/users/export",
+            query: {
+              q: search.q ?? null,
+              status: search.status ?? null,
+              role: search.role ?? null,
+              telegramBound: search.telegramBound ?? null,
+              reviewCityCode: search.reviewCityCode ?? null,
+            },
+            fallbackFilename: defaultCsvFilename("admin-users"),
+          }}
+        />
+      </header>
       <div className="grid min-w-0 gap-4" data-tour="users-overview">
         <UserStats />
         <UserFilters
