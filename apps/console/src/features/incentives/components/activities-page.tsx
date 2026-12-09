@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { App, Button, Card, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
 import { DataTable } from "../../../lib/data-table";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -15,12 +16,14 @@ import {
   deleteActivity,
   publishActivity,
 } from "../api/config";
+import { MAX_ACTIVITY_BATCH } from "../schemas/batch";
 import {
   type ActivitySearch,
   activityLabels,
   activitySearch,
   activityStatus,
 } from "../schemas/search";
+import { ActivityBatchActions } from "./activity-batch-actions";
 import { ActivityReorderDialog } from "./activity-reorder-dialog";
 import { ConfirmAction } from "./confirm-action";
 
@@ -43,6 +46,12 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
   const [selection, setSelection] = useState<Publication>();
   const [reordering, setReordering] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Activity>();
+  const rows = list.data?.items ?? [];
+  const tableSelection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.id ?? "",
+    resetKey: JSON.stringify(search),
+  });
 
   function select(row: Activity, action: Publication["action"]): void {
     if (row.id)
@@ -90,9 +99,16 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
           />
         </div>
       </Card>
+      <ActivityBatchActions selection={tableSelection} />
       <DataTable
-        rows={list.data?.items ?? []}
+        rows={rows}
         rowKey={(r) => r.id ?? r.title ?? r.sortOrder}
+        selection={{
+          selectedKeys: tableSelection.selectedKeys,
+          onChange: tableSelection.setSelectedKeys,
+          getCheckboxProps: (row) => ({ disabled: !row.id }),
+          maxSelection: MAX_ACTIVITY_BATCH,
+        }}
         error={list.error}
         loading={list.isPending}
         onRetry={() => void list.refetch()}

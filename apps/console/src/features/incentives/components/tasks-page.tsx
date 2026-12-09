@@ -2,6 +2,7 @@ import { OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Space, Tag, Tooltip, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { type BatchOperationResult, BatchResultModal, useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { toOrderItems } from "../../../lib/order-list";
 import { ReasonDialog } from "../../../lib/reason-dialog";
@@ -15,14 +16,23 @@ import {
   type Task,
   tasksOptions,
 } from "../api/config";
+import { MAX_TASK_BATCH } from "../schemas/batch";
 import { ConfirmAction } from "./confirm-action";
+import { TaskBatchActions } from "./task-batch-actions";
+import { TaskBatchProgressDialog } from "./task-batch-progress-dialog";
 import { TaskDetailDialog } from "./task-detail-dialog";
 import { TaskEditor } from "./task-editor";
 import { TaskProgressDialog } from "./task-progress-dialog";
 
 type Selection =
   | { kind: "new" }
-  | { kind: "edit" | "status" | "progress" | "delete"; id: string; task: Task };
+  | { kind: "edit" | "status" | "progress" | "batch-progress" | "delete"; id: string; task: Task };
+
+interface ProgressFeedback {
+  actionLabel: string;
+  result: BatchOperationResult;
+  labels: ReadonlyMap<string, string>;
+}
 
 export function TasksPage(): ReactElement {
   const list = useQuery(tasksOptions);
@@ -31,15 +41,23 @@ export function TasksPage(): ReactElement {
   const [selection, setSelection] = useState<Selection>();
   const [reordering, setReordering] = useState(false);
   const [receipt, setReceipt] = useState("");
-  const reorderableTasks = (list.data ?? []).filter((t): t is Task & { id: string } =>
-    Boolean(t.id),
-  );
+  const [progressFeedback, setProgressFeedback] = useState<ProgressFeedback | null>(null);
+  const rows = list.data ?? [];
+  const tableSelection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.id ?? "",
+    resetKey: "tasks",
+  });
+  const reorderableTasks = rows.filter((t): t is Task & { id: string } => Boolean(t.id));
   const close = () => setSelection(undefined);
   const refresh = async () => {
     await client.invalidateQueries({ queryKey: configKey });
     close();
   };
-  const select = (kind: "edit" | "status" | "progress" | "delete", task: Task) => {
+  const select = (
+    kind: "edit" | "status" | "progress" | "batch-progress" | "delete",
+    task: Task,
+  ) => {
     if (task.id) setSelection({ kind, id: task.id, task });
   };
 
@@ -82,9 +100,16 @@ export function TasksPage(): ReactElement {
         </Space>
       </header>
       {receipt && <Alert role="status" type="success" showIcon title={receipt} />}
+      <TaskBatchActions selection={tableSelection} />
       <DataTable
-        rows={list.data ?? []}
+        rows={rows}
         rowKey={(r) => r.id ?? r.code ?? r.sortOrder}
+        selection={{
+          selectedKeys: tableSelection.selectedKeys,
+          onChange: tableSelection.setSelectedKeys,
+          getCheckboxProps: (row) => ({ disabled: !row.id }),
+          maxSelection: MAX_TASK_BATCH,
+        }}
         loading={list.isPending}
         error={list.error}
         onRetry={() => void list.refetch()}
@@ -129,6 +154,7 @@ export function TasksPage(): ReactElement {
                   items={[
                     { label: "编辑", onClick: () => select("edit", r) },
                     { label: "同步进度", onClick: () => select("progress", r) },
+                    { label: "批量同步进度", onClick: () => select("batch-progress", r) },
                     {
                       label: r.enabled ? "停用" : "启用",
                       destructive: r.enabled,
@@ -193,6 +219,29 @@ export function TasksPage(): ReactElement {
           }}
         />
       )}
+      {selection?.kind === "batch-progress" && (
+        <TaskBatchProgressDialog
+          taskId={selection.id}
+          title={selection.task.title ?? selection.id}
+          targetValue={selection.task.targetValue}
+          onClose={close}
+          onCompleted={async (result, labels) => {
+            setProgressFeedback({
+              actionLabel: `批量同步「${selection.task.title ?? selection.id}」进度`,
+              result,
+              labels,
+            });
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+        />
+      )}
+      <BatchResultModal
+        actionLabel={progressFeedback?.actionLabel ?? ""}
+        result={progressFeedback?.result ?? null}
+        resolveLabel={(id) => progressFeedback?.labels.get(id) ?? id}
+        onClose={() => setProgressFeedback(null)}
+        onRefresh={() => void client.invalidateQueries({ queryKey: configKey })}
+      />
       {selection?.kind === "status" && (
         <ConfirmAction
           title={selection.task.enabled ? "停用任务" : "启用任务"}

@@ -3,12 +3,15 @@ import { formatUtc } from "@student-union/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Card, Form, Input, Space, Statistic, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { type BatchOperationResult, BatchResultModal } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { ConsoleDatePicker } from "../../../lib/date-picker";
 import { MemberLink } from "../../users";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
 import { previousUtcDay, type RankingSearch, rankingSearch } from "../schemas/search";
 import { ConfirmAction } from "./confirm-action";
+import { RankingBatchSettleDialog } from "./ranking-batch-settle-dialog";
+import { SpeechSampleBatchDialog } from "./speech-sample-batch-dialog";
 import { SpeechSampleDialog } from "./speech-sample-dialog";
 
 interface Props {
@@ -16,12 +19,19 @@ interface Props {
   onSearch: (next: RankingSearch) => void;
 }
 
+interface BatchFeedback {
+  actionLabel: string;
+  result: BatchOperationResult;
+  labels: ReadonlyMap<string, string>;
+}
+
 export function RankingsPage({ search, onSearch }: Props): ReactElement {
   const query = useQuery(rankingOptions(search));
   const client = useQueryClient();
-  const [dialog, setDialog] = useState<"sample" | "settle">();
+  const [dialog, setDialog] = useState<"sample" | "batch-sample" | "settle" | "batch-settle">();
   const [receipt, setReceipt] = useState<components["schemas"]["RankingSettlement"]>();
   const [sampledDay, setSampledDay] = useState("");
+  const [feedback, setFeedback] = useState<BatchFeedback | null>(null);
   // 日榜按 UTC 自然日结算，仅已结束的 UTC 统计日允许手动补结。
   const past = search.statDate < formatUtc(Date.now(), "yyyy-MM-dd");
   const close = () => setDialog(undefined);
@@ -33,9 +43,17 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
         <Typography.Title level={3} className="m-0!">
           发言日榜
         </Typography.Title>
-        <Button autoInsertSpace={false} onClick={() => setDialog("sample")}>
-          补录 Telegram 发言采样
-        </Button>
+        <Space size="small" wrap>
+          <Button autoInsertSpace={false} onClick={() => setDialog("sample")}>
+            补录 Telegram 发言采样
+          </Button>
+          <Button autoInsertSpace={false} onClick={() => setDialog("batch-sample")}>
+            批量补录采样
+          </Button>
+          <Button autoInsertSpace={false} onClick={() => setDialog("batch-settle")}>
+            批量补结历史日榜
+          </Button>
+        </Space>
       </header>
       <Card size="small">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -186,6 +204,33 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
           }}
         />
       )}
+      {dialog === "batch-sample" && (
+        <SpeechSampleBatchDialog
+          defaultStatDate={search.statDate}
+          onClose={close}
+          onCompleted={async (result, labels) => {
+            setFeedback({ actionLabel: "批量补录发言采样", result, labels });
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+        />
+      )}
+      {dialog === "batch-settle" && (
+        <RankingBatchSettleDialog
+          defaultStatDate={search.statDate}
+          onClose={close}
+          onCompleted={async (result, labels) => {
+            setFeedback({ actionLabel: "批量补结历史日榜", result, labels });
+            await client.invalidateQueries({ queryKey: configKey });
+          }}
+        />
+      )}
+      <BatchResultModal
+        actionLabel={feedback?.actionLabel ?? ""}
+        result={feedback?.result ?? null}
+        resolveLabel={(id) => feedback?.labels.get(id) ?? id}
+        onClose={() => setFeedback(null)}
+        onRefresh={() => void client.invalidateQueries({ queryKey: configKey })}
+      />
     </section>
   );
 }

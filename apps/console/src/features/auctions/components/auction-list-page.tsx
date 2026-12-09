@@ -5,14 +5,17 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { App, Button, Tag, Tooltip, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
 import { StatusBadge } from "../../../lib/status-badge";
+import { MAX_AUCTION_BATCH } from "../api/batch";
 import { auctionDeleteBlockReason, deleteAuction } from "../api/mutations";
 import { auctionKey, auctionsOptions } from "../api/queries";
 import { useAuctionClock } from "../hooks/use-auction-clock";
 import { auctionSearch, statusLabels } from "../schemas/search";
+import { AuctionBatchActions } from "./auction-batch-actions";
 import { AuctionFilters } from "./auction-filters";
 import { AuctionStats } from "./auction-stats";
 
@@ -27,6 +30,11 @@ export function AuctionListPage(): ReactElement {
   const [deleteTarget, setDeleteTarget] = useState<AuctionRow>();
   const list = useQuery(auctionsOptions(search));
   const rows = list.data?.items ?? [];
+  const selection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.auctionId ?? "",
+    resetKey: JSON.stringify(search),
+  });
   const now = useAuctionClock(
     rows.map((r) => r.effectiveEndsAt),
     list.data?.serverOffset ?? 0,
@@ -56,9 +64,16 @@ export function AuctionListPage(): ReactElement {
         search={search}
         onChange={(next) => void navigate({ search: next })}
       />
+      <AuctionBatchActions selection={selection} />
       <DataTable
         rows={rows}
         rowKey={(r) => r.auctionId ?? r.title ?? ""}
+        selection={{
+          selectedKeys: selection.selectedKeys,
+          onChange: selection.setSelectedKeys,
+          getCheckboxProps: (row) => ({ disabled: !row.auctionId }),
+          maxSelection: MAX_AUCTION_BATCH,
+        }}
         loading={list.isPending}
         error={list.error}
         onRetry={() => void list.refetch()}

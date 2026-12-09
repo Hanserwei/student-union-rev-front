@@ -3,10 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { Tag, Typography } from "antd";
 import type { ReactElement } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { userListOptions } from "../api/queries";
+import { MAX_USER_BATCH } from "../schemas/batch";
 import { statusLabels, userSearch } from "../schemas/search";
 import { MemberLink } from "./member-link";
+import { UserBatchActions } from "./user-batch-actions";
 import { UserFilters } from "./user-filters";
 import { UserStats } from "./user-stats";
 
@@ -15,7 +18,14 @@ const route = getRouteApi("/admin/users/");
 export function UserListPage(): ReactElement {
   const search = route.useSearch();
   const navigate = route.useNavigate();
+  const { session } = route.useRouteContext();
   const list = useQuery(userListOptions(search));
+  const rows = list.data?.items ?? [];
+  const selection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.userId ?? "",
+    resetKey: JSON.stringify(search),
+  });
 
   return (
     <section className="grid min-w-0 gap-4 tabular-nums">
@@ -30,9 +40,16 @@ export function UserListPage(): ReactElement {
           onChange={(next) => void navigate({ search: next })}
         />
       </div>
+      <UserBatchActions selection={selection} currentUserId={session.userId} />
       <DataTable
-        rows={list.data?.items ?? []}
+        rows={rows}
         rowKey={(r) => r.userId ?? r.username ?? ""}
+        selection={{
+          selectedKeys: selection.selectedKeys,
+          onChange: selection.setSelectedKeys,
+          getCheckboxProps: (row) => ({ disabled: !row.userId }),
+          maxSelection: MAX_USER_BATCH,
+        }}
         loading={list.isPending}
         error={list.error}
         onRetry={() => void list.refetch()}
