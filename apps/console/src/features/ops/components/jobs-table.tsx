@@ -47,7 +47,7 @@ export function JobsTable(): ReactElement {
 
   return (
     <div className="grid min-w-0 gap-3">
-      <JobsBatchActions selection={selection} />
+      <JobsBatchActions key={selection.resetKey} selection={selection} />
       <DataTable<MediaJob>
         rows={rows}
         rowKey={(r) => r.jobId ?? [r.assetId, r.jobType].join("/")}

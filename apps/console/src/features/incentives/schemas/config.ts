@@ -35,7 +35,7 @@ export const taskSchema = z.object({
 });
 export type TaskForm = z.input<typeof taskSchema>;
 export const progressSchema = z.object({
-  userId: z.uuid("请输入有效的会员 UUID"),
+  userId: z.guid("请输入有效的会员 UUID"),
   observed: count,
 });
 export const thresholdHint = "四级信誉门槛严格递增且一级门槛固定为 0";

@@ -1,9 +1,8 @@
-import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
+import { LoadingOutlined } from "@ant-design/icons";
 import {
   Alert,
   Button,
   Form,
-  Input,
   Modal,
   Space,
   Table,
@@ -11,7 +10,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { type ChangeEvent, type ReactElement, useId, useRef, useState } from "react";
+import { type ReactElement, useId, useState } from "react";
 import type { BatchOperationResult } from "../../../lib/batch";
 import { ConsoleDatePicker } from "../../../lib/date-picker";
 import { ProblemNotice } from "../../../lib/problem-notice";
@@ -22,6 +21,7 @@ import {
   type ParsedSpeechSampleRow,
   parseSpeechSampleLines,
 } from "../schemas/batch";
+import { type BatchImportDraft, BatchImportField } from "./batch-import-field";
 
 /** 批量补录 Telegram 发言采样弹窗入参。 */
 export interface SpeechSampleBatchDialogProps {
@@ -104,38 +104,21 @@ export function SpeechSampleBatchDialog({
 }: SpeechSampleBatchDialogProps): ReactElement {
   const dateId = useId();
   const sampledAtId = useId();
-  const textareaId = useId();
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [statDate, setStatDate] = useState(defaultStatDate);
   const [sampledAt, setSampledAt] = useState(() => utcValue(new Date().toISOString()));
-  const [raw, setRaw] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [fileError, setFileError] = useState("");
+  const [draft, setDraft] = useState<BatchImportDraft>({ text: "", status: "ready" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 
-  const parsed = parseSpeechSampleLines(raw, { statDate, sampledAt });
+  const parsed = parseSpeechSampleLines(draft.text, { statDate, sampledAt });
   const canSubmit =
     !busy &&
+    draft.status === "ready" &&
     parsed.validCount > 0 &&
     parsed.invalidCount === 0 &&
     parsed.duplicateCount === 0 &&
     !parsed.limitError;
-
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    setFileError("");
-    try {
-      const content = await file.text();
-      setRaw(content);
-      setFileName(file.name);
-    } catch {
-      setFileError("读取 CSV 文件失败，请检查文件编码后重试。");
-    }
-  }
 
   async function handleSubmit(): Promise<void> {
     if (!canSubmit) return;
@@ -203,52 +186,17 @@ export function SpeechSampleBatchDialog({
             />
           </Form.Item>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Typography.Text type="secondary" className="text-xs">
-            每行填写 <code>telegramUserId,messageCount</code>，也可追加{" "}
-            <code>,statDate,sampledAt</code> 覆写默认值（最多 {MAX_SPEECH_SAMPLE_BATCH} 条）。
-          </Typography.Text>
-          <Space size="small">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,.txt,text/csv,text/plain"
-              aria-label="导入发言采样 CSV 文件"
-              className="hidden"
-              onChange={(event) => void handleFileChange(event)}
-            />
-            <Button
-              size="small"
-              autoInsertSpace={false}
-              disabled={busy}
-              icon={<UploadOutlined aria-hidden="true" />}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              导入 CSV 文件
-            </Button>
-          </Space>
-        </div>
-        {fileName && (
-          <Typography.Text type="secondary" className="text-xs">
-            已载入文件：{fileName}
-          </Typography.Text>
-        )}
-        {fileError && <Alert type="error" showIcon title={fileError} />}
-        <Form.Item
-          layout="vertical"
+        <BatchImportField
           label={`批量采样数据（共 ${parsed.rows.length} / ${MAX_SPEECH_SAMPLE_BATCH} 条）`}
-          htmlFor={textareaId}
-          className="mb-0!"
+          fileLabel="导入发言采样 CSV 文件"
+          placeholder={PLACEHOLDER}
+          disabled={busy}
+          draft={draft}
+          onChange={setDraft}
         >
-          <Input.TextArea
-            id={textareaId}
-            rows={6}
-            disabled={busy}
-            placeholder={PLACEHOLDER}
-            value={raw}
-            onChange={(event) => setRaw(event.target.value)}
-          />
-        </Form.Item>
+          每行填写 <code>telegramUserId,messageCount</code>，也可追加{" "}
+          <code>,statDate,sampledAt</code> 覆写默认值（最多 {MAX_SPEECH_SAMPLE_BATCH} 条）。
+        </BatchImportField>
         {parsed.rows.length > 0 && (
           <Space size="small" wrap>
             <Tag variant="filled" color="success" className="m-0!">
@@ -272,7 +220,7 @@ export function SpeechSampleBatchDialog({
             size="small"
             rowKey="lineNumber"
             columns={PREVIEW_COLUMNS}
-            dataSource={parsed.rows}
+            dataSource={parsed.rows.slice(0, MAX_SPEECH_SAMPLE_BATCH)}
             pagination={false}
             scroll={{ y: 200 }}
           />

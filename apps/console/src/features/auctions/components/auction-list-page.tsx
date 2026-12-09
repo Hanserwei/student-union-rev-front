@@ -64,7 +64,7 @@ export function AuctionListPage(): ReactElement {
         search={search}
         onChange={(next) => void navigate({ search: next })}
       />
-      <AuctionBatchActions selection={selection} />
+      <AuctionBatchActions key={selection.resetKey} selection={selection} />
       <DataTable
         rows={rows}
         rowKey={(r) => r.auctionId ?? r.title ?? ""}

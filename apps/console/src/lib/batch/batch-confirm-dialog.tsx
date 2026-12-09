@@ -1,4 +1,5 @@
 import { LoadingOutlined } from "@ant-design/icons";
+import { isConflictError } from "@student-union/api-client";
 import { Button, Modal, Typography } from "antd";
 import { type ReactElement, type ReactNode, useState } from "react";
 import { ProblemNotice } from "../problem-notice";
@@ -42,9 +43,11 @@ export function BatchConfirmDialog({
 }: BatchConfirmDialogProps): ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+  // 409 后确认框仍绑定旧版本，需返回列表刷新再选择目标。
+  const blocked = busy || confirmDisabled || isConflictError(error);
 
   async function handleConfirm(): Promise<void> {
-    if (busy || confirmDisabled) return;
+    if (blocked) return;
     setBusy(true);
     setError(undefined);
     try {
@@ -95,7 +98,7 @@ export function BatchConfirmDialog({
             danger={danger}
             autoInsertSpace={false}
             {...(busy ? { icon: <LoadingOutlined spin aria-hidden="true" /> } : {})}
-            disabled={busy || confirmDisabled}
+            disabled={blocked}
             onClick={() => void handleConfirm()}
           >
             {confirmText ?? `确认${title}`}

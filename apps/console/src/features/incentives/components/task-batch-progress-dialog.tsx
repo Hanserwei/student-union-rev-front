@@ -1,10 +1,8 @@
-import { LoadingOutlined, UploadOutlined } from "@ant-design/icons";
+import { LoadingOutlined } from "@ant-design/icons";
 import {
   Alert,
   Button,
   Descriptions,
-  Form,
-  Input,
   Modal,
   Space,
   Table,
@@ -12,7 +10,7 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { type ChangeEvent, type ReactElement, useId, useRef, useState } from "react";
+import { type ReactElement, useState } from "react";
 import type { BatchOperationResult } from "../../../lib/batch";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { batchSyncTaskProgress } from "../api/batch";
@@ -21,6 +19,7 @@ import {
   type ParsedTaskProgressRow,
   parseTaskProgressLines,
 } from "../schemas/batch";
+import { type BatchImportDraft, BatchImportField } from "./batch-import-field";
 
 /** 批量同步多会员任务进度弹窗入参。 */
 export interface TaskBatchProgressDialogProps {
@@ -97,35 +96,18 @@ export function TaskBatchProgressDialog({
   onClose,
   onCompleted,
 }: TaskBatchProgressDialogProps): ReactElement {
-  const inputId = useId();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [raw, setRaw] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [fileError, setFileError] = useState("");
+  const [draft, setDraft] = useState<BatchImportDraft>({ text: "", status: "ready" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 
-  const parsed = parseTaskProgressLines(raw);
+  const parsed = parseTaskProgressLines(draft.text);
   const canSubmit =
     !busy &&
+    draft.status === "ready" &&
     parsed.validCount > 0 &&
     parsed.invalidCount === 0 &&
     parsed.duplicateCount === 0 &&
     !parsed.limitError;
-
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>): Promise<void> {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    setFileError("");
-    try {
-      const content = await file.text();
-      setRaw(content);
-      setFileName(file.name);
-    } catch {
-      setFileError("读取 CSV 文件失败，请检查文件编码后重试。");
-    }
-  }
 
   async function handleSubmit(): Promise<void> {
     if (!canSubmit) return;
@@ -172,52 +154,17 @@ export function TaskBatchProgressDialog({
               : []),
           ]}
         />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Typography.Text type="secondary" className="text-xs">
-            每行填写 <code>会员UUID,累计观测值</code>（支持逗号、空格或 Tab 分隔，最多{" "}
-            {MAX_TASK_PROGRESS_BATCH} 行），或直接导入本地 <code>.csv</code> 文件。
-          </Typography.Text>
-          <Space size="small">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".csv,.txt,text/csv,text/plain"
-              aria-label="导入进度 CSV 文件"
-              className="hidden"
-              onChange={(event) => void handleFileChange(event)}
-            />
-            <Button
-              size="small"
-              autoInsertSpace={false}
-              disabled={busy}
-              icon={<UploadOutlined aria-hidden="true" />}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              导入 CSV 文件
-            </Button>
-          </Space>
-        </div>
-        {fileName && (
-          <Typography.Text type="secondary" className="text-xs">
-            已载入文件：{fileName}
-          </Typography.Text>
-        )}
-        {fileError && <Alert type="error" showIcon title={fileError} />}
-        <Form.Item
-          layout="vertical"
+        <BatchImportField
           label={`批量粘贴或编辑（共 ${parsed.rows.length} / ${MAX_TASK_PROGRESS_BATCH} 行）`}
-          htmlFor={inputId}
-          className="mb-0!"
+          fileLabel="导入进度 CSV 文件"
+          placeholder={PLACEHOLDER}
+          disabled={busy}
+          draft={draft}
+          onChange={setDraft}
         >
-          <Input.TextArea
-            id={inputId}
-            rows={6}
-            disabled={busy}
-            placeholder={PLACEHOLDER}
-            value={raw}
-            onChange={(event) => setRaw(event.target.value)}
-          />
-        </Form.Item>
+          每行填写 <code>会员UUID,累计观测值</code>（支持逗号、空格或 Tab 分隔，最多{" "}
+          {MAX_TASK_PROGRESS_BATCH} 行），或直接导入本地 <code>.csv</code> 文件。
+        </BatchImportField>
         {parsed.rows.length > 0 && (
           <Space size="small" wrap>
             <Tag variant="filled" color="success" className="m-0!">
@@ -241,7 +188,7 @@ export function TaskBatchProgressDialog({
             size="small"
             rowKey="lineNumber"
             columns={PREVIEW_COLUMNS}
-            dataSource={parsed.rows}
+            dataSource={parsed.rows.slice(0, MAX_TASK_PROGRESS_BATCH)}
             pagination={false}
             scroll={{ y: 200 }}
           />

@@ -2,6 +2,7 @@ import type { components } from "@student-union/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { Button, Checkbox, Col, Empty, Input, Row, Skeleton, Space, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { catalogPageCount } from "../../../lib/catalog-search";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { listingOptions } from "../../listings";
@@ -27,10 +28,6 @@ export function ManualSelection({
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [labels, setLabels] = useState<Record<string, string>>({});
-  const [candidateState, setCandidateState] = useState<{ key: string; ids: string[] }>({
-    key: "",
-    ids: [],
-  });
 
   const result = useQuery({
     ...listingOptions({ cityCode, q: search.trim() || null, page, size: 10 }),
@@ -38,7 +35,6 @@ export function ManualSelection({
   });
   const rows = result.data?.items ?? [];
   const pickedSet = new Set(value.map((item) => item.listingId));
-  const pageKey = `${cityCode}:${search}:${page}`;
 
   const candidates: CandidateItem[] = [];
   for (const row of rows) {
@@ -48,16 +44,13 @@ export function ManualSelection({
     candidates.push({ id, label, picked: pickedSet.has(id) });
   }
   const unpickedCandidates = candidates.filter((item) => !item.picked);
-  const unpickedIdSet = new Set(unpickedCandidates.map((item) => item.id));
-
-  // Why: 翻页或变更检索词时即时清空候选勾选，避免把上一页不可见档案误选入专区。
-  const rawChecked = candidateState.key === pageKey ? candidateState.ids : [];
-  const checkedCandidateIds = rawChecked.filter((id) => unpickedIdSet.has(id));
+  const { selectedKeys: checkedCandidateIds, setSelectedKeys: setCheckedCandidates } =
+    useTableSelection({
+      rows: unpickedCandidates,
+      getRowKey: (item) => item.id,
+      resetKey: JSON.stringify([cityCode, search, page]),
+    });
   const checkedCandidateSet = new Set(checkedCandidateIds);
-
-  function setCheckedCandidates(ids: string[]): void {
-    setCandidateState({ key: pageKey, ids });
-  }
 
   function toggleCandidate(id: string, checked: boolean): void {
     if (!checked) {

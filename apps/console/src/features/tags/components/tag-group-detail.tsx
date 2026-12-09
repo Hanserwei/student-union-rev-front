@@ -219,6 +219,7 @@ export function TagGroupDetail({
         )}
 
         <TagBatchActions
+          key={selection.resetKey}
           groupId={group.id}
           groupName={groupTitle}
           displayedTags={displayedTags}

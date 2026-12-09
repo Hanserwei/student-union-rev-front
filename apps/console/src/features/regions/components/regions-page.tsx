@@ -76,6 +76,7 @@ export function RegionsPage(): ReactElement {
                 onChange={(value) => void navigate({ search: value ? { cityCode: value } : {} })}
               />
               <CityBatchActions
+                key={citySelection.resetKey}
                 selection={citySelection}
                 activeDistrictCity={districtCity}
                 onCloseDistrictPanel={() =>

@@ -17,6 +17,10 @@ import { ReportBatchReject } from "./report-batch-reject";
 
 const route = getRouteApi("/review/reports");
 
+function canReject(row: components["schemas"]["ReviewQueueItem"]): boolean {
+  return Boolean(row.reportId && row.reviewStatus === "PENDING_REVIEW");
+}
+
 export function ReportQueuePage(): ReactElement {
   const city = useReviewCity();
   const search = route.useSearch();
@@ -25,7 +29,7 @@ export function ReportQueuePage(): ReactElement {
   const stats = useQuery(reportStats(city));
   const rows = queue.data?.items ?? [];
   const tableSelection = useTableSelection({
-    rows,
+    rows: rows.filter(canReject),
     getRowKey: (row) => row.reportId ?? "",
     resetKey: JSON.stringify([city, search]),
   });
@@ -142,7 +146,7 @@ export function ReportQueuePage(): ReactElement {
           </div>
         </Card>
       </div>
-      <ReportBatchReject city={city} selection={tableSelection} />
+      <ReportBatchReject key={tableSelection.resetKey} city={city} selection={tableSelection} />
       <DataTable
         columns={columns}
         rows={rows}
@@ -150,10 +154,7 @@ export function ReportQueuePage(): ReactElement {
         selection={{
           selectedKeys: tableSelection.selectedKeys,
           onChange: tableSelection.setSelectedKeys,
-          // Why: 仅待审核报告允许批量驳回，已通过或已驳回的报告禁用勾选。
-          getCheckboxProps: (row) => ({
-            disabled: !row.reportId || row.reviewStatus !== "PENDING_REVIEW",
-          }),
+          getCheckboxProps: (row) => ({ disabled: !canReject(row) }),
         }}
         loading={queue.isPending}
         error={queue.error}

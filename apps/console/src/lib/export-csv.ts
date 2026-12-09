@@ -1,4 +1,4 @@
-import { decodeProblem, type paths } from "@student-union/api-client";
+import type { paths } from "@student-union/api-client";
 import { formatUtc } from "@student-union/domain";
 import { adminClient } from "./clients";
 
@@ -42,12 +42,6 @@ export interface CsvExportResult {
   /** 导出文件的字节数。 */
   size: number;
 }
-
-const DISALLOWED_BLOB_MEDIA_TYPES = new Set([
-  "application/problem+json",
-  "application/json",
-  "text/html",
-]);
 
 /**
  * 生成带 UTC 日期后缀的默认导出文件名（如 `admin-audit-logs-2026-12-09.csv`）。
@@ -196,12 +190,7 @@ export async function exportAdminCsv(request: AdminCsvExportRequest): Promise<Cs
   const { data, response } = await fetchCsvResponse(request);
   const mediaType = response.headers.get("Content-Type")?.split(";")[0]?.trim().toLowerCase();
 
-  if (!(data instanceof Blob) || (mediaType && DISALLOWED_BLOB_MEDIA_TYPES.has(mediaType))) {
-    if (data instanceof Blob && mediaType === "application/problem+json") {
-      throw await decodeProblem(
-        new Response(data, { status: response.status, headers: response.headers }),
-      );
-    }
+  if (!(data instanceof Blob) || mediaType !== "text/csv") {
     throw new Error("服务器未返回可下载的 CSV 文件，请稍后重试。");
   }
 

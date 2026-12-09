@@ -41,7 +41,7 @@ export function ReportsAdminPage(): ReactElement {
 
   const rows = reports.data?.items ?? [];
   const tableSelection = useTableSelection({
-    rows,
+    rows: rows.filter(canPin),
     getRowKey: (row) => row.reportId ?? "",
     resetKey: JSON.stringify([cityCode, search.reviewStatus, search.complianceStatus, page, size]),
   });
@@ -88,7 +88,11 @@ export function ReportsAdminPage(): ReactElement {
             onChange={(next) => void navigate({ search: next })}
           />
           {pin.error && <ProblemNotice error={pin.error} onRetry={() => void refresh()} />}
-          <ReportBatchActions cityCode={cityCode} selection={tableSelection} />
+          <ReportBatchActions
+            key={tableSelection.resetKey}
+            cityCode={cityCode}
+            selection={tableSelection}
+          />
           <DataTable
             rows={rows}
             loading={reports.isPending}

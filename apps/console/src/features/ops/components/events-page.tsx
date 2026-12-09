@@ -76,7 +76,7 @@ export function EventsPage(): ReactElement {
       <Typography.Title level={5} className="m-0!">
         未完成投递
       </Typography.Title>
-      <EventsBatchActions selection={selection} />
+      <EventsBatchActions key={selection.resetKey} selection={selection} />
       <DataTable<EventRecord>
         rows={rows}
         rowKey={(r) => r.id ?? [r.publicationDate, r.eventType, r.listenerId].join("/")}

@@ -137,7 +137,7 @@ export function BatchResultModal({
           title={
             allFailed
               ? `全部 ${result.failedCount} 项执行失败，请根据原因处理后重试。`
-              : `部分操作成功：成功 ${result.succeededCount} 项，失败 ${result.failedCount} 项。列表中已保留失败项勾选。`
+              : `部分操作成功：成功 ${result.succeededCount} 项，失败 ${result.failedCount} 项。`
           }
         />
         <Row gutter={[12, 12]}>

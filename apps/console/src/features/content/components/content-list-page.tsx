@@ -81,7 +81,12 @@ export function ContentListPage({ kind, search, onSearch }: Props): ReactElement
         search={search}
         onSearch={onSearch}
       />
-      <ContentBatchActions kind={kind} cityCode={search.cityCode} selection={tableSelection} />
+      <ContentBatchActions
+        key={tableSelection.resetKey}
+        kind={kind}
+        cityCode={search.cityCode}
+        selection={tableSelection}
+      />
       <DataTable<ContentRow>
         rows={rows}
         rowKey={(r) => r.id ?? r.title}

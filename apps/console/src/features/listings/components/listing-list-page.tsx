@@ -210,7 +210,7 @@ export function ListingListPage(): ReactElement {
         </Row>
       </Card>
       {actions.notice}
-      <ListingBatchActions cityCode={cityCode} selection={selection} />
+      <ListingBatchActions key={selection.resetKey} cityCode={cityCode} selection={selection} />
       <DataTable
         rows={rows}
         rowKey={(r) => r.id ?? r.displayCode ?? ""}

@@ -21,6 +21,21 @@ beforeEach(async () => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+it("切换多文件再返回单文件时缩略图控件与待提交表单同步清空", async () => {
+  await renderRoute(route);
+  const input = await screen.findByLabelText(/实拍原件/);
+  const thumbnail = screen.getByLabelText<HTMLInputElement>(/缩略图（可选/);
+  const files = ["a.jpg", "b.jpg"].map((name) => new File(["1"], name, { type: "image/jpeg" }));
+  fireEvent.change(thumbnail, { target: { files: files.slice(0, 1) } });
+
+  fireEvent.change(input, { target: { files } });
+  fireEvent.change(input, { target: { files: files.slice(0, 1) } });
+
+  const current = screen.getByLabelText<HTMLInputElement>(/缩略图（可选/);
+  expect(current.disabled).toBe(false);
+  expect(current.files).toHaveLength(0);
+});
+
 it("会员实拍支持全选与批量删除，单次提交 expectedVersion 与 mediaIds 并在 409 冲突后刷新重试", async () => {
   let version = 3;
   let shots = [
@@ -61,7 +76,9 @@ it("会员实拍支持全选与批量删除，单次提交 expectedVersion 与 m
   fireEvent.click(dialog.getByRole("button", { name: "确认批量删除" }));
 
   // 首次提交触发 409 冲突，点击刷新最新数据并等待视图以新版本重挂载后重试
-  fireEvent.click(await dialog.findByRole("button", { name: "重新加载最新版本" }));
+  const reload = await dialog.findByRole("button", { name: "重新加载最新版本" });
+  expect(dialog.getByRole("button", { name: "确认批量删除" })).toHaveProperty("disabled", true);
+  fireEvent.click(reload);
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   await waitFor(() =>
     expect(screen.getByRole("checkbox", { name: "全选" })).toHaveProperty("checked", false),
@@ -187,4 +204,24 @@ it("多文件串行上传中途失败时应立即中断后续文件、展示已�
   expect(screen.getByText("third.jpg")).toBeDefined();
   expect(receivedFiles).toEqual(["first.jpg", "second.jpg"]);
   await waitFor(() => expect(detailReads).toBeGreaterThan(readsBeforeUpload));
+});
+
+it("多文件上传收到 503 时明细隐藏服务端诊断并提供追踪编号", async () => {
+  server.use(
+    http.post(shotPath, () =>
+      HttpResponse.json(
+        { code: "SERVICE_UNAVAILABLE", detail: "仅供排障的存储诊断", traceId: "trace-shot-503" },
+        { status: 503, headers: { "Content-Type": "application/problem+json" } },
+      ),
+    ),
+  );
+  await renderRoute(route);
+  const files = ["a.jpg", "b.jpg"].map((name) => new File(["1"], name, { type: "image/jpeg" }));
+  fireEvent.change(await screen.findByLabelText(/实拍原件/), { target: { files } });
+
+  fireEvent.click(screen.getByRole("button", { name: "上传会员实拍（2 个）" }));
+
+  expect(await screen.findByText("多文件上传中断：已完成 0 / 2 个")).toBeDefined();
+  expect(screen.queryByText(/仅供排障的存储诊断/)).toBeNull();
+  expect(screen.getByText("trace-shot-503")).toBeDefined();
 });

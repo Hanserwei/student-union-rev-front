@@ -2,6 +2,7 @@ import type { components } from "@student-union/api-client";
 import { formatUtc } from "@student-union/domain";
 import { z } from "zod";
 import { utcInput, utcIso } from "../../../lib/utc-input";
+import { progressSchema } from "./config";
 
 type Schema = components["schemas"];
 
@@ -19,7 +20,6 @@ export const MAX_RANKING_SETTLE_DAYS = 31;
 const MAX_INT32 = 2_147_483_647;
 const MS_PER_UTC_DAY = 86_400_000;
 
-const uuidSchema = z.uuid();
 const utcDateSchema = z.iso.date();
 const isoUtcDateTimeSchema = z.iso.datetime();
 
@@ -75,17 +75,21 @@ export interface ExpandedRankingDatesResult {
 }
 
 function splitBatchColumns(line: string): string[] {
-  if (/[,，\t]/.test(line)) {
-    return line.split(/[,，\t]+/).map((part) => part.trim());
-  }
-  return line
-    .trim()
-    .split(/\s+/)
-    .map((part) => part.trim());
+  // 逗号和 Tab 表格中的空单元格占据列位，只有空格分隔的手工输入可以折叠连续空白。
+  const parts = /[,，]/.test(line)
+    ? line.split(/[,，]/)
+    : line.includes("\t")
+      ? line.split("\t")
+      : line.trim().split(/\s+/);
+  return parts.map((part) =>
+    part
+      .trim()
+      .replace(/^"([^"]*)"$/, "$1")
+      .trim(),
+  );
 }
 
-function isTaskProgressHeader(line: string): boolean {
-  const parts = splitBatchColumns(line);
+function isTaskProgressHeader(parts: string[]): boolean {
   if (parts.length !== 2) return false;
   const first = (parts[0] ?? "").toLowerCase();
   const second = (parts[1] ?? "").toLowerCase();
@@ -99,8 +103,7 @@ function isTaskProgressHeader(line: string): boolean {
   return firstIsHeader && secondIsHeader;
 }
 
-function isSpeechSampleHeader(line: string): boolean {
-  const parts = splitBatchColumns(line);
+function isSpeechSampleHeader(parts: string[]): boolean {
   if (parts.length < 2 || parts.length > 4) return false;
   const first = (parts[0] ?? "").toLowerCase();
   return (
@@ -154,16 +157,17 @@ export function parseTaskProgressLines(raw: string): ParsedTaskProgressResult {
   let invalidCount = 0;
 
   for (let index = 0; index < lines.length; index += 1) {
-    const trimmed = (lines[index] ?? "").trim();
+    const line = lines[index] ?? "";
+    const trimmed = line.trim();
     if (!trimmed) continue;
 
-    if (!skippedHeader && rows.length === 0 && isTaskProgressHeader(trimmed)) {
+    const parts = splitBatchColumns(line);
+    if (!skippedHeader && rows.length === 0 && isTaskProgressHeader(parts)) {
       skippedHeader = true;
       continue;
     }
 
     const lineNumber = index + 1;
-    const parts = splitBatchColumns(trimmed);
     const rawUserId = parts[0] ?? "";
     const rawObserved = parts[1] ?? "";
 
@@ -180,7 +184,7 @@ export function parseTaskProgressLines(raw: string): ParsedTaskProgressResult {
       continue;
     }
 
-    const validUuid = uuidSchema.safeParse(rawUserId).success;
+    const validUuid = progressSchema.shape.userId.safeParse(rawUserId).success;
     const observedValue = parseNonNegativeInt32(rawObserved);
 
     if (!validUuid) {
@@ -231,7 +235,7 @@ export function parseTaskProgressLines(raw: string): ParsedTaskProgressResult {
       observedValue,
       status: "valid",
     });
-    validItems.push({ userId: rawUserId, observedValue });
+    validItems.push({ userId: normalizedId, observedValue });
   }
 
   const limitError =
@@ -268,16 +272,17 @@ export function parseSpeechSampleLines(
   let invalidCount = 0;
 
   for (let index = 0; index < lines.length; index += 1) {
-    const trimmed = (lines[index] ?? "").trim();
+    const line = lines[index] ?? "";
+    const trimmed = line.trim();
     if (!trimmed) continue;
 
-    if (!skippedHeader && rows.length === 0 && isSpeechSampleHeader(trimmed)) {
+    const parts = splitBatchColumns(line);
+    if (!skippedHeader && rows.length === 0 && isSpeechSampleHeader(parts)) {
       skippedHeader = true;
       continue;
     }
 
     const lineNumber = index + 1;
-    const parts = splitBatchColumns(trimmed);
     const telegramUserIdRaw = parts[0] ?? "";
     const messageCountRaw = parts[1] ?? "";
     const statDate = (parts[2] ?? "").trim() || defaults.statDate.trim();

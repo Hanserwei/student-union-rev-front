@@ -123,7 +123,7 @@ export function CollectionListPage(): ReactElement {
           }}
         />
       )}
-      <CollectionBatchActions cityCode={cityCode} selection={selection} />
+      <CollectionBatchActions key={selection.resetKey} cityCode={cityCode} selection={selection} />
       <DataTable
         rows={rows}
         rowKey={(r) => r.id ?? r.slug ?? ""}

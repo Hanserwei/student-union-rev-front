@@ -42,6 +42,20 @@ describe("parseContentDispositionFilename", () => {
 });
 
 describe("exportAdminCsv", () => {
+  it("收到 HTTP 200 的普通文本时提示导出失败并保留浏览器下载列表", async () => {
+    const { clickSpy } = stubBlobDownload();
+    server.use(http.get("*/api/v1/admin/users/export", () => HttpResponse.text("服务维护中")));
+
+    await expect(
+      exportAdminCsv({
+        path: "/api/v1/admin/users/export",
+        fallbackFilename: "users.csv",
+      }),
+    ).rejects.toThrow("服务器未返回可下载的 CSV 文件");
+
+    expect(clickSpy).not.toHaveBeenCalled();
+  });
+
   it("透传查询参数、解析服务端文件名并在触发下载后立即调用 URL.revokeObjectURL", async () => {
     const { createObjectURL, revokeObjectURL, clickedDownloads } = stubBlobDownload();
     let capturedUrl = "";

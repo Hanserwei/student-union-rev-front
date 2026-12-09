@@ -1,8 +1,8 @@
 import { UploadOutlined } from "@ant-design/icons";
-import { ApiProblemError, isConflictError } from "@student-union/api-client";
+import { isConflictError } from "@student-union/api-client";
 import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Col, Form, Row, Tag, Typography } from "antd";
+import { Alert, App, Button, Col, Form, Row } from "antd";
 import { type ReactElement, useState } from "react";
 import { z } from "zod";
 import { useEditorForm } from "../../../lib/forms/editor-form";
@@ -10,6 +10,7 @@ import { errorText } from "../../../lib/forms/field-errors";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { listingKey } from "../api/queries";
 import { imageAccept, mediaAccept, mediaError, uploadShot } from "../api/real-shots";
+import { MemberMediaUploadReport, type UploadQueueReport } from "./member-media-upload-report";
 
 type UploadValues = { files: File[]; thumbnail: File | null };
 
@@ -17,13 +18,6 @@ interface UploadProgress {
   current: number;
   total: number;
   fileName: string;
-}
-
-interface UploadQueueReport {
-  total: number;
-  succeeded: { name: string; version: number }[];
-  failed: { name: string; detail: string };
-  skipped: string[];
 }
 
 /** 会员实拍单文件/多文件串行上传表单入参。 */
@@ -39,7 +33,7 @@ export interface MemberMediaUploadProps {
 }
 
 function describeFailure(failure: unknown): string {
-  if (failure instanceof ApiProblemError) return failure.detail || failure.message;
+  // ApiProblemError.message 已处理 5xx 脱敏，追踪编号由 ProblemNotice 单独展示。
   if (failure instanceof Error) return failure.message;
   return "上传失败，请刷新后重试。";
 }
@@ -99,7 +93,7 @@ export function MemberMediaUpload({
       onLockedErrorChange(false);
 
       let currentVersion = initialVersion;
-      const succeeded: { name: string; version: number }[] = [];
+      const succeeded: string[] = [];
       const single = files.length === 1;
 
       try {
@@ -116,7 +110,7 @@ export function MemberMediaUpload({
               single ? thumbnail : null,
             );
             currentVersion = created.version;
-            succeeded.push({ name: file.name, version: created.version });
+            succeeded.push(file.name);
           } catch (failure) {
             setError(failure);
             if (!single) {
@@ -214,6 +208,7 @@ export function MemberMediaUpload({
                   >
                     <input
                       id="shot-thumbnail"
+                      key={multiMode ? "multiple" : "single"}
                       type="file"
                       disabled={locked || uploading || multiMode}
                       className="block w-full rounded-md border border-[var(--ant-color-border)] bg-[var(--ant-color-bg-container)] px-2.5 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-[var(--ant-color-fill-tertiary)] file:px-2.5 file:py-1 file:text-xs disabled:opacity-60"
@@ -246,48 +241,7 @@ export function MemberMediaUpload({
           description={`当前文件：${progress.fileName}`}
         />
       )}
-      {report && (
-        <Alert
-          type="warning"
-          showIcon
-          title={`多文件上传中断：已完成 ${report.succeeded.length} / ${report.total} 个`}
-          action={
-            <Button size="small" autoInsertSpace={false} onClick={onRefresh}>
-              刷新最新详情
-            </Button>
-          }
-          description={
-            <div className="grid gap-1.5 text-xs">
-              {report.succeeded.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1">
-                  <Tag variant="filled" color="success" className="m-0!">
-                    已完成
-                  </Tag>
-                  <Typography.Text>
-                    {report.succeeded.map((item) => item.name).join("、")}
-                  </Typography.Text>
-                </div>
-              )}
-              <div className="flex flex-wrap items-center gap-1">
-                <Tag variant="filled" color="error" className="m-0!">
-                  失败
-                </Tag>
-                <Typography.Text>
-                  {report.failed.name}（{report.failed.detail}）
-                </Typography.Text>
-              </div>
-              {report.skipped.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1">
-                  <Tag variant="filled" className="m-0!">
-                    未上传
-                  </Tag>
-                  <Typography.Text type="secondary">{report.skipped.join("、")}</Typography.Text>
-                </div>
-              )}
-            </div>
-          }
-        />
-      )}
+      {report && <MemberMediaUploadReport report={report} onRefresh={onRefresh} />}
       <ProblemNotice error={error} onRetry={onRefresh} />
     </div>
   );

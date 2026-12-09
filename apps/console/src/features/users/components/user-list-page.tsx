@@ -57,7 +57,11 @@ export function UserListPage(): ReactElement {
           onChange={(next) => void navigate({ search: next })}
         />
       </div>
-      <UserBatchActions selection={selection} currentUserId={session.userId} />
+      <UserBatchActions
+        key={selection.resetKey}
+        selection={selection}
+        currentUserId={session.userId}
+      />
       <DataTable
         rows={rows}
         rowKey={(r) => r.userId ?? r.username ?? ""}

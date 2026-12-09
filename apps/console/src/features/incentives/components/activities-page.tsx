@@ -99,7 +99,7 @@ export function ActivitiesPage({ search, onSearch }: Props): ReactElement {
           />
         </div>
       </Card>
-      <ActivityBatchActions selection={tableSelection} />
+      <ActivityBatchActions key={tableSelection.resetKey} selection={tableSelection} />
       <DataTable
         rows={rows}
         rowKey={(r) => r.id ?? r.title ?? r.sortOrder}

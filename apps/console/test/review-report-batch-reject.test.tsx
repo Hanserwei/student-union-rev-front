@@ -1,5 +1,5 @@
 import type { components } from "@student-union/api-client";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { expect, it } from "vitest";
 import { renderRoute } from "./render-route";
@@ -147,4 +147,38 @@ it("报告批量驳回遇到 403 无城市授权时应明确提示权限不足",
   fireEvent.click(dialog.getByRole("button", { name: "确认批量驳回报告" }));
 
   expect(await dialog.findByText("当前账号没有该城市的审核权限。")).toBeDefined();
+});
+
+it("队列刷新发现已选报告已获审批时自动移出批量驳回", async () => {
+  setupQueueHandlers([pendingItem]);
+  const router = await renderRoute("/review/reports?reviewCity=bj&reviewStatus=ALL");
+  const row = await screen.findByRole("row", { name: /待审核报告一/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  expect(screen.getByRole("button", { name: "批量驳回" })).toBeDefined();
+
+  setupQueueHandlers([{ ...pendingItem, reviewStatus: "APPROVED", version: 8 }]);
+  await act(() =>
+    router.options.context.queryClient.invalidateQueries({
+      queryKey: ["console", "review", "bj", "reports"],
+    }),
+  );
+
+  await waitFor(() => expect(within(row).getByRole("checkbox")).toHaveProperty("disabled", true));
+  expect(screen.queryByRole("button", { name: "批量驳回" })).toBeNull();
+});
+
+it("打开批量驳回弹窗后切换队列会关闭原队列的待确认操作", async () => {
+  setupQueueHandlers([pendingItem]);
+  const router = await renderRoute("/review/reports?reviewCity=bj");
+  const row = await screen.findByRole("row", { name: /待审核报告一/ });
+  fireEvent.click(within(row).getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "批量驳回" }));
+  expect(await screen.findByRole("dialog")).toBeDefined();
+
+  await act(() =>
+    router.navigate({ to: "/review/reports", search: { reviewCity: "bj", reviewStatus: "ALL" } }),
+  );
+
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(screen.queryByRole("button", { name: "批量驳回" })).toBeNull();
 });
