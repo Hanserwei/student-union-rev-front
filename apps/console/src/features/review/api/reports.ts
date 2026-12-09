@@ -1,3 +1,4 @@
+import type { components } from "@student-union/api-client";
 import { queryOptions } from "@tanstack/react-query";
 import type { ReportQueueSearch } from "../schemas/queue";
 import { reviewClient, reviewData } from "./review-client";
@@ -51,4 +52,22 @@ export function reportEvents(city: string, id: string) {
         }),
       ),
   });
+}
+
+/** 在当前工作城市下批量驳回待审核报告（通过 `reviewClient` 绑定 `X-City-Code` 请求头）。 */
+export async function batchRejectReports(
+  city: string,
+  rows: readonly components["schemas"]["ReviewQueueItem"][],
+  reason: string,
+): Promise<components["schemas"]["BatchOperationResult"]> {
+  const items: components["schemas"]["VersionedTargetUUID"][] = [];
+  for (const row of rows) {
+    if (row.reportId) items.push({ id: row.reportId, expectedVersion: row.version });
+  }
+  if (items.length === 0) throw new Error("未找到可驳回的报告编号，请刷新队列。");
+  return reviewData(
+    await reviewClient(city).fetch.POST("/api/v1/review/reports/batch-reject", {
+      body: { items, reason },
+    }),
+  );
 }

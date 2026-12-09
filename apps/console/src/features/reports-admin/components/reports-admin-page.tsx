@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Button, Card, Col, Row, Skeleton, Space, Statistic, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { StatusBadge } from "../../../lib/status-badge";
@@ -15,6 +16,7 @@ import {
   togglePin,
 } from "../api/admin-reports";
 import { complianceLabels } from "../schemas/reports-search";
+import { ReportBatchActions } from "./report-batch-actions";
 import { ReportFilters } from "./report-filters";
 
 const route = getRouteApi("/admin/reports");
@@ -35,6 +37,13 @@ export function ReportsAdminPage(): ReactElement {
         cache.invalidateQueries({ queryKey: ["console", "review", report.cityCode, "reports"] }),
       ]);
     },
+  });
+
+  const rows = reports.data?.items ?? [];
+  const tableSelection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.reportId ?? "",
+    resetKey: JSON.stringify([cityCode, search.reviewStatus, search.complianceStatus, page, size]),
   });
 
   async function refresh(): Promise<void> {
@@ -79,11 +88,17 @@ export function ReportsAdminPage(): ReactElement {
             onChange={(next) => void navigate({ search: next })}
           />
           {pin.error && <ProblemNotice error={pin.error} onRetry={() => void refresh()} />}
+          <ReportBatchActions cityCode={cityCode} selection={tableSelection} />
           <DataTable
-            rows={reports.data?.items ?? []}
+            rows={rows}
             loading={reports.isPending}
             error={reports.error}
             rowKey={(r) => r.reportId ?? r.displayCode ?? ""}
+            selection={{
+              selectedKeys: tableSelection.selectedKeys,
+              onChange: tableSelection.setSelectedKeys,
+              getCheckboxProps: (r) => ({ disabled: !canPin(r) }),
+            }}
             onRetry={() => void reports.refetch()}
             emptyText="当前筛选下没有报告。"
             onReset={() => void navigate({ search: {} })}

@@ -55,3 +55,25 @@ export async function togglePin(report: ReportRow): Promise<void> {
     body: { cityCode: report.cityCode, expectedVersion: report.version, pinned: !report.pinned },
   });
 }
+
+/** 批量置顶或取消置顶已通过且合规有效的报告。 */
+export async function batchPinReports(
+  rows: readonly ReportRow[],
+  pinned: boolean,
+  cityCode?: string,
+): Promise<components["schemas"]["BatchOperationResult"]> {
+  const items: components["schemas"]["VersionedTargetUUID"][] = [];
+  for (const row of rows) {
+    if (row.reportId) items.push({ id: row.reportId, expectedVersion: row.version });
+  }
+  if (items.length === 0) throw new Error("未找到可操作的报告编号，请刷新列表。");
+  const { data } = await adminClient.fetch.POST("/api/v1/admin/reports/batch-pin", {
+    body: {
+      cityCode: cityCode || null,
+      pinned,
+      items,
+    },
+  });
+  if (!data) throw new Error("未收到批量置顶结果，请刷新列表。");
+  return data;
+}

@@ -1,5 +1,7 @@
 import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 import {
+  type TableProps as AntTableProps,
+  App,
   Button,
   Empty,
   Skeleton,
@@ -10,6 +12,20 @@ import {
 import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useId } from "react";
 import { catalogPageCount } from "./catalog-search";
 import { ProblemNotice } from "./problem-notice";
+
+/** 表格批量勾选配置，封装 Ant Design v6 `Table` 的 `rowSelection`。 */
+export interface TableSelection<T> {
+  /** 当前已选中的行键值列表。 */
+  selectedKeys: readonly string[];
+  /** 选中项变化回调，始终返回字符串化的行键值。 */
+  onChange: (keys: string[]) => void;
+  /** 可选的单行勾选框属性控制，用于禁用不满足前置条件的行。 */
+  getCheckboxProps?: (row: T) => { disabled?: boolean };
+  /** 单次批量操作允许勾选的最大条目数，默认 100（与后端单批上限对齐）。 */
+  maxSelection?: number;
+}
+
+const DEFAULT_MAX_SELECTION = 100;
 
 export interface TableColumn<T> {
   /** 同名或空表头须显式指定稳定的列标识。 */
@@ -26,6 +42,8 @@ interface TableProps<T> {
   rowClassName?: (row: T) => string;
   /** 支持点击行内空白区域，键盘访问由同一行的详情链接或按钮提供。 */
   onRowClick?: (row: T) => void;
+  /** 可选的行多选配置，启用后渲染勾选列并限制最大选中数量。 */
+  selection?: TableSelection<T>;
   loading?: boolean;
   error?: unknown;
   onRetry: () => void;
@@ -46,6 +64,7 @@ export function DataTable<T extends object>({
   rowKey,
   rowClassName,
   onRowClick,
+  selection,
   loading,
   error,
   onRetry,
@@ -53,6 +72,7 @@ export function DataTable<T extends object>({
   onReset,
   pagination,
 }: TableProps<T>): ReactElement {
+  const { message } = App.useApp();
   // 为分页条数选择器显式提供唯一 id，避免 @rc-component/util 在测试环境下退化为重复的 "test-id"
   // 从而劫持后续 Modal / Drawer 的 aria-labelledby 解析。
   const sizeChangerId = useId();
@@ -127,6 +147,32 @@ export function DataTable<T extends object>({
         }
       : false;
 
+  const maxSelection = selection?.maxSelection ?? DEFAULT_MAX_SELECTION;
+  const selectedKeySet = selection ? new Set(selection.selectedKeys) : undefined;
+  const reachedMaxSelection = Boolean(selection && selection.selectedKeys.length >= maxSelection);
+
+  const rowSelection: AntTableProps<T>["rowSelection"] = selection
+    ? {
+        selectedRowKeys: [...selection.selectedKeys],
+        onChange: (keys) => {
+          const nextKeys = keys.map(String);
+          if (nextKeys.length > maxSelection) {
+            message.warning(`单次批量操作最多选择 ${maxSelection} 项，已截取前 ${maxSelection} 项`);
+            selection.onChange(nextKeys.slice(0, maxSelection));
+            return;
+          }
+          selection.onChange(nextKeys);
+        },
+        getCheckboxProps: (record) => {
+          const key = String(rowKey(record));
+          const custom = selection.getCheckboxProps?.(record);
+          const disabled =
+            Boolean(custom?.disabled) || (reachedMaxSelection && !selectedKeySet?.has(key));
+          return { disabled };
+        },
+      }
+    : undefined;
+
   return (
     /* CSS Grid 子项默认 min-width: auto，包裹 min-w-0 防止 Ant Design Table 的横向滚动宽度撑破整页容器。 */
     <div className="w-full min-w-0">
@@ -135,6 +181,7 @@ export function DataTable<T extends object>({
         columns={tableColumns}
         dataSource={rows}
         rowKey={(record) => String(rowKey(record))}
+        {...(rowSelection ? { rowSelection } : {})}
         {...(rowClassName ? { rowClassName } : {})}
         loading={Boolean(loading)}
         scroll={{ x: "max-content" }}
@@ -159,11 +206,13 @@ export function DataTable<T extends object>({
               onRow: (record) => ({
                 className: "cursor-pointer",
                 onClick: (event) => {
-                  // 行内链接、复制等按钮保留各自的行为，选中文本也不会误开详情。
+                  // 行内链接、按钮及勾选框区域保留各自的行为，选中文本也不会误开详情。
                   if (
                     event.target instanceof Element &&
                     event.currentTarget.contains(event.target) &&
-                    !event.target.closest("a, button, input, select, textarea, label") &&
+                    !event.target.closest(
+                      "a, button, input, select, textarea, label, .ant-table-selection-column, .ant-checkbox-wrapper",
+                    ) &&
                     !window.getSelection()?.toString()
                   ) {
                     onRowClick(record);

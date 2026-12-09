@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Card, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable, type TableColumn } from "../../../lib/data-table";
 import { StatusBadge } from "../../../lib/status-badge";
 import { reportQueue, reportStats } from "../api/reports";
@@ -12,6 +13,7 @@ import { useReviewCity } from "./city-context";
 import { FilterSelect } from "./queue-filters";
 import { QueueSearchInput } from "./queue-search-input";
 import { QueueStats } from "./queue-stats";
+import { ReportBatchReject } from "./report-batch-reject";
 
 const route = getRouteApi("/review/reports");
 
@@ -21,6 +23,12 @@ export function ReportQueuePage(): ReactElement {
   const navigate = route.useNavigate();
   const queue = useQuery(reportQueue(city, search));
   const stats = useQuery(reportStats(city));
+  const rows = queue.data?.items ?? [];
+  const tableSelection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.reportId ?? "",
+    resetKey: JSON.stringify([city, search]),
+  });
   const change = (patch: Partial<ReportQueueSearch>, replace = false) =>
     void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch }, replace });
 
@@ -134,10 +142,19 @@ export function ReportQueuePage(): ReactElement {
           </div>
         </Card>
       </div>
+      <ReportBatchReject city={city} selection={tableSelection} />
       <DataTable
         columns={columns}
-        rows={queue.data?.items ?? []}
+        rows={rows}
         rowKey={(row) => row.reportId ?? ""}
+        selection={{
+          selectedKeys: tableSelection.selectedKeys,
+          onChange: tableSelection.setSelectedKeys,
+          // Why: 仅待审核报告允许批量驳回，已通过或已驳回的报告禁用勾选。
+          getCheckboxProps: (row) => ({
+            disabled: !row.reportId || row.reviewStatus !== "PENDING_REVIEW",
+          }),
+        }}
         loading={queue.isPending}
         error={queue.error}
         onRetry={() => void queue.refetch()}
