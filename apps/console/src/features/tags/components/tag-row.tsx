@@ -1,5 +1,5 @@
 import { HolderOutlined, StarFilled, StarOutlined } from "@ant-design/icons";
-import { Button, Switch, Tooltip } from "antd";
+import { Button, Checkbox, Switch, Tooltip } from "antd";
 import { type DragEvent, type KeyboardEvent, type ReactElement, useId } from "react";
 import type { RowUpdates } from "../../../lib/use-row-updates";
 import type { TagFlag, Tag as TagItem, TagToggle } from "../api/tags";
@@ -18,6 +18,8 @@ interface TagRowProps {
   reorderDisabledReason?: string | undefined;
   isDragging: boolean;
   isDropTarget: boolean;
+  selected: boolean;
+  onSelectChange: (tagId: string, checked: boolean) => void;
   onDragStart: (event: DragEvent<HTMLLIElement>, index: number) => void;
   onDragOver: (event: DragEvent<HTMLLIElement>, index: number) => void;
   onDrop: (event: DragEvent<HTMLLIElement>, index: number) => void;
@@ -42,6 +44,8 @@ export function TagRow({
   reorderDisabledReason,
   isDragging,
   isDropTarget,
+  selected,
+  onSelectChange,
   onDragStart,
   onDragOver,
   onDrop,
@@ -136,6 +140,15 @@ export function TagRow({
       ) : (
         handleButton
       )}
+
+      <Checkbox
+        aria-label={`选择标签 ${title}`}
+        checked={selected}
+        disabled={!tag.id}
+        onChange={(event) => {
+          if (tag.id) onSelectChange(tag.id, event.target.checked);
+        }}
+      />
 
       <button
         type="button"

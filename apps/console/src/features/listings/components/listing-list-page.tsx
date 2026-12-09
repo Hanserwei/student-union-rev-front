@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Button, Card, Col, Form, Input, Row, Skeleton, Statistic, Typography } from "antd";
 import type { ReactElement } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { publishLabels } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
@@ -17,6 +18,7 @@ import {
   listingSearch,
 } from "../schemas/search";
 import { DistrictField } from "./district-field";
+import { ListingBatchActions } from "./listing-batch-actions";
 import { useListingListActions } from "./use-listing-list-actions";
 
 const route = getRouteApi("/admin/listings/");
@@ -51,6 +53,22 @@ export function ListingListPage(): ReactElement {
   );
   const stats = useQuery(listingStatsOptions(cityCode));
   const actions = useListingListActions(cityCode);
+  const rows = list.data?.items ?? [];
+  const resetKey = JSON.stringify([
+    q,
+    cityCode,
+    districtId,
+    publishStatus,
+    complianceStatus,
+    availabilityStatus,
+    page,
+    size,
+  ]);
+  const selection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.id ?? "",
+    resetKey,
+  });
   const reset = () => void navigate({ search: listingSearch.parse({}) });
 
   return (
@@ -174,9 +192,15 @@ export function ListingListPage(): ReactElement {
         </Row>
       </Card>
       {actions.notice}
+      <ListingBatchActions cityCode={cityCode} selection={selection} />
       <DataTable
-        rows={list.data?.items ?? []}
+        rows={rows}
         rowKey={(r) => r.id ?? r.displayCode ?? ""}
+        selection={{
+          selectedKeys: selection.selectedKeys,
+          onChange: selection.setSelectedKeys,
+          getCheckboxProps: (r) => ({ disabled: !r.id }),
+        }}
         loading={list.isPending}
         error={list.error}
         onRetry={() => void list.refetch()}

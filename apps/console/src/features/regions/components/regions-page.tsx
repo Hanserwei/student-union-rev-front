@@ -3,11 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
 import { App, Button, Card, Col, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { ReasonDialog } from "../../../lib/reason-dialog";
 import { RowActions } from "../../../lib/row-actions";
 import { useRowUpdates } from "../../../lib/use-row-updates";
 import { type City, changeCityStatus, cityOptions, deleteCity, regionsKey } from "../api/regions";
+import { CityBatchActions } from "./city-batch-actions";
 import { CityEditor } from "./city-editor";
 import { CityFilter } from "./city-filter";
 import { CityOrderAction } from "./city-order-action";
@@ -26,7 +28,13 @@ export function RegionsPage(): ReactElement {
   const [statusCity, setStatusCity] = useState<City>();
   const [deleteTarget, setDeleteTarget] = useState<City>();
   const districtUpdates = useRowUpdates<"enabled">();
-  const selected = cities.data?.find((c) => c.code === districtCity);
+  const cityRows = cities.data ?? [];
+  const citySelection = useTableSelection({
+    rows: cityRows,
+    getRowKey: (city) => city.code ?? "",
+    resetKey: cityCode ?? "",
+  });
+  const selected = cityRows.find((c) => c.code === districtCity);
   async function refresh(): Promise<void> {
     await cache.invalidateQueries({ queryKey: regionsKey });
   }
@@ -67,9 +75,25 @@ export function RegionsPage(): ReactElement {
                 cityCode={cityCode ?? ""}
                 onChange={(value) => void navigate({ search: value ? { cityCode: value } : {} })}
               />
+              <CityBatchActions
+                selection={citySelection}
+                activeDistrictCity={districtCity}
+                onCloseDistrictPanel={() =>
+                  void navigate({
+                    search: (old) => ({ ...old, districtCity: undefined }),
+                    replace: true,
+                  })
+                }
+                onRefresh={refresh}
+              />
               <DataTable
-                rows={cities.data ?? []}
+                rows={cityRows}
                 rowKey={(r) => r.code ?? r.siteDomain ?? ""}
+                selection={{
+                  selectedKeys: citySelection.selectedKeys,
+                  onChange: citySelection.setSelectedKeys,
+                  getCheckboxProps: (r) => ({ disabled: !r.code }),
+                }}
                 rowClassName={(c) =>
                   c.code && c.code === selected?.code
                     ? "bg-[var(--ant-color-primary-bg)] [&>td]:bg-[var(--ant-color-primary-bg)]!"

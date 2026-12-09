@@ -77,3 +77,25 @@ export async function deleteShot(
   if (!data) throw new Error("未收到删除回执，请刷新档案。");
   return data;
 }
+
+/** 批量删除已选会员实拍（单次提交档案版本与媒体 ID 列表，删除后已有核验结论将失效）。 */
+export async function batchDeleteShots(
+  listingId: string,
+  cityCode: string,
+  expectedVersion: number,
+  mediaIds: string[],
+): Promise<components["schemas"]["ListingChangeResult"]> {
+  const { data } = await adminClient.fetch.POST(
+    "/api/v1/admin/listings/{listingId}/real-shots/batch-delete",
+    {
+      params: { path: { listingId } },
+      body: {
+        cityCode: cityCode || null,
+        expectedVersion,
+        mediaIds,
+      },
+    },
+  );
+  if (!data) throw new Error("未收到批量删除回执，请刷新档案。");
+  return data;
+}

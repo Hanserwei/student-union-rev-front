@@ -1,10 +1,12 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Button, Card, Empty, Typography } from "antd";
+import { App, Button, Card, Empty, Typography } from "antd";
 import { type DragEvent, type ReactElement, useEffect, useRef, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { moveOrderItem, moveOrderItemDown, moveOrderItemUp } from "../../../lib/order-list";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import type { RowUpdates } from "../../../lib/use-row-updates";
 import type { TagFlag, TagGroup, Tag as TagItem, TagToggle } from "../api/tags";
+import { TagBatchActions } from "./tag-batch-actions";
 import type { FilteredTagGroup } from "./tag-filter";
 import { TagGroupActions } from "./tag-group-actions";
 import { TagGroupHeader } from "./tag-group-header";
@@ -50,8 +52,10 @@ export function TagGroupDetail({
   onDeleteTag,
   onRefresh,
 }: TagGroupDetailProps): ReactElement {
+  const { message } = App.useApp();
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [batchCreateOpen, setBatchCreateOpen] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
 
   const { group, groupMatched, matchedTags } = item;
@@ -59,6 +63,25 @@ export function TagGroupDetail({
   const tagCount = allTags.length;
   const filteredByTags = Boolean(keyword) && !groupMatched;
   const displayedTags = filteredByTags ? matchedTags : allTags;
+  const selection = useTableSelection({
+    rows: displayedTags,
+    getRowKey: (tag) => tag.id ?? "",
+    resetKey: `${group.id ?? ""}:${keyword}`,
+  });
+  const selectedKeySet = new Set(selection.selectedKeys);
+
+  function toggleTagSelection(tagId: string, checked: boolean): void {
+    if (!checked) {
+      selection.setSelectedKeys(selection.selectedKeys.filter((id) => id !== tagId));
+      return;
+    }
+    if (selectedKeySet.has(tagId)) return;
+    if (selection.selectedCount >= 100) {
+      message.warning("单次批量操作最多选择 100 项");
+      return;
+    }
+    selection.setSelectedKeys([...selection.selectedKeys, tagId]);
+  }
   const groupKey = group.id ? `group:${group.id}` : undefined;
   const groupUpdate = updates.get(groupKey);
   const groupTitle = group.name ?? group.code ?? "标签组";
@@ -159,6 +182,7 @@ export function TagGroupDetail({
             group={displayGroup}
             blocked={groupUpdate?.blocked === true}
             onAddTag={onAddTag}
+            onBatchAddTags={() => setBatchCreateOpen(true)}
             onEditGroup={onEditGroup}
             onDeleteGroup={onDeleteGroup}
           />
@@ -193,6 +217,16 @@ export function TagGroupDetail({
             </Button>
           </div>
         )}
+
+        <TagBatchActions
+          groupId={group.id}
+          groupName={groupTitle}
+          displayedTags={displayedTags}
+          selection={selection}
+          batchCreateOpen={batchCreateOpen}
+          onCloseBatchCreate={() => setBatchCreateOpen(false)}
+          onRefresh={onRefresh}
+        />
 
         {tagCount === 0 ? (
           <div className="px-4 py-10">
@@ -237,6 +271,8 @@ export function TagGroupDetail({
                 isDropTarget={
                   overIndex === index && draggingIndex !== null && draggingIndex !== index
                 }
+                selected={Boolean(tag.id && selectedKeySet.has(tag.id))}
+                onSelectChange={toggleTagSelection}
                 onDragStart={handleDragStart}
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}

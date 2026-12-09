@@ -2,6 +2,7 @@ import { CloseOutlined, OrderedListOutlined, PlusOutlined } from "@ant-design/ic
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Card, Space, Tag, Tooltip, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable } from "../../../lib/data-table";
 import { toOrderItems } from "../../../lib/order-list";
 import { ProblemNotice } from "../../../lib/problem-notice";
@@ -17,6 +18,7 @@ import {
   reorderDistricts,
   toggleDistrictStatus,
 } from "../api/regions";
+import { DistrictBatchActions } from "./district-batch-actions";
 import { DistrictEditor } from "./district-editor";
 
 export function DistrictPanel({
@@ -35,8 +37,15 @@ export function DistrictPanel({
   const { message } = App.useApp();
   const [edit, setEdit] = useState<District | "new">();
   const [reordering, setReordering] = useState(false);
+  const [batchCreateOpen, setBatchCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<District>();
-  const reorderableDistricts = (districts.data ?? []).filter((d): d is District & { id: string } =>
+  const districtRows = districts.data ?? [];
+  const districtSelection = useTableSelection({
+    rows: districtRows,
+    getRowKey: (district) => district.id ?? "",
+    resetKey: cityCode,
+  });
+  const reorderableDistricts = districtRows.filter((d): d is District & { id: string } =>
     Boolean(d.id),
   );
 
@@ -81,6 +90,9 @@ export function DistrictPanel({
               调整排序
             </Button>
           )}
+          <Button size="small" autoInsertSpace={false} onClick={() => setBatchCreateOpen(true)}>
+            批量新增
+          </Button>
           <Button
             size="small"
             autoInsertSpace={false}
@@ -119,9 +131,22 @@ export function DistrictPanel({
             </div>
           ) : null;
         })}
+        <DistrictBatchActions
+          cityCode={cityCode}
+          cityName={cityName}
+          selection={districtSelection}
+          batchCreateOpen={batchCreateOpen}
+          onCloseBatchCreate={() => setBatchCreateOpen(false)}
+          onRefresh={refresh}
+        />
         <DataTable
-          rows={districts.data ?? []}
+          rows={districtRows}
           rowKey={(r) => r.id ?? r.code ?? r.name ?? ""}
+          selection={{
+            selectedKeys: districtSelection.selectedKeys,
+            onChange: districtSelection.setSelectedKeys,
+            getCheckboxProps: (r) => ({ disabled: !r.id }),
+          }}
           loading={districts.isPending}
           error={districts.error}
           onRetry={() => void districts.refetch()}

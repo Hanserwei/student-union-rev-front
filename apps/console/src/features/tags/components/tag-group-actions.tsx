@@ -7,6 +7,7 @@ interface TagGroupActionsProps {
   group: TagGroup;
   blocked: boolean;
   onAddTag: (groupId: string) => void;
+  onBatchAddTags: () => void;
   onEditGroup: (group: TagGroup) => void;
   onDeleteGroup: (group: TagGroup) => void;
 }
@@ -15,6 +16,7 @@ export function TagGroupActions({
   group,
   blocked,
   onAddTag,
+  onBatchAddTags,
   onEditGroup,
   onDeleteGroup,
 }: TagGroupActionsProps): ReactElement {
@@ -39,6 +41,15 @@ export function TagGroupActions({
 
   return (
     <Space size="small">
+      <Button
+        size="small"
+        className="touch-target"
+        autoInsertSpace={false}
+        disabled={!group.id}
+        onClick={onBatchAddTags}
+      >
+        批量新增
+      </Button>
       <Button
         type="primary"
         size="small"

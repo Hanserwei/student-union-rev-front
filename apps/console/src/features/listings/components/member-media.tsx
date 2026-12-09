@@ -1,26 +1,16 @@
-import { DeleteOutlined, OrderedListOutlined, UploadOutlined } from "@ant-design/icons";
+import { DeleteOutlined, OrderedListOutlined } from "@ant-design/icons";
 import { isConflictError } from "@student-union/api-client";
-import { useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { Alert, App, Button, Card, Col, Empty, Form, Row, Space, Tag, Typography } from "antd";
+import { Alert, App, Button, Card, Checkbox, Empty, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
-import { z } from "zod";
-import { useEditorForm } from "../../../lib/forms/editor-form";
-import { errorText } from "../../../lib/forms/field-errors";
-import { useEditorSave } from "../../../lib/forms/use-editor-save";
+import { BatchConfirmDialog } from "../../../lib/batch";
 import { ProblemNotice } from "../../../lib/problem-notice";
-import {
-  deleteShot,
-  imageAccept,
-  mediaAccept,
-  mediaError,
-  reorderShots,
-  uploadShot,
-} from "../api/real-shots";
+import { batchDeleteShots, deleteShot, reorderShots } from "../api/real-shots";
 import type { OperationProps } from "./listing-operations";
 import { MemberMediaOrder } from "./member-media-order";
+import { MemberMediaUpload } from "./member-media-upload";
 
-type UploadValues = { file: File | null; thumbnail: File | null };
+const MAX_BATCH_DELETE = 50;
 
 export function MemberMedia({
   listingId,
@@ -33,15 +23,34 @@ export function MemberMedia({
   const [detail] = useState(latest);
   const { message } = App.useApp();
   const [reordering, setReordering] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadLockedError, setUploadLockedError] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmBatchDelete, setConfirmBatchDelete] = useState(false);
 
   const shots = detail.memberMedia ?? [];
   const identifiedShots = shots.filter((shot): shot is typeof shot & { id: string } =>
     Boolean(shot.id),
   );
+  const selectableIds = identifiedShots.map((shot) => shot.id);
+  const selectedSet = new Set(selectedIds);
+  const allSelected =
+    selectableIds.length > 0 &&
+    selectedIds.length === Math.min(selectableIds.length, MAX_BATCH_DELETE);
+  const indeterminate = selectedIds.length > 0 && !allSelected;
 
   const del = useMutation({
     mutationFn: async (id: string) =>
       await onChanged(await deleteShot(listingId, cityCode, detail.version, id)),
+  });
+  const batchDel = useMutation({
+    mutationFn: async (mediaIds: string[]) =>
+      await batchDeleteShots(listingId, cityCode, detail.version, mediaIds),
+    onSuccess: async (result, mediaIds) => {
+      message.success(`已删除 ${mediaIds.length} 条会员实拍`);
+      setSelectedIds([]);
+      await onChanged(result);
+    },
   });
   const reorder = useMutation({
     mutationFn: async (orderedMediaIds: string[]) =>
@@ -52,40 +61,45 @@ export function MemberMedia({
       await onChanged(result);
     },
   });
-  const { submit, error } = useEditorSave(async (v: UploadValues) => {
-    if (!v.file) throw new Error("请选择原件。");
-    await onChanged(await uploadShot(listingId, cityCode, detail.version, v.file, v.thumbnail));
-  });
-  const form = useEditorForm({
-    defaultValues: { file: null, thumbnail: null } as UploadValues,
-    validators: {
-      onSubmit: z.object({
-        file: z
-          .custom<File | null>()
-          .refine((f) => Boolean(f), "请选择原件")
-          .superRefine((f, ctx) => {
-            const issue = f && mediaError(f);
-            if (issue) ctx.addIssue({ code: "custom", message: issue });
-          }),
-        thumbnail: z.custom<File | null>().superRefine((f, ctx) => {
-          const issue = f && mediaError(f, true);
-          if (issue) ctx.addIssue({ code: "custom", message: issue });
-        }),
-      }),
-    },
-    onSubmit: submit,
-  });
 
-  const uploading = useStore(form.store, (state) => state.isSubmitting);
   const reorderConflict = isConflictError(reorder.error);
-  // 三种写操作共享档案版本；任一操作进行中或遇到版本冲突时，须等待写回或刷新详情。
+  // 写操作共享档案版本；任一操作进行中、遇到版本冲突或上传中断时，须等待写回或刷新详情。
   const locked =
     uploading ||
+    uploadLockedError ||
     del.isPending ||
+    batchDel.isPending ||
     reorder.isPending ||
     reorderConflict ||
     isConflictError(del.error) ||
-    isConflictError(error);
+    isConflictError(batchDel.error);
+
+  function toggleOne(id: string, checked: boolean): void {
+    setSelectedIds((prev) => {
+      if (!checked) return prev.filter((item) => item !== id);
+      if (prev.includes(id)) return prev;
+      if (prev.length >= MAX_BATCH_DELETE) {
+        message.warning(`单次批量删除最多选择 ${MAX_BATCH_DELETE} 条实拍`);
+        return prev;
+      }
+      return [...prev, id];
+    });
+  }
+
+  function toggleAll(checked: boolean): void {
+    if (!checked) {
+      setSelectedIds([]);
+      return;
+    }
+    if (selectableIds.length > MAX_BATCH_DELETE) {
+      message.warning(
+        `单次批量删除最多选择 ${MAX_BATCH_DELETE} 条实拍，已截取前 ${MAX_BATCH_DELETE} 条`,
+      );
+      setSelectedIds(selectableIds.slice(0, MAX_BATCH_DELETE));
+      return;
+    }
+    setSelectedIds(selectableIds);
+  }
 
   return (
     <Card
@@ -100,6 +114,7 @@ export function MemberMedia({
             disabled={locked}
             onClick={() => {
               reorder.reset();
+              setSelectedIds([]);
               setReordering(true);
             }}
           >
@@ -127,34 +142,88 @@ export function MemberMedia({
             onSave={(ids) => reorder.mutate(ids)}
           />
         ) : shots.length > 0 ? (
-          <ul className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0">
-            {shots.map((shot) => (
-              <li
-                className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-                key={shot.id}
-              >
-                <Space wrap size="small">
-                  <Tag variant="filled">{shot.mediaType === "VIDEO" ? "视频" : "图片"}</Tag>
-                  <Typography.Text className="tabular-nums">排序 {shot.sortOrder}</Typography.Text>
-                  <Tag variant="filled" color={shot.hasThumbnail ? "processing" : "default"}>
-                    {shot.hasThumbnail ? "有缩略图" : "无缩略图"}
-                  </Tag>
-                </Space>
-                <Button
-                  size="small"
-                  danger
-                  autoInsertSpace={false}
-                  icon={<DeleteOutlined aria-hidden="true" />}
-                  disabled={locked || !shot.id}
-                  onClick={() => {
-                    if (shot.id) del.mutate(shot.id);
-                  }}
+          <div className="grid gap-2">
+            {selectableIds.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--ant-color-border-secondary)] bg-[var(--ant-color-fill-quaternary)] px-3 py-2">
+                <Checkbox
+                  checked={allSelected}
+                  indeterminate={indeterminate}
+                  disabled={locked}
+                  onChange={(event) => toggleAll(event.target.checked)}
                 >
-                  删除实拍
-                </Button>
-              </li>
-            ))}
-          </ul>
+                  全选
+                </Checkbox>
+                <Space size="small" wrap>
+                  {selectedIds.length > 0 && (
+                    <Button
+                      type="link"
+                      size="small"
+                      autoInsertSpace={false}
+                      disabled={locked}
+                      onClick={() => setSelectedIds([])}
+                      className="px-1!"
+                    >
+                      清空选择
+                    </Button>
+                  )}
+                  <Button
+                    size="small"
+                    danger
+                    autoInsertSpace={false}
+                    icon={<DeleteOutlined aria-hidden="true" />}
+                    disabled={locked || selectedIds.length === 0}
+                    onClick={() => {
+                      batchDel.reset();
+                      setConfirmBatchDelete(true);
+                    }}
+                  >
+                    批量删除所选（{selectedIds.length}）
+                  </Button>
+                </Space>
+              </div>
+            )}
+            <ul className="m-0 list-none divide-y divide-[var(--ant-color-border-secondary)] p-0">
+              {shots.map((shot) => {
+                const shotId = shot.id;
+                return (
+                  <li
+                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                    key={shotId ?? shot.sortOrder}
+                  >
+                    <Space wrap size="small">
+                      <Checkbox
+                        aria-label={`选择实拍 ${shot.sortOrder + 1}`}
+                        checked={Boolean(shotId && selectedSet.has(shotId))}
+                        disabled={locked || !shotId}
+                        onChange={(event) => {
+                          if (shotId) toggleOne(shotId, event.target.checked);
+                        }}
+                      />
+                      <Tag variant="filled">{shot.mediaType === "VIDEO" ? "视频" : "图片"}</Tag>
+                      <Typography.Text className="tabular-nums">
+                        排序 {shot.sortOrder}
+                      </Typography.Text>
+                      <Tag variant="filled" color={shot.hasThumbnail ? "processing" : "default"}>
+                        {shot.hasThumbnail ? "有缩略图" : "无缩略图"}
+                      </Tag>
+                    </Space>
+                    <Button
+                      size="small"
+                      danger
+                      autoInsertSpace={false}
+                      icon={<DeleteOutlined aria-hidden="true" />}
+                      disabled={locked || !shotId}
+                      onClick={() => {
+                        if (shotId) del.mutate(shotId);
+                      }}
+                    >
+                      删除实拍
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ) : (
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="此档案暂无会员实拍。" />
         )}
@@ -165,61 +234,31 @@ export function MemberMedia({
           onRetry={refresh}
         />
         <ProblemNotice error={del.error} onRetry={refresh} />
-        <form
-          className="grid gap-3"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!form.state.isSubmitting && !locked && !reordering) void form.handleSubmit();
-          }}
-        >
-          <Row gutter={[12, 12]} align="bottom">
-            {(["file", "thumbnail"] as const).map((name) => (
-              <Col xs={24} sm={12} key={name}>
-                <form.Field name={name}>
-                  {(field) => {
-                    const issue = errorText(field.state.meta.errors);
-                    return (
-                      <Form.Item
-                        layout="vertical"
-                        label={
-                          name === "file"
-                            ? "实拍原件（图片 ≤ 10 MB，视频 ≤ 50 MB）"
-                            : "缩略图（可选，≤ 10 MB）"
-                        }
-                        htmlFor={`shot-${name}`}
-                        className="mb-0!"
-                        validateStatus={issue ? "error" : ""}
-                        {...(issue ? { help: issue } : {})}
-                      >
-                        <input
-                          id={`shot-${name}`}
-                          type="file"
-                          className="block w-full rounded-md border border-[var(--ant-color-border)] bg-[var(--ant-color-bg-container)] px-2.5 py-1.5 text-sm file:mr-3 file:rounded file:border-0 file:bg-[var(--ant-color-fill-tertiary)] file:px-2.5 file:py-1 file:text-xs"
-                          accept={name === "file" ? mediaAccept : imageAccept}
-                          onChange={(event) => field.handleChange(event.target.files?.[0] ?? null)}
-                        />
-                      </Form.Item>
-                    );
-                  }}
-                </form.Field>
-              </Col>
-            ))}
-            <Col xs={24}>
-              <Button
-                type="primary"
-                htmlType="submit"
-                autoInsertSpace={false}
-                icon={<UploadOutlined aria-hidden="true" />}
-                disabled={locked || reordering}
-              >
-                上传会员实拍
-              </Button>
-            </Col>
-          </Row>
-        </form>
-        <ProblemNotice error={error} onRetry={refresh} />
+        <ProblemNotice error={batchDel.error} onRetry={refresh} />
+        <MemberMediaUpload
+          listingId={listingId}
+          cityCode={cityCode}
+          initialVersion={detail.version}
+          locked={locked || reordering}
+          onBusyChange={setUploading}
+          onLockedErrorChange={setUploadLockedError}
+          onChanged={onChanged}
+          onRefresh={refresh}
+        />
       </div>
+      {confirmBatchDelete && (
+        <BatchConfirmDialog
+          title="批量删除会员实拍"
+          description={`确定删除已选的 ${selectedIds.length} 条会员实拍吗？删除实拍将使已有核验结论失效，请重新核验。`}
+          confirmText="确认批量删除"
+          danger
+          onCancel={() => setConfirmBatchDelete(false)}
+          onRefresh={refresh}
+          onConfirm={async () => {
+            await batchDel.mutateAsync(selectedIds);
+          }}
+        />
+      )}
     </Card>
   );
 }

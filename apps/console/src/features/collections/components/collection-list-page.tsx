@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { App, Button, Card, Col, Row, Space, Tag, Typography } from "antd";
 import { type ReactElement, useState } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { CatalogCityField } from "../../../lib/catalog-city-field";
 import { catalogPageSearch, publishLabels } from "../../../lib/catalog-search";
 import { CatalogSelect, selectOptions } from "../../../lib/catalog-select";
@@ -19,6 +20,7 @@ import {
   publishCollection,
 } from "../api/collections";
 import { modeLabels } from "../schemas/collection-form";
+import { CollectionBatchActions } from "./collection-batch-actions";
 import { CollectionReorderDialog } from "./collection-reorder-dialog";
 
 const route = getRouteApi("/admin/collections/");
@@ -42,6 +44,13 @@ export function CollectionListPage(): ReactElement {
       size,
     }),
   );
+  const rows = list.data?.items ?? [];
+  const resetKey = JSON.stringify([cityCode, publishStatus, page, size]);
+  const selection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.id ?? "",
+    resetKey,
+  });
 
   async function refreshAll(): Promise<void> {
     await client.invalidateQueries({ queryKey: collectionKey });
@@ -114,9 +123,15 @@ export function CollectionListPage(): ReactElement {
           }}
         />
       )}
+      <CollectionBatchActions cityCode={cityCode} selection={selection} />
       <DataTable
-        rows={list.data?.items ?? []}
+        rows={rows}
         rowKey={(r) => r.id ?? r.slug ?? ""}
+        selection={{
+          selectedKeys: selection.selectedKeys,
+          onChange: selection.setSelectedKeys,
+          getCheckboxProps: (r) => ({ disabled: !r.id }),
+        }}
         loading={list.isPending}
         error={list.error}
         onRetry={() => void list.refetch()}
