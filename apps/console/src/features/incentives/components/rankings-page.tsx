@@ -8,6 +8,7 @@ import { CsvExportButton } from "../../../lib/csv-export-button";
 import { DataTable } from "../../../lib/data-table";
 import { ConsoleDatePicker } from "../../../lib/date-picker";
 import { defaultCsvFilename } from "../../../lib/export-csv";
+import { useTransferDrawer } from "../../transfer";
 import { MemberLink } from "../../users";
 import { configKey, rankingOptions, settleRanking } from "../api/config";
 import { previousUtcDay, type RankingSearch, rankingSearch } from "../schemas/search";
@@ -30,6 +31,7 @@ interface BatchFeedback {
 export function RankingsPage({ search, onSearch }: Props): ReactElement {
   const query = useQuery(rankingOptions(search));
   const client = useQueryClient();
+  const openTransferDrawer = useTransferDrawer((state) => state.openDrawer);
   const [dialog, setDialog] = useState<"sample" | "batch-sample" | "settle" | "batch-settle">();
   const [receipt, setReceipt] = useState<components["schemas"]["RankingSettlement"]>();
   const [sampledDay, setSampledDay] = useState("");
@@ -59,6 +61,12 @@ export function RankingsPage({ search, onSearch }: Props): ReactElement {
           </Button>
           <Button autoInsertSpace={false} onClick={() => setDialog("batch-sample")}>
             批量补录采样
+          </Button>
+          <Button
+            autoInsertSpace={false}
+            onClick={() => openTransferDrawer({ tab: "import", importDataset: "speech-samples" })}
+          >
+            异步大文件导入
           </Button>
           <Button autoInsertSpace={false} onClick={() => setDialog("batch-settle")}>
             批量补结历史日榜

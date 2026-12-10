@@ -4,6 +4,7 @@ import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { createAppRouter } from "../src/app/router";
 import { resolveAccountKey, TOUR_IDS, useOnboarding } from "../src/features/onboarding";
+import { useTransferDrawer } from "../src/features/transfer";
 import type { ConsoleAccount } from "../src/lib/session";
 
 export interface RenderRouteOptions {
@@ -22,6 +23,7 @@ export async function renderRoute(
   // jsdom 未实现视口滚动，路由在完成导航时会复位滚动位置。
   vi.stubGlobal("scrollTo", () => {});
   useOnboarding.getState().resetRuntime();
+  useTransferDrawer.getState().reset();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   await router.load();
   if ((options.onboarding ?? "completed") === "completed") {

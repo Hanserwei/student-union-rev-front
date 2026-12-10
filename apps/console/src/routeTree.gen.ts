@@ -33,6 +33,7 @@ import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listi
 import { Route as AdminListingsNewRouteImport } from './routes/admin.listings.new'
 import { Route as AdminOpsEventsRouteImport } from './routes/admin.ops.events'
 import { Route as AdminOpsMediaRouteImport } from './routes/admin.ops.media'
+import { Route as AdminOpsTransfersRouteImport } from './routes/admin.ops.transfers'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as ReviewListingsListingIdRouteImport } from './routes/review.listings_.$listingId'
@@ -206,6 +207,11 @@ const AdminOpsMediaRoute = AdminOpsMediaRouteImport.update({
   path: '/ops/media',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminOpsTransfersRoute = AdminOpsTransfersRouteImport.update({
+  id: '/ops/transfers',
+  path: '/ops/transfers',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
   id: '/users/',
   path: '/users/',
@@ -346,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/admin/listings/new': typeof AdminListingsNewRoute
   '/admin/ops/events': typeof AdminOpsEventsRoute
   '/admin/ops/media': typeof AdminOpsMediaRoute
+  '/admin/ops/transfers': typeof AdminOpsTransfersRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/review/listings/$listingId': typeof ReviewListingsListingIdRoute
   '/review/reports/$reportId': typeof ReviewReportsReportIdRoute
@@ -396,6 +403,7 @@ export interface FileRoutesByTo {
   '/admin/listings/new': typeof AdminListingsNewRoute
   '/admin/ops/events': typeof AdminOpsEventsRoute
   '/admin/ops/media': typeof AdminOpsMediaRoute
+  '/admin/ops/transfers': typeof AdminOpsTransfersRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/review/listings/$listingId': typeof ReviewListingsListingIdRoute
   '/review/reports/$reportId': typeof ReviewReportsReportIdRoute
@@ -449,6 +457,7 @@ export interface FileRoutesById {
   '/admin/listings/new': typeof AdminListingsNewRoute
   '/admin/ops/events': typeof AdminOpsEventsRoute
   '/admin/ops/media': typeof AdminOpsMediaRoute
+  '/admin/ops/transfers': typeof AdminOpsTransfersRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/review/listings_/$listingId': typeof ReviewListingsListingIdRoute
   '/review/reports_/$reportId': typeof ReviewReportsReportIdRoute
@@ -503,6 +512,7 @@ export interface FileRouteTypes {
     | '/admin/listings/new'
     | '/admin/ops/events'
     | '/admin/ops/media'
+    | '/admin/ops/transfers'
     | '/admin/users/$userId'
     | '/review/listings/$listingId'
     | '/review/reports/$reportId'
@@ -553,6 +563,7 @@ export interface FileRouteTypes {
     | '/admin/listings/new'
     | '/admin/ops/events'
     | '/admin/ops/media'
+    | '/admin/ops/transfers'
     | '/admin/users/$userId'
     | '/review/listings/$listingId'
     | '/review/reports/$reportId'
@@ -605,6 +616,7 @@ export interface FileRouteTypes {
     | '/admin/listings/new'
     | '/admin/ops/events'
     | '/admin/ops/media'
+    | '/admin/ops/transfers'
     | '/admin/users/$userId'
     | '/review/listings_/$listingId'
     | '/review/reports_/$reportId'
@@ -850,6 +862,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOpsMediaRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/ops/transfers': {
+      id: '/admin/ops/transfers'
+      path: '/ops/transfers'
+      fullPath: '/admin/ops/transfers'
+      preLoaderRoute: typeof AdminOpsTransfersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users/': {
       id: '/admin/users/'
       path: '/users'
@@ -1013,6 +1032,7 @@ interface AdminRouteChildren {
   AdminListingsNewRoute: typeof AdminListingsNewRoute
   AdminOpsEventsRoute: typeof AdminOpsEventsRoute
   AdminOpsMediaRoute: typeof AdminOpsMediaRoute
+  AdminOpsTransfersRoute: typeof AdminOpsTransfersRoute
   AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminAuctionsIndexRoute: typeof AdminAuctionsIndexRoute
   AdminCollectionsIndexRoute: typeof AdminCollectionsIndexRoute
@@ -1056,6 +1076,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminListingsNewRoute: AdminListingsNewRoute,
   AdminOpsEventsRoute: AdminOpsEventsRoute,
   AdminOpsMediaRoute: AdminOpsMediaRoute,
+  AdminOpsTransfersRoute: AdminOpsTransfersRoute,
   AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminAuctionsIndexRoute: AdminAuctionsIndexRoute,
   AdminCollectionsIndexRoute: AdminCollectionsIndexRoute,

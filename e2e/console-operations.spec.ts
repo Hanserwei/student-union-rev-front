@@ -1,4 +1,7 @@
+import { once } from "node:events";
+import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
+import type { components } from "../packages/api-client/src";
 import { pickAntdSelectOption } from "./fixtures/antd-select";
 import { consoleContentFixtures } from "./fixtures/console-content";
 import { consoleOperations } from "./fixtures/console-operations";
@@ -61,4 +64,70 @@ test("管理员从总览完成幂等调账，核对竞拍持仓并按条件定�
   await main.getByLabel("事件类型").fill("SpeechSampled");
   await main.getByRole("button", { name: "筛选", exact: true }).click();
   await expect(main.getByRole("cell", { name: "rankingListener" })).toBeVisible();
+});
+
+test("管理员在任务中心下载浏览器原生 CSV 附件后仍停留在任务页", async ({ page, baseURL }) => {
+  const id = "11111111-2222-4333-8444-555555555555";
+  const job = {
+    id,
+    direction: "EXPORT",
+    dataset: "users",
+    format: "CSV",
+    status: "SUCCEEDED",
+    processedRows: 1,
+    failedRows: 0,
+    fileSizeBytes: 14,
+    resultAvailable: true,
+    errorsAvailable: false,
+    version: 2,
+  } satisfies components["schemas"]["TransferJobView"];
+  const path = "/api/v1/admin/data-transfer/jobs";
+  const resultPath = `${path}/${id}/result`;
+  // Chromium 的原生下载由浏览器进程直接向源站取文件，需要一个真实的同源 HTTP 响应。
+  const files = createServer((request, response) => {
+    if (request.url !== resultPath) {
+      response.writeHead(404).end();
+      return;
+    }
+    response
+      .writeHead(200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="users.csv"',
+        "Cache-Control": "no-store",
+      })
+      .end("userId\nsample\n");
+  });
+  files.listen(0, "127.0.0.1");
+  try {
+    await once(files, "listening");
+    const address = files.address();
+    if (!address || typeof address === "string" || !baseURL)
+      throw new Error("控制台测试服务未就绪");
+    const origin = `http://127.0.0.1:${address.port}`;
+    await page.route(
+      (url) => url.origin === origin && !url.pathname.startsWith("/api/"),
+      (route) => {
+        const { pathname, search } = new URL(route.request().url());
+        return route.continue({ url: new URL(pathname + search, baseURL).href });
+      },
+    );
+    await page.route("**/api/v1/me", (route) =>
+      route.fulfill({ json: { username: "operator", roles: ["ADMIN"], favoriteCount: 0 } }),
+    );
+    await page.route(`**${path}?*`, (route) =>
+      route.fulfill({ json: { items: [job], totalElements: 1 } }),
+    );
+    await page.route(`**${path}/${id}`, (route) => route.fulfill({ json: job }));
+    await page.goto(`${origin}/admin/ops/transfers`);
+
+    const received = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下载结果" }).click();
+    const download = await received;
+    expect(download.url()).toBe(origin + resultPath);
+    expect(download.suggestedFilename()).toBe("users.csv");
+    expect(await download.failure()).toBeNull();
+    await expect(page.getByRole("heading", { name: "导入导出任务中心" })).toBeVisible();
+  } finally {
+    await files[Symbol.asyncDispose]();
+  }
 });

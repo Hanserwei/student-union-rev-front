@@ -120,6 +120,38 @@ describe("exportAdminCsv", () => {
     expect(clickSpy).not.toHaveBeenCalled();
     expect(revokeObjectURL).not.toHaveBeenCalled();
   });
+
+  it("支持 format=xlsx 快速导出 Excel 并按目标格式补齐回退文件名后缀", async () => {
+    const { revokeObjectURL, clickedDownloads } = stubBlobDownload();
+    let capturedUrl = "";
+
+    server.use(
+      http.get("*/api/v1/admin/users/export", ({ request }) => {
+        capturedUrl = request.url;
+        return new HttpResponse("PK\x03\x04mock-xlsx", {
+          status: 200,
+          headers: {
+            "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "Cache-Control": "no-store",
+          },
+        });
+      }),
+    );
+
+    const result = await exportAdminCsv({
+      path: "/api/v1/admin/users/export",
+      query: { status: "ACTIVE", format: "xlsx" },
+      fallbackFilename: "admin-users-2026-12-10.csv",
+    });
+
+    const parsed = new URL(capturedUrl);
+    expect(parsed.searchParams.get("format")).toBe("xlsx");
+    expect(parsed.searchParams.get("status")).toBe("ACTIVE");
+    expect(result.format).toBe("xlsx");
+    expect(result.filename).toBe("admin-users-2026-12-10.xlsx");
+    expect(clickedDownloads).toEqual(["admin-users-2026-12-10.xlsx"]);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:console-csv");
+  });
 });
 
 describe("CsvExportButton", () => {
@@ -194,6 +226,46 @@ describe("CsvExportButton", () => {
     expect(screen.getByRole("button", { name: "复制追踪编号" })).toBeDefined();
     expect(createObjectURL).not.toHaveBeenCalled();
     expect(clickSpy).not.toHaveBeenCalled();
+  });
+
+  it("支持通过下拉菜单选择快速导出 Excel (.xlsx) 格式", async () => {
+    const { revokeObjectURL, clickedDownloads } = stubBlobDownload();
+    let capturedUrl = "";
+
+    server.use(
+      http.get("*/api/v1/admin/referrals/export", ({ request }) => {
+        capturedUrl = request.url;
+        return new HttpResponse("PK\x03\x04mock-xlsx", {
+          status: 200,
+          headers: {
+            "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "Content-Disposition": `attachment; filename="referrals-2026-12-10.xlsx"`,
+          },
+        });
+      }),
+    );
+
+    render(
+      <App>
+        <CsvExportButton
+          request={{
+            path: "/api/v1/admin/referrals/export",
+            query: { status: "QUALIFIED" },
+            fallbackFilename: "referrals.csv",
+          }}
+        />
+      </App>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "更多导出选项" }));
+    fireEvent.click(await screen.findByText("快速导出 Excel (.xlsx)（≤ 10,000 行）"));
+
+    expect(await screen.findByText("已开始下载导出文件")).toBeDefined();
+    const parsed = new URL(capturedUrl);
+    expect(parsed.searchParams.get("format")).toBe("xlsx");
+    expect(parsed.searchParams.get("status")).toBe("QUALIFIED");
+    expect(clickedDownloads).toEqual(["referrals-2026-12-10.xlsx"]);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:console-csv");
   });
 });
 

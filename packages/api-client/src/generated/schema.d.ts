@@ -967,6 +967,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/data-transfer/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 按状态和创建人分页查询任务 */
+        get: operations["listAdminTransferJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/jobs/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 提交异步导出
+         * @description 支持 audit-logs 和 users，按审计发生或会员创建的 UTC 时间筛选。
+         */
+        post: operations["submitAdminTransferExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/jobs/imports/{dataset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 上传异步导入文件
+         * @description speech-samples 接受 UTF-8 CSV 或 XLSX。每张表首行为 telegramUserId、statDate、messageCount、sampledAt。采样时刻使用 ISO-8601。
+         */
+        post: operations["submitAdminTransferImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 读取任务进度和附件可用性 */
+        get: operations["getAdminTransferJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/jobs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 按版本取消任务
+         * @description 已提交的导入批次保留，后续批次停止。
+         */
+        post: operations["cancelAdminTransferJob"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/jobs/{id}/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载导入逐行错误回执 */
+        get: operations["downloadAdminTransferErrors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/jobs/{id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载异步导出成品 */
+        get: operations["downloadAdminTransferResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/incentives/accounts/batch-adjustments": {
         parameters: {
             query?: never;
@@ -6199,6 +6327,13 @@ export interface components {
             /** Format: int64 */
             totalElements?: number;
         };
+        PageResultTransferJobView: {
+            empty?: boolean;
+            items?: components["schemas"]["TransferJobView"][];
+            query?: components["schemas"]["PageQuery"];
+            /** Format: int64 */
+            totalElements?: number;
+        };
         PersonalReport: {
             anonymous: boolean;
             /** Format: date-time */
@@ -6859,6 +6994,57 @@ export interface components {
             status?: string;
             user?: components["schemas"]["AccountSummary"] | null;
         };
+        TransferCancelRequest: {
+            /** Format: int64 */
+            expectedVersion: number;
+        };
+        TransferExportRequest: {
+            /** @example audit-logs */
+            dataset: string;
+            /** @enum {string} */
+            format: "CSV" | "XLSX";
+            from?: string | null;
+            readStrategy?: ("CURSOR" | "KEYSET") | null;
+            to?: string | null;
+        };
+        TransferJobView: {
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: uuid */
+            createdBy?: string;
+            dataset?: string;
+            /** @enum {string} */
+            direction?: "EXPORT" | "IMPORT";
+            durationMs?: number | null;
+            errorMessage?: string | null;
+            errorsAvailable: boolean;
+            /** Format: int64 */
+            failedRows: number;
+            /** Format: int64 */
+            fileSizeBytes: number;
+            finishedAt?: string | null;
+            /** @enum {string} */
+            format?: "CSV" | "XLSX";
+            /** Format: uuid */
+            id?: string;
+            params?: components["schemas"]["TransferParameters"];
+            /** Format: int64 */
+            processedRows: number;
+            resultAvailable: boolean;
+            startedAt?: string | null;
+            /** @enum {string} */
+            status?: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
+            totalRows?: number | null;
+            traceId?: string;
+            /** Format: int64 */
+            version: number;
+        };
+        TransferParameters: {
+            from?: string | null;
+            readStrategy?: ("CURSOR" | "KEYSET") | null;
+            to?: string | null;
+            writeStrategy?: ("JDBC_BATCH" | "PG_UNNEST") | null;
+        };
         UpdateCollectionRequest: {
             cityCode: string;
             coverUrl?: string | null;
@@ -7339,6 +7525,7 @@ export interface operations {
                 auctionId?: string | null;
                 qualificationCode?: string | null;
                 q?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -7346,7 +7533,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -7356,6 +7543,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };
@@ -8136,6 +8324,7 @@ export interface operations {
                 cityCode?: string | null;
                 from?: string | null;
                 to?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -8143,7 +8332,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -8153,6 +8342,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };
@@ -12258,6 +12448,536 @@ export interface operations {
             };
         };
     };
+    listAdminTransferJobs: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED" | null;
+                createdBy?: string | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageResultTransferJobView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    submitAdminTransferExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferJobView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    submitAdminTransferImport: {
+        parameters: {
+            query?: {
+                writeStrategy?: "JDBC_BATCH" | "PG_UNNEST" | null;
+            };
+            header?: never;
+            path: {
+                dataset: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferJobView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    getAdminTransferJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferJobView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    cancelAdminTransferJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferJobView"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    downloadAdminTransferErrors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已授权的任务附件 */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "X-Content-Type-Options"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    downloadAdminTransferResult: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已授权的任务附件 */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "X-Content-Type-Options"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "text/csv": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     batchAdjustAdminAccounts: {
         parameters: {
             query?: never;
@@ -13651,6 +14371,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path: {
@@ -13660,7 +14381,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -13670,6 +14391,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };
@@ -15136,6 +15858,7 @@ export interface operations {
                 complianceStatus?: "PENDING" | "VERIFIED" | "REVOKED" | null;
                 availabilityStatus?: "OPEN" | "RESTING" | "UNKNOWN" | null;
                 q?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -15143,7 +15866,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -15153,6 +15876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };
@@ -16395,6 +17119,7 @@ export interface operations {
                 granted?: boolean | null;
                 from?: string | null;
                 to?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -16402,7 +17127,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -16412,6 +17137,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };
@@ -16951,6 +17677,7 @@ export interface operations {
                 inviteeUserId?: string | null;
                 status?: "PENDING_TELEGRAM_BINDING" | "QUALIFIED" | null;
                 q?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -16958,7 +17685,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -16968,6 +17695,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };
@@ -19951,6 +20679,7 @@ export interface operations {
                 role?: "GUEST" | "MEMBER" | "REVIEWER" | "ADMIN" | null;
                 telegramBound?: boolean | null;
                 reviewCityCode?: string | null;
+                format?: "csv" | "xlsx";
             };
             header?: never;
             path?: never;
@@ -19958,7 +20687,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description 带 UTF-8 BOM 的 CSV 附件。最多 10,000 条数据；超限返回 400 BUSINESS_ERROR。 */
+            /** @description 默认下载带 UTF-8 BOM 的 CSV，format=xlsx 下载工作簿。同步上限默认 10,000 条，超限返回 400 BUSINESS_ERROR。 */
             200: {
                 headers: {
                     "Cache-Control"?: string;
@@ -19968,6 +20697,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
                 };
             };

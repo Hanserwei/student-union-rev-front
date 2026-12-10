@@ -14,6 +14,7 @@ import {
 import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { LogoutButton } from "../features/identity";
 import { ConsoleTour, GuideMenuButton } from "../features/onboarding";
+import { TransferCenterDrawer, TransferCenterTrigger } from "../features/transfer";
 import { useAppearance } from "../lib/appearance";
 import type { ConsoleAccount } from "../lib/session";
 import {
@@ -75,6 +76,7 @@ export function ConsoleShell({
       <Typography.Text strong className="hidden max-w-32 truncate leading-normal sm:block">
         {session.displayName || session.username || "当前用户"}
       </Typography.Text>
+      {admin && <TransferCenterTrigger />}
       <GuideMenuButton session={session} />
       <Tooltip title={theme === "dark" ? "切换为亮色" : "切换为暗色"}>
         <Button
@@ -176,6 +178,7 @@ export function ConsoleShell({
           {children}
         </Layout.Content>
       </Layout>
+      {admin && <TransferCenterDrawer session={session} />}
       <ConsoleTour session={session} />
     </Layout>
   );

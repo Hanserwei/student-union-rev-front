@@ -33,6 +33,7 @@ it.each([
   "/admin/incentives/accounts/d8bc1704-d352-41ff-93d7-e71a87a09354",
   "/admin/auctions/qualifications",
   "/admin/ops/events",
+  "/admin/ops/transfers",
   "/admin/regions",
   "/admin/content/notices/new",
   "/admin/content/announcements/59067f33-4721-4265-975f-66d5742ab085",

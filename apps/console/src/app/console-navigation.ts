@@ -19,6 +19,7 @@ import {
   QuestionCircleOutlined,
   SafetyCertificateOutlined,
   SolutionOutlined,
+  SwapOutlined,
   TagsOutlined,
   TeamOutlined,
   TrophyOutlined,
@@ -65,6 +66,7 @@ const auctions = [
 const operations = [
   { to: "/admin/ops/media", label: "私有凭证运维", icon: FileProtectOutlined },
   { to: "/admin/ops/events", label: "事件投递运维", icon: CloudServerOutlined },
+  { to: "/admin/ops/transfers", label: "导入导出任务", icon: SwapOutlined },
   { to: "/admin/audit-logs", label: "操作审计", icon: HistoryOutlined },
 ] as const;
 

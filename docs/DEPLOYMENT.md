@@ -232,7 +232,7 @@ systemctl reload nginx
 certbot certonly --webroot -w /var/www/student-union-acme --cert-name student-union -d "$WEB_HOST" -d "$CONSOLE_HOST"
 ```
 
-保存下面的公共片段为 `/etc/nginx/snippets/student-union-site.conf`。保持 Nginx 变量的 `$` 原样。两个站点共享代理规则，各自使用自己的 HTML 入口。上游使用原始 URI 和浏览器访问的 Host，城市选择和同源 Cookie 才能按应用约定工作。网关放行 64 MiB 请求，后端再校验单文件及请求总大小。 [Nginx 反代](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) · [Nginx try_files](https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files)
+保存下面的公共片段为 `/etc/nginx/snippets/student-union-site.conf`。保持 Nginx 变量的 `$` 原样。两个站点共享代理规则，各自使用自己的 HTML 入口。上游使用原始 URI 和浏览器访问的 Host，城市选择和同源 Cookie 才能按应用约定工作。网关默认放行 64 MiB 请求。管理端异步导入支持 512 MiB 单文件，该路径的请求体上限设为 520 MiB，为 multipart 封装预留空间。 [Nginx 反代](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass) · [Nginx try_files](https://nginx.org/en/docs/http/ngx_http_core_module.html#try_files)
 
 ```nginx
 ssl_certificate /etc/letsencrypt/live/student-union/fullchain.pem;
@@ -255,6 +255,11 @@ location ^~ /api/ {
     proxy_buffering off;
     proxy_cache off;
     proxy_cookie_flags XSRF-TOKEN secure samesite=lax;
+
+    location = /api/v1/admin/data-transfer/jobs/imports/speech-samples {
+        client_max_body_size 520m;
+        proxy_pass http://127.0.0.1:8080;
+    }
 }
 location ^~ /actuator { return 404; }
 location ^~ /assets/ {

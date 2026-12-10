@@ -1,6 +1,8 @@
 import { type components, isUnauthorizedError } from "@student-union/api-client";
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
+import { useTransferDrawer } from "../features/transfer";
 import { publicClient } from "./clients";
+import { abortConsoleSessionRequests } from "./session-requests";
 
 export type ConsoleAccount = components["schemas"]["MyAccount"];
 const privateKey = ["console"] as const;
@@ -33,6 +35,8 @@ const sessionQuery = queryOptions({
 });
 
 export async function clearConsoleCache(client: QueryClient): Promise<void> {
+  abortConsoleSessionRequests(client);
+  useTransferDrawer.getState().reset();
   // 在移除私有数据前取消旧请求，避免切换账号后由慢响应回填原主体资料。
   await client.cancelQueries({ queryKey: privateKey });
   client.removeQueries({ queryKey: privateKey });

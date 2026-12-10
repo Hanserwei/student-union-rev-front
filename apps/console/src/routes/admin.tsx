@@ -4,9 +4,14 @@ import { requireAdmin } from "../lib/admin-guard";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: ({ context }) => requireAdmin(context.queryClient),
-  component: () => (
-    <ConsoleShell session={Route.useRouteContext().session}>
+  component: AdminLayout,
+});
+
+function AdminLayout() {
+  const { session } = Route.useRouteContext();
+  return (
+    <ConsoleShell key={session.userId ?? session.username} session={session}>
       <Outlet />
     </ConsoleShell>
-  ),
-});
+  );
+}
