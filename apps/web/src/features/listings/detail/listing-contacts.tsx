@@ -1,11 +1,10 @@
-import type { components } from "@student-union/api-client";
-import { Button, Card } from "@student-union/ui";
 import { Copy, ExternalLink } from "lucide-react";
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 import { toast } from "sonner";
-import { safeHttps } from "../../../lib/links";
+import type { ContactOption } from "./contact-options";
 
-type Contact = components["schemas"]["ContactResponse"];
+const rowClass =
+  "flex min-h-14 w-full items-center justify-between gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium wrap-anywhere hover:bg-muted active:bg-accent disabled:pointer-events-none disabled:text-muted-foreground motion-safe:transition-colors";
 
 async function copyContact(label: string): Promise<void> {
   try {
@@ -18,59 +17,50 @@ async function copyContact(label: string): Promise<void> {
 
 export function ListingContacts({
   contacts,
+  ref,
 }: {
-  contacts: readonly Contact[];
+  contacts: readonly ContactOption[];
+  ref: Ref<HTMLHeadingElement>;
 }): ReactElement | null {
-  const visible = contacts.filter(
-    (contact) => contact.displayLabel?.trim() || contact.channel?.trim(),
-  );
-  if (!visible.length) return null;
+  if (!contacts.length) return null;
   return (
-    <Card className="rounded-xl p-4">
-      <h2 className="font-semibold">公开联系渠道</h2>
-      <ul className="mt-2 space-y-2">
-        {visible
-          .toSorted((a, b) => a.sortOrder - b.sortOrder)
-          .map((contact) => {
-            const label = contact.displayLabel?.trim() || contact.channel?.trim() || "";
-            const href = safeHttps(contact.externalUrl);
-            const disabled = !contact.available || (!!contact.externalUrl && !href);
-            return (
-              <li key={`${contact.channel}-${label}-${contact.sortOrder}`}>
-                {disabled ? (
-                  <Button
-                    disabled
-                    variant="outline"
-                    className="min-h-11 w-full justify-between whitespace-normal text-left"
-                  >
-                    {label}
-                    <span className="shrink-0 text-xs">暂不可用</span>
-                  </Button>
-                ) : href ? (
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => toast.success("正在打开公开联系渠道")}
-                    className="flex min-h-11 items-center justify-between gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-primary active:bg-accent"
-                  >
-                    {label}
-                    <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                  </a>
-                ) : (
-                  <Button
-                    variant="outline"
-                    className="min-h-11 w-full justify-between whitespace-normal text-left"
-                    onClick={() => void copyContact(label)}
-                  >
-                    {label}
-                    <Copy className="size-4 shrink-0" aria-hidden="true" />
-                  </Button>
-                )}
-              </li>
-            );
-          })}
+    <section aria-labelledby="contacts-heading" className="space-y-3">
+      <h2
+        ref={ref}
+        id="contacts-heading"
+        tabIndex={-1}
+        className="scroll-mt-[calc(var(--header-height)+1rem)] text-base font-semibold"
+      >
+        公开联系渠道
+      </h2>
+      <ul className="divide-y divide-border/60 rounded-2xl bg-surface-subtle p-1">
+        {contacts.map(({ key, label, href, disabled }) => (
+          <li key={key}>
+            {disabled ? (
+              <button type="button" disabled className={rowClass}>
+                {label}
+                <span className="shrink-0 text-xs">暂不可用</span>
+              </button>
+            ) : href ? (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => toast.success("正在打开公开联系渠道")}
+                className={rowClass}
+              >
+                {label}
+                <ExternalLink className="size-4 shrink-0 text-primary" aria-hidden />
+              </a>
+            ) : (
+              <button type="button" className={rowClass} onClick={() => void copyContact(label)}>
+                {label}
+                <Copy className="size-4 shrink-0 text-primary" aria-hidden />
+              </button>
+            )}
+          </li>
+        ))}
       </ul>
-    </Card>
+    </section>
   );
 }

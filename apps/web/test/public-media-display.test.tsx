@@ -16,6 +16,12 @@ describe("C 端公开媒体同源路径展示", () => {
     expect(image?.getAttribute("src")).toBe(localCover);
   });
 
+  it("封面收到视频地址时直接使用占位图，避免加载破损图片", () => {
+    const { container } = render(<CoverImage src={localVideo} className="size-16" />);
+
+    expect(container.querySelector("img")).toBeNull();
+  });
+
   it("CoverImage 应拒绝非公开媒体白名单的相对路径并回退为占位图标", () => {
     const { container } = render(
       <CoverImage src="/api/v1/review/reports/1/evidences/2/content" className="size-16" />,

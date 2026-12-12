@@ -22,22 +22,29 @@ export function NoticeBar({ notice, storageKey }: NoticeBarProps): ReactElement 
   const contentId = useId();
   if (dismissed) return null;
   return (
-    <aside className="min-w-0 rounded-xl border border-primary/15 bg-primary-soft/65 px-2">
+    <aside
+      className={`min-w-0 bg-primary-soft/55 pl-1 ${expanded ? "rounded-2xl" : "rounded-full"}`}
+    >
       <div className="flex items-center gap-2">
         <button
           type="button"
           aria-expanded={expanded}
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
-          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-1 text-left text-sm active:bg-accent"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full pl-2.5 text-left text-[13px] text-secondary-foreground hover:bg-primary-soft active:bg-primary-soft"
         >
-          <Bell size={16} className="shrink-0 text-primary" aria-hidden="true" />
+          <Bell size={15} className="shrink-0 text-primary-soft-foreground" aria-hidden="true" />
           <span className="flex-1 truncate">{notice.title || notice.summary || "站点通知"}</span>
-          <ChevronDown aria-hidden="true" size={14} className={expanded ? "rotate-180" : ""} />
+          <ChevronDown
+            aria-hidden="true"
+            size={14}
+            className={`shrink-0 motion-safe:transition-transform ${expanded ? "rotate-180" : ""}`}
+          />
         </button>
         <Button
           variant="ghost"
           size="icon"
+          className="text-muted-foreground hover:bg-primary-soft"
           aria-label="关闭本条通知"
           onClick={() => {
             setDismissed(true);
@@ -54,7 +61,7 @@ export function NoticeBar({ notice, storageKey }: NoticeBarProps): ReactElement 
       {expanded && (
         <div
           id={contentId}
-          className="grid min-w-0 gap-2 border-t border-border p-3 text-[15px] leading-relaxed wrap-anywhere [&_a]:text-primary [&_a]:underline"
+          className="grid min-w-0 gap-2 mx-3 border-t border-primary/10 py-3 text-[15px] leading-relaxed wrap-anywhere [&_a]:text-primary [&_a]:underline"
         >
           {notice.summary && <p>{notice.summary}</p>}
           {notice.content && <ArticleBody>{notice.content}</ArticleBody>}

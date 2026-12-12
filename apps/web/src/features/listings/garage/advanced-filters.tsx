@@ -3,6 +3,7 @@ import { Button } from "@student-union/ui";
 import { useForm } from "@tanstack/react-form";
 import type { ReactElement } from "react";
 import { availabilityLabels, type GarageSearch } from "../schemas/browse";
+import { filterCount } from "./filter-display";
 import { FilterOptions } from "./filter-options";
 
 interface AdvancedFiltersProps {
@@ -24,7 +25,7 @@ export function AdvancedFilters({
   });
   return (
     <form
-      className="grid min-h-0 gap-5"
+      className="grid grid-cols-1 gap-6"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -58,13 +59,13 @@ export function AdvancedFilters({
         )}
       </form.Field>
       {groups.length > 0 && (
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <p className="border-t border-border/60 pt-5 text-xs leading-relaxed text-muted-foreground">
           同组标签匹配任一项（OR），不同组需同时满足（AND）。
         </p>
       )}
       <form.Field name="tagIds">
         {(field) => (
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-6">
             {groups.map((group) => {
               const options = (group.tags ?? []).flatMap((tag) =>
                 tag.id && tag.name ? [{ value: tag.id, label: tag.name }] : [],
@@ -97,17 +98,20 @@ export function AdvancedFilters({
         )}
       </form.Field>
       {/* 手势安全区已由抽屉预留，吸底行只需覆盖滚动区域的内边距。 */}
-      <div className="sticky -bottom-(--surface-padding) -mx-(--surface-padding) -mb-(--surface-padding) grid grid-cols-2 gap-3 bg-popover/95 px-(--surface-padding) pt-3 pb-(--surface-padding) backdrop-blur-xl">
+      <div className="sticky -bottom-(--surface-padding) -mx-(--surface-padding) -mb-(--surface-padding) z-10 grid grid-cols-[1fr_2fr] gap-3 bg-glass px-(--surface-padding) pt-3 pb-(--surface-padding) shadow-card backdrop-blur-xl">
         <Button
           type="button"
-          variant="outline"
-          className="min-h-11"
+          variant="ghost"
+          className="min-h-12 rounded-full bg-muted"
           onClick={() => onApply({ sort: "TIME_DESC", page: 0, size: search.size })}
         >
           重置
         </Button>
-        <Button type="submit" className="min-h-11">
+        <Button type="submit" aria-label="应用筛选" className="min-h-12 rounded-full">
           应用筛选
+          <form.Subscribe selector={(state) => filterCount(state.values)}>
+            {(count) => count > 0 && <span className="tabular-nums">({count})</span>}
+          </form.Subscribe>
         </Button>
       </div>
     </form>

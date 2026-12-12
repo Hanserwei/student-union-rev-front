@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { QueryError } from "../../../lib/query-error";
 import { FavoriteButton, useFavoriteStatus } from "../../identity";
+import { FavoriteFeedback } from "../cards/favorite-feedback";
 
 interface ListingFavoriteProps {
   listingId: string;
@@ -16,13 +17,15 @@ export function ListingFavorite({
   const status = useFavoriteStatus(city, [listingId]);
   if (status.error) return <QueryError error={status.error} retry={status.retry} />;
   return (
-    <FavoriteButton
-      listingId={listingId}
-      displayCode={displayCode}
-      city={city}
-      owner={status.owner}
-      saved={status.saved.has(listingId)}
-      ready={status.ready}
-    />
+    <FavoriteFeedback>
+      <FavoriteButton
+        listingId={listingId}
+        displayCode={displayCode}
+        city={city}
+        owner={status.owner}
+        saved={status.saved.has(listingId)}
+        ready={status.ready}
+      />
+    </FavoriteFeedback>
   );
 }

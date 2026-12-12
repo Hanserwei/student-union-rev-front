@@ -1,7 +1,6 @@
 import { Button } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-
 import { type ReactElement, type ReactNode, useEffect } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { useCityCode } from "../../../lib/city";
@@ -39,15 +38,15 @@ export function GaragePage({ children }: { children: ReactNode }): ReactElement 
     void navigate({ search: next });
   };
   return (
-    <div className="space-y-4">
+    <div className="-mt-2 flex min-w-0 flex-col gap-2 sm:gap-3">
       {children}
-      <div className="flex items-baseline justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">车库</h1>
-        {query.isSuccess && (
-          <span className="text-xs tabular-nums text-muted-foreground">共 {total} 份档案</span>
-        )}
-      </div>
-      <FilterBar key={city ?? ""} search={search} districts={districts.data} onChange={change} />
+      <FilterBar
+        key={city ?? ""}
+        search={search}
+        total={query.isSuccess ? total : undefined}
+        districts={districts.data}
+        onChange={change}
+      />
       {districts.isError && (
         <QueryError error={districts.error} retry={() => void districts.refetch()} />
       )}

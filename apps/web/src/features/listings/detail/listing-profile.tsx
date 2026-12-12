@@ -1,5 +1,5 @@
 import type { components } from "@student-union/api-client";
-import { Badge, Card } from "@student-union/ui";
+import { Badge } from "@student-union/ui";
 import { BadgeCheck, MapPin } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";
 import { AvailabilityBadge } from "../cards/availability-badge";
@@ -15,89 +15,97 @@ export function ListingProfile({
   displayCode: string;
   favoriteAction?: ReactNode;
 }): ReactElement {
-  const location = [listing.district?.name, listing.landmark]
-    .filter((value) => value?.trim())
+  const location = [listing.district?.name?.trim(), listing.landmark?.trim()]
+    .filter(Boolean)
     .join(" · ");
   const fields = [
-    ["年龄", `${listing.age} 岁`],
-    ["身高", listing.heightCm == null ? null : `${listing.heightCm} cm`],
-    ["体重", listing.weightDescription],
-    ["罩杯", listing.cupDescription],
-  ];
+    { label: "年龄", value: listing.age == null ? null : `${listing.age} 岁` },
+    { label: "身高", value: listing.heightCm == null ? null : `${listing.heightCm} cm` },
+    { label: "体重", value: listing.weightDescription?.trim() },
+    { label: "罩杯", value: listing.cupDescription?.trim() },
+  ].filter(({ value }) => value);
+  const tags = listing.tags?.filter((tag) => tag.name?.trim());
+  const verifiedOn = listing.publicVerifiedOn?.trim();
+  const descriptions = [
+    { title: "简介", text: listing.profileSummary?.trim() },
+    { title: "服务说明", text: listing.serviceDescription?.trim() },
+  ].filter(({ text }) => text);
+
   return (
-    <Card className="space-y-4 rounded-xl p-4">
-      <header className="relative">
-        {favoriteAction && <div className="float-right ml-2">{favoriteAction}</div>}
-        <div className="mb-1.5 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs text-muted-foreground tabular-nums">
-            {listing.displayCode ?? displayCode}
-          </span>
-          {listing.verifiedBadge && (
-            <Badge variant="success">
-              <BadgeCheck className="size-3.5" />
-              已认证
-            </Badge>
-          )}
-          {listing.availabilityStatus && <AvailabilityBadge status={listing.availabilityStatus} />}
+    <div className="space-y-4">
+      <header className="space-y-1.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-base font-semibold leading-snug">
+                {listing.stageName?.trim() || displayCode}
+              </h1>
+              {listing.verifiedBadge && (
+                <Badge variant="success" className="h-6">
+                  <BadgeCheck aria-hidden className="size-3.5" />
+                  已认证
+                </Badge>
+              )}
+              {listing.availabilityStatus && (
+                <AvailabilityBadge status={listing.availabilityStatus} />
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+              <span className="font-mono tabular-nums">{listing.displayCode || displayCode}</span>
+              {location && (
+                <span className="flex items-center gap-1">
+                  <MapPin aria-hidden className="size-3.5 shrink-0" />
+                  {location}
+                </span>
+              )}
+            </div>
+          </div>
+          {favoriteAction}
         </div>
-        <h1 className="wrap-anywhere text-base font-semibold leading-snug">
-          {listing.stageName?.trim() || displayCode}
-        </h1>
-        {location && (
-          <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
-            {location}
-          </p>
-        )}
-        {listing.publicVerifiedOn && (
-          <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-            公开认证日期 <time dateTime={listing.publicVerifiedOn}>{listing.publicVerifiedOn}</time>
+        {verifiedOn && (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            公开认证日期 <time dateTime={verifiedOn}>{verifiedOn}</time>
           </p>
         )}
       </header>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3 sm:grid-cols-4">
-        {fields.map(
-          ([label, value]) =>
-            value?.trim() && (
-              <div key={label}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-1 text-sm font-medium tabular-nums">{value}</dd>
-              </div>
-            ),
-        )}
-      </dl>
-      {listing.profileSummary?.trim() && (
-        <div>
-          <h2 className="text-sm font-semibold">简介</h2>
-          <p className="mt-1 whitespace-pre-line text-[15px] leading-relaxed">
-            {listing.profileSummary}
-          </p>
-        </div>
+      {fields.length > 0 && (
+        <dl className="grid auto-cols-fr grid-flow-col divide-x divide-border/60 rounded-2xl bg-surface-subtle py-3 text-center">
+          {fields.map(({ label, value }) => (
+            <div
+              key={label}
+              className="space-y-1 px-2 only:flex only:items-center only:justify-between only:space-y-0 only:px-4"
+            >
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="text-sm font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-      {listing.serviceDescription?.trim() && (
-        <div>
-          <h2 className="text-sm font-semibold">服务说明</h2>
-          <p className="mt-1 whitespace-pre-line text-[15px] leading-relaxed">
-            {listing.serviceDescription}
-          </p>
-        </div>
-      )}
-      {!!listing.tags?.some((tag) => tag.name?.trim()) && (
+      {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
-          {listing.tags.map(
-            (tag) =>
-              tag.name?.trim() && (
-                <Badge
-                  variant="secondary"
-                  className="max-w-full"
-                  key={tag.id ?? tag.code ?? tag.name}
-                >
-                  {tag.name}
-                </Badge>
-              ),
-          )}
+          {tags.map((tag) => (
+            <Badge
+              variant="secondary"
+              className="max-w-full px-2.5"
+              key={tag.id ?? tag.code ?? tag.name}
+            >
+              {tag.name}
+            </Badge>
+          ))}
         </div>
       )}
-    </Card>
+      {descriptions.length > 0 && (
+        <div className="space-y-4 pt-2">
+          {descriptions.map(({ title, text }) => (
+            <section key={title} className="space-y-1.5">
+              <h2 className="text-sm font-semibold">{title}</h2>
+              <p className="whitespace-pre-line text-[15px] leading-relaxed text-secondary-foreground">
+                {text}
+              </p>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
