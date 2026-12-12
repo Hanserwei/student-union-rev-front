@@ -13,11 +13,11 @@
 - **核心框架与语言**：**React 19.3+**（全面启用 **React Compiler 1.0**）、**TypeScript 7.0**（原生 Go 编译器内核）。
 - **构建与检查**：**Vite 8**（统一 **Rolldown 1.0 + Oxc** 打包内核，通过 `@rolldown/plugin-babel` 挂载 `reactCompilerPreset()`）、**Biome v2**（单二进制统一 Linter / Formatter / Import 排序）。
 - **设计系统与组件底座**：
-  - **C 端（`apps/web`）**：**Tailwind CSS v4**（纯 CSS-first `@theme` 配置，OKLCH 语义化 CSS 变量）、**Base UI (`@base-ui/react`)** + **shadcn/ui（Base UI 预设）** + **`@student-union/ui`**、**Lucide React**、**Sonner**。
+  - **C 端（`apps/web`）**：**Tailwind CSS v4**（纯 CSS-first `@theme` 配置，OKLCH 语义化 CSS 变量）、**Base UI (`@base-ui/react`)** + **shadcn/ui（Base UI 预设）** + **`@student-union/ui`**、**Lucide React**、**Sonner**；视觉采用 **Warm Native（Airbnb / iOS 质感）** 风格基线（暖中性画布 + 暖珊瑚莓红主色、亮暗双精修、无框画廊卡片、iOS Inset Grouped 分组、悬浮毛玻璃胶囊底栏，详见 [DESIGN.md](./DESIGN.md)）。
   - **B 端（`apps/console`）**：**Ant Design v6 (`antd`)** + **`@ant-design/icons`** + **`@ant-design/cssinjs`**（搭配 `<StyleProvider layer>` 与 **Tailwind CSS v4** 布局辅助），通过 **`@ant-design/cli`**（`antd design.md` / `antd info` / `antd doctor` / `antd lint`）校验组件与主题规范。
 - **路由、状态与数据层**：**TanStack Router v1**、**TanStack Query v5**、**TanStack Form v1**、**Zustand v5**、**Zod v4**（Standard Schema）；数据表格在 B 端统一采用 **Ant Design `Table`**（TanStack Table v9 / TanStack Virtual v3 仅用于非 Ant Design 场景或按需虚拟化）。
 - **契约与通信**：**`openapi-typescript` + `openapi-fetch` + `openapi-react-query`**（底层基于原生 `fetch`）。
-- **专项能力**：**Motion**（C 端动效）、**Recharts v3**（C 端图表，经 shadcn/ui Charts 封装）、**Ant Design Charts（`@ant-design/plots`）**（B 端统计图表，按需加载）、**Yet Another React Lightbox**（图集/视频预览）、**react-markdown + remark-gfm + rehype-sanitize**（CommonMark 安全渲染）、**CodeMirror 6**（B 端 CommonMark 编辑）、**`@marsidev/react-turnstile`**（注册人机验证）、**date-fns v4 + `@date-fns/tz`**（UTC 与本地时区处理）。
+- **专项能力**：**Motion（`motion/react`）**（C 端原生微动效，须在根部包裹 `<MotionConfig reducedMotion="user">`，动效曲线与过渡参数统一收敛为模块级常量）、**Recharts v3**（C 端图表，经 shadcn/ui Charts 封装）、**Ant Design Charts（`@ant-design/plots`）**（B 端统计图表，按需加载）、**Yet Another React Lightbox**（图集/视频预览）、**react-markdown + remark-gfm + rehype-sanitize**（CommonMark 安全渲染）、**CodeMirror 6**（B 端 CommonMark 编辑）、**`@marsidev/react-turnstile`**（注册人机验证）、**date-fns v4 + `@date-fns/tz`**（UTC 与本地时区处理）。
 - **测试体系**：**Vitest 5**（含 Browser Mode）、**Testing Library**、**MSW v3**、**Playwright (v1.65+)**。
 
 ### 2. 严格禁止项（历史债务黑名单）
@@ -54,7 +54,7 @@ frontend/
 │   └── console/        # B 端工作台（审核端 14 接口 + 管理端 106 接口，Ant Design v6 桌面高密度）
 ├── packages/
 │   ├── api-client/     # OpenAPI 3.1 生成类型、隔离客户端实例、CSRF 与 RFC 9457 中间件
-│   ├── ui/             # Tailwind v4 Tokens、shadcn/ui (Base UI) 共享原子组件（服务 C 端，B 端迁移完成后移除依赖）
+│   ├── ui/             # C 端专用 Tailwind v4 Warm Native Tokens 与 shadcn/ui (Base UI) 无业务语义原子组件
 │   └── domain/         # UTC 时间、CommonMark 净化渲染、业务枚举与纯领域格式化函数
 └── specs/
     └── openapi-v1.json # 后端导出的 OpenAPI 3.1.0 契约快照（单一事实来源）
@@ -64,9 +64,9 @@ frontend/
 | --- | --- | --- | --- |
 | `packages/domain` | 纯领域格式化、UTC 时间、业务常量、CommonMark 渲染 | 无 | 禁止依赖路由、TanStack Query、`api-client` 或具体应用 |
 | `packages/api-client` | 契约类型生成、Fetch 客户端、CSRF/城市/错误中间件 | 无 | 禁止依赖 React UI 组件、路由或具体业务页面 |
-| `packages/ui` | C 端通用无业务语义原子组件与设计 Token | 无 | 禁止引入业务接口、业务文案、认证态或城市上下文 |
+| `packages/ui` | C 端通用无业务语义原子组件与 Warm Native 设计 Token | 无 | 禁止引入业务接口、业务文案、认证态或城市上下文 |
 | `apps/web` | C 端页面、路由与会员交互 | `api-client`、`ui`、`domain` | 禁止引用 `apps/console` 任何代码或调用 `/api/v1/admin/**`、`/api/v1/review/**` |
-| `apps/console` | 审核工作台与管理后台（Ant Design v6） | `api-client`、`domain`（过渡期暂含 `ui`，迁移完成后不再依赖 `packages/ui`） | 禁止引用 `apps/web` 任何代码；管理端请求禁止注入 `X-City-Code` |
+| `apps/console` | 审核工作台与管理后台（Ant Design v6） | `api-client`、`domain` | 禁止引用 `apps/web` 或 `packages/ui` 任何代码；管理端请求禁止注入 `X-City-Code` |
 
 ### 2. 应用内部分层约定（按业务特性垂直切片）
 `apps/web` 与 `apps/console` 均按功能域组织代码，避免按文件类型把整个应用摊平在巨型 `components/` 与 `hooks/` 抽屉目录下：
@@ -107,7 +107,7 @@ src/
 ### 2. 文件拆分与组件粒度规范
 - **拒绝“上帝组件”**：单个 `.tsx` 文件超过约 200–250 行或同时承担“数据请求 + 复杂表单逻辑 + 大段渲染模板”时，必须按职责拆分为容器组件、展示子组件与自定义 Hook。
 - **一文件一主组件**：禁止在一个文件中堆叠多个可独立复用的导出组件；跨文件引用的类型、Schema、辅助子组件必须拆为独立文件。
-- **组件组合风格**：C 端 UI 组件优先使用 Base UI 的原生 `render` prop 与 `data-slot` 属性进行组合和样式扩展；B 端遵循 `antd design.md` 与 Ant Design v6 API 规范（优先通过 `ConfigProvider` Token、语义化 `classNames`/`styles` 与 v6 属性组合，避免 v5 废弃属性，并通过 `@ant-design/cli` 校验）；两端均避免深层布尔值 prop 爆炸（如同时传 8 个 `isXxx` 标志位）。
+- **组件组合风格**：C 端 UI 组件优先使用 Base UI 的原生 `render` prop 与 `data-slot` 属性进行组合和样式扩展；视觉层次通过**暖中性画布留白、浅底分组（Inset Grouped）与轻盈环境阴影**建立，禁止到处堆砌 `border border-border bg-card` 制造“白框堆叠感”，严禁在业务组件中硬编码色值或散落零散弹簧参数（动效预设统一收敛在 `apps/web/src/lib/motion.ts`）。B 端遵循 `antd design.md` 与 Ant Design v6 API 规范（优先通过 `ConfigProvider` Token、语义化 `classNames`/`styles` 与 v6 属性组合，避免 v5 废弃属性，并通过 `@ant-design/cli` 校验）；两端均避免深层布尔值 prop 爆炸（如同时传 8 个 `isXxx` 标志位）。
 - **路由文件保持薄层**：`routes/` 下的文件只负责 `validateSearch`、`beforeLoad` 权限/登录检查、`loader` 数据预取及渲染对应 `features/` 页面入口，严禁在路由文件中堆砌业务表单或长列表渲染逻辑。
 - **克制使用隐式类型推导**：公开函数、Hook 返回值、共享工具和跨文件 props 必须有清晰的显式类型声明，确保在无 IDE 的 Code Review 中依然一目了然。
 
@@ -195,6 +195,7 @@ src/
 每次完成编码或重构任务、向用户汇报结果前，必须逐项确认：
 
 - [ ] **全链路检查通过**：依次执行 `pnpm api:check`、`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm build`，全部零报错通过。
+- [ ] **C 端视觉与原生体验达标**：遵循 Warm Native 规范（无硬编码色值、无多余白框堆叠、亮暗主题对比度达标 WCAG AA），Motion 动效均尊重 `prefers-reduced-motion`，移动端（390×844）悬浮底栏、吸底操作栏与安全区无遮挡且无横向溢出。
 - [ ] **无禁用技术栈**：未引入 Axios、ESLint、Prettier、Webpack、Redux、React Hook Form、Moment.js、CSS-in-JS、TS `enum`、`any` 及冗余手写 `useMemo`/`useCallback`/`forwardRef`。
 - [ ] **包与端边界干净**：`packages/*` 无反向依赖；`apps/web` 与 `apps/console` 零交叉引用；管理端未发送 `X-City-Code`。
 - [ ] **契约与错误闭环完整**：无手写后端 DTO 类型；写请求完整走 SPA CSRF；表单接通 RFC 9457 `fieldErrors`；B 端版本写操作正确回传 `expectedVersion` 并处理 409。

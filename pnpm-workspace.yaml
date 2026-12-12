@@ -40,6 +40,7 @@ catalog:
   "dayjs": "1.11.23"
   "jsdom": "31.0.1"
   "lucide-react": "1.87.0"
+  "motion": "15.0.2"
   "msw": "3.0.8"
   "openapi-fetch": "0.17.0"
   "openapi-react-query": "0.5.4"

@@ -15,7 +15,7 @@ export function Checkbox({ className, indeterminate, ...props }: CheckboxProps):
       className={(state) =>
         cn(
           focusRing,
-          "relative inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-md border border-input bg-card text-primary-foreground shadow-xs transition-[background-color,border-color,scale] before:absolute before:size-11 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary motion-safe:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-50 md:compact:before:size-full motion-reduce:transition-none",
+          "relative inline-grid size-5 shrink-0 cursor-pointer place-items-center rounded-sm border border-input bg-card text-primary-foreground shadow-xs transition-[background-color,border-color,scale] before:absolute before:size-11 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary motion-safe:active:scale-95 data-disabled:cursor-not-allowed data-disabled:opacity-50 md:compact:before:size-full motion-reduce:transition-none",
           typeof className === "function" ? className(state) : className,
         )
       }

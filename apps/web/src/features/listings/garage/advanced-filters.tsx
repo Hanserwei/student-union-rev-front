@@ -96,7 +96,8 @@ export function AdvancedFilters({
           </div>
         )}
       </form.Field>
-      <div className="sticky bottom-[env(safe-area-inset-bottom)] -mx-(--surface-padding) grid grid-cols-2 gap-3 border-t border-border bg-popover px-(--surface-padding) pt-3 pb-1">
+      {/* 手势安全区已由抽屉预留，吸底行只需覆盖滚动区域的内边距。 */}
+      <div className="sticky -bottom-(--surface-padding) -mx-(--surface-padding) -mb-(--surface-padding) grid grid-cols-2 gap-3 bg-popover/95 px-(--surface-padding) pt-3 pb-(--surface-padding) backdrop-blur-xl">
         <Button
           type="button"
           variant="outline"

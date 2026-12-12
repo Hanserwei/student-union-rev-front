@@ -9,7 +9,7 @@ export function Skeleton({ className, ...props }: SkeletonProps): ReactElement {
       {...props}
       aria-hidden="true"
       data-slot="skeleton"
-      className={cn("rounded-lg bg-muted motion-safe:animate-pulse", className)}
+      className={cn("rounded-xl bg-muted motion-safe:animate-pulse", className)}
     />
   );
 }

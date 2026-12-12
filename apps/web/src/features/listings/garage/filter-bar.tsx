@@ -55,7 +55,7 @@ export function FilterBar({
   }
 
   return (
-    <div className="sticky top-[calc(3.25rem+env(safe-area-inset-top))] z-20 -mx-3.5 border-y border-border/70 bg-background/95 px-3.5 backdrop-blur-md sm:-mx-6 sm:px-6">
+    <div className="sticky top-(--header-height) z-20 -mx-3.5 bg-background/85 px-3.5 backdrop-blur-xl sm:-mx-6 sm:px-6">
       <section
         aria-label="车库筛选"
         className="scrollbar-none flex items-center gap-2 overflow-x-auto py-2"

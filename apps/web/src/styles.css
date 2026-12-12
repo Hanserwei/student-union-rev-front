@@ -1,2 +1,12 @@
 @import "@student-union/ui/styles.css";
 @source "./";
+
+/* 顶栏和筛选条共用吸顶边界，浮动导航与正文共用底部占位。 */
+@layer base {
+  :root {
+    --header-height: calc(4rem + env(safe-area-inset-top));
+    --nav-height: 4rem;
+    --nav-bottom: calc(0.875rem + env(safe-area-inset-bottom));
+    --nav-clearance: calc(var(--nav-height) + var(--nav-bottom) + 1rem);
+  }
+}

@@ -9,7 +9,7 @@ export function Card({ className, ...props }: CardProps): ReactElement {
       {...props}
       data-slot="card"
       className={cn(
-        "rounded-xl border border-border/80 bg-card shadow-xs p-(--surface-padding) text-card-foreground",
+        "min-w-0 rounded-2xl bg-card shadow-card p-(--surface-padding) text-card-foreground",
         className,
       )}
     />

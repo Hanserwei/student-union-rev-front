@@ -4,103 +4,118 @@
 @custom-variant compact (&:where([data-density="compact"] *));
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-/*
- * 语义色板：所有颜色只在本文件以 OKLCH 声明，业务层只消费语义工具类。
- * *-soft 系列用于状态徽章、轻提示条与表格高亮；其前景色与底色对比度均满足 WCAG AA（≥ 4.5:1）。
- */
+/* 页面和控件只消费语义色。封面明暗不可预知，媒体遮罩在两种主题下共用一对颜色。 */
 :root {
   color-scheme: light;
-  /* 封面明暗不可预知，遮罩及文字在两种主题下保持同一色对。 */
-  --media-scrim: oklch(0.19 0.025 254);
-  --media-scrim-foreground: oklch(0.99 0.004 250);
-  --background: oklch(0.982 0.004 250);
-  --foreground: oklch(0.235 0.025 254);
-  --card: oklch(1 0 0);
+  --media-scrim: oklch(0.18 0.008 45);
+  --media-scrim-foreground: oklch(0.995 0.002 72);
+  --background: oklch(0.994 0.002 75);
+  --foreground: oklch(0.235 0.009 48);
+  --surface-subtle: oklch(0.969 0.005 70);
+  --card: oklch(0.999 0.001 75);
   --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --scrim: oklch(0.16 0.022 254 / 0.45);
-  --surface-subtle: oklch(0.966 0.006 250);
   --surface-elevated: oklch(1 0 0);
-  --primary: oklch(0.455 0.126 253);
-  --primary-foreground: oklch(0.99 0 0);
-  --primary-soft: oklch(0.95 0.028 253);
-  --primary-soft-foreground: oklch(0.415 0.13 254);
-  --secondary: oklch(0.949 0.011 249);
-  --secondary-foreground: oklch(0.32 0.038 255);
-  --muted: oklch(0.955 0.007 250);
-  --muted-foreground: oklch(0.475 0.026 253);
-  --accent: oklch(0.935 0.02 252);
-  --accent-foreground: oklch(0.334 0.08 251);
-  --destructive: oklch(0.5 0.183 26);
-  --destructive-foreground: oklch(0.99 0 0);
-  --destructive-soft: oklch(0.956 0.026 22);
-  --destructive-soft-foreground: oklch(0.47 0.17 26);
-  --warning: oklch(0.5 0.105 68);
-  --warning-foreground: oklch(0.99 0.008 80);
-  --warning-soft: oklch(0.962 0.045 84);
-  --warning-soft-foreground: oklch(0.45 0.1 60);
-  --success: oklch(0.447 0.101 164);
-  --success-foreground: oklch(0.99 0.006 164);
-  --success-soft: oklch(0.956 0.035 166);
-  --success-soft-foreground: oklch(0.405 0.09 164);
-  --border: oklch(0.9 0.011 250);
-  --input: oklch(0.765 0.022 250);
-  --ring: oklch(0.54 0.165 254);
-  --radius: 0.625rem;
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--foreground);
+  --scrim: oklch(0.19 0.012 40 / 0.34);
+  --glass: oklch(0.998 0.001 75 / 0.88);
+  --highlight: oklch(1 0 0 / 0.85);
+
+  --primary: oklch(0.54 0.2 15);
+  --primary-foreground: oklch(1 0 0);
+  --primary-soft: oklch(0.954 0.022 15);
+  --primary-soft-foreground: oklch(0.494 0.182 14);
+  --secondary: oklch(0.952 0.006 67);
+  --secondary-foreground: oklch(0.345 0.014 50);
+  --muted: oklch(0.956 0.005 68);
+  --muted-foreground: oklch(0.487 0.014 55);
+  --accent: oklch(0.942 0.009 60);
+  --accent-foreground: oklch(0.31 0.015 47);
+
+  --destructive: oklch(0.465 0.154 34);
+  --destructive-foreground: oklch(1 0 0);
+  --destructive-soft: oklch(0.959 0.021 36);
+  --destructive-soft-foreground: oklch(0.435 0.14 33);
+  --warning: oklch(0.484 0.1 67);
+  --warning-foreground: oklch(1 0 0);
+  --warning-soft: oklch(0.965 0.045 86);
+  --warning-soft-foreground: oklch(0.445 0.096 62);
+  --success: oklch(0.475 0.103 161);
+  --success-foreground: oklch(1 0 0);
+  --success-soft: oklch(0.957 0.035 163);
+  --success-soft-foreground: oklch(0.415 0.089 162);
+
+  --border: oklch(0.902 0.007 64);
+  --input: oklch(0.81 0.012 60);
+  --ring: var(--primary);
+  --ambient-shadow-color: oklch(0.26 0.026 45 / 0.09);
+  --cast-shadow-color: oklch(0.26 0.026 45 / 0.15);
+  --radius: 0.875rem;
   --control-height: 2.75rem;
-  --surface-padding: 1.5rem;
+  --surface-padding: 1rem;
 }
 
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
+  --background: oklch(0.185 0.006 49);
+  --foreground: oklch(0.965 0.005 72);
+  --surface-subtle: oklch(0.228 0.007 50);
+  --card: oklch(0.259 0.008 50);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.235 0.021 250);
+  --surface-elevated: oklch(0.295 0.009 51);
+  --popover: var(--surface-elevated);
   --popover-foreground: var(--foreground);
-  --background: oklch(0.18 0.014 250);
-  --foreground: oklch(0.95 0.01 250);
-  --card: oklch(0.219 0.02 250);
-  --surface-subtle: oklch(0.2 0.017 250);
-  --surface-elevated: oklch(0.255 0.022 250);
-  --primary: oklch(0.774 0.105 248);
-  --primary-foreground: oklch(0.195 0.039 253);
-  --primary-soft: oklch(0.3 0.055 253);
-  --primary-soft-foreground: oklch(0.86 0.075 248);
-  --secondary: oklch(0.285 0.029 250);
-  --secondary-foreground: oklch(0.91 0.018 250);
-  --muted: oklch(0.273 0.021 250);
-  --muted-foreground: oklch(0.742 0.023 250);
-  --accent: oklch(0.311 0.044 250);
-  --accent-foreground: oklch(0.883 0.057 250);
-  --destructive: oklch(0.719 0.159 26);
-  --destructive-foreground: oklch(0.17 0.024 26);
-  --destructive-soft: oklch(0.3 0.065 24);
-  --destructive-soft-foreground: oklch(0.84 0.1 24);
-  --warning: oklch(0.81 0.13 76);
+  --scrim: oklch(0.105 0.006 45 / 0.61);
+  --glass: oklch(0.266 0.008 50 / 0.88);
+  --highlight: oklch(0.965 0.009 70 / 0.14);
+
+  --primary: oklch(0.76 0.145 13);
+  --primary-foreground: oklch(0.208 0.035 13);
+  --primary-soft: oklch(0.324 0.063 13);
+  --primary-soft-foreground: oklch(0.855 0.079 14);
+  --secondary: oklch(0.305 0.009 52);
+  --secondary-foreground: oklch(0.913 0.01 65);
+  --muted: oklch(0.282 0.009 52);
+  --muted-foreground: oklch(0.762 0.014 65);
+  --accent: oklch(0.327 0.012 54);
+  --accent-foreground: oklch(0.955 0.009 68);
+
+  --destructive: oklch(0.726 0.16 37);
+  --destructive-foreground: oklch(0.19 0.034 34);
+  --destructive-soft: oklch(0.318 0.064 34);
+  --destructive-soft-foreground: oklch(0.84 0.091 37);
+  --warning: oklch(0.81 0.137 75);
   --warning-foreground: oklch(0.21 0.036 56);
-  --warning-soft: oklch(0.3 0.05 72);
-  --warning-soft-foreground: oklch(0.87 0.11 80);
-  --success: oklch(0.759 0.131 160);
+  --warning-soft: oklch(0.31 0.046 72);
+  --warning-soft-foreground: oklch(0.87 0.104 80);
+  --success: oklch(0.765 0.141 162);
   --success-foreground: oklch(0.19 0.035 164);
-  --success-soft: oklch(0.29 0.045 164);
-  --success-soft-foreground: oklch(0.84 0.11 160);
-  --border: oklch(0.33 0.022 250);
-  --input: oklch(0.5 0.03 250);
-  --ring: oklch(0.766 0.125 249);
+  --success-soft: oklch(0.298 0.046 164);
+  --success-soft-foreground: oklch(0.851 0.103 160);
+
+  --border: oklch(0.357 0.01 51);
+  --input: oklch(0.48 0.014 54);
+  --ring: var(--primary);
+  --ambient-shadow-color: oklch(0.09 0.005 44 / 0.24);
+  --cast-shadow-color: oklch(0.09 0.005 44 / 0.46);
 }
 
 [data-density="compact"] {
   --control-height: 2.125rem;
-  --surface-padding: 1rem;
 }
 
-/* 克制的两级阴影：卡片 shadow-xs 只做轻微托起，浮层 shadow-lg 负责与页面分层。 */
-@theme {
-  --shadow-xs: 0 1px 2px 0 oklch(0.25 0.03 255 / 0.06);
-  --shadow-sm: 0 1px 3px 0 oklch(0.25 0.03 255 / 0.08), 0 1px 2px -1px oklch(0.25 0.03 255 / 0.06);
-  --shadow-lg:
-    0 12px 32px -10px oklch(0.2 0.03 255 / 0.24), 0 4px 12px -4px oklch(0.2 0.03 255 / 0.1);
+/* 环境光扩散与近处投影分层，暗色表面再由 highlight 勾出迎光边缘。 */
+@theme static {
+  --shadow-card: 0 1px 3px var(--ambient-shadow-color), 0 6px 18px -8px var(--ambient-shadow-color);
+  --shadow-float:
+    0 3px 10px -3px var(--ambient-shadow-color), 0 16px 48px -10px var(--cast-shadow-color);
+  --shadow-nav:
+    0 2px 6px var(--ambient-shadow-color), 0 10px 30px -4px var(--cast-shadow-color),
+    0 18px 54px -12px var(--ambient-shadow-color);
+  --shadow-xs: 0 1px 3px var(--ambient-shadow-color);
+  --shadow-sm: var(--shadow-card);
+  --shadow-lg: var(--shadow-float);
 }
 
 @theme inline {
@@ -142,11 +157,14 @@
   --color-media-scrim: var(--media-scrim);
   --color-media-scrim-foreground: var(--media-scrim-foreground);
   --color-scrim: var(--scrim);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-glass: var(--glass);
+  --color-highlight: var(--highlight);
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
-  --radius-2xl: calc(var(--radius) + 6px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 14px);
 }
 
 @layer base {
@@ -163,6 +181,10 @@
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   ::selection {
     background-color: var(--primary-soft);

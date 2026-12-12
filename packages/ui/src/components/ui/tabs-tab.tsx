@@ -12,7 +12,7 @@ export function TabsTab({ className, ...props }: ComponentProps<typeof Tabs.Tab>
       className={(state) =>
         cn(
           focusRing,
-          "min-h-11 min-w-11 rounded-md px-3 py-1 text-sm font-medium text-muted-foreground hover:text-foreground data-active:bg-card data-active:text-foreground data-active:shadow-xs data-disabled:opacity-50 motion-safe:transition-[background-color,color,box-shadow] md:compact:min-h-8",
+          "min-h-11 min-w-11 rounded-md px-3 py-1 text-sm font-medium text-muted-foreground hover:text-foreground data-active:bg-surface-elevated data-active:text-foreground data-active:shadow-card data-active:ring-1 data-active:ring-highlight data-disabled:opacity-50 motion-safe:transition-[background-color,color,box-shadow] md:compact:min-h-8",
           typeof className === "function" ? className(state) : className,
         )
       }

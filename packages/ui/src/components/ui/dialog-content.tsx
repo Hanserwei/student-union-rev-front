@@ -2,6 +2,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import type { ReactElement } from "react";
 import type { DialogContentProps } from "../../lib/component-props";
+import { backdropStyle } from "../../lib/control-styles";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
 
@@ -14,16 +15,13 @@ export function DialogContent({
 }: DialogContentProps): ReactElement {
   return (
     <Dialog.Portal>
-      <Dialog.Backdrop
-        data-slot="dialog-backdrop"
-        className="fixed inset-0 z-50 bg-scrim backdrop-blur-[2px] motion-safe:transition-opacity motion-safe:duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0"
-      />
+      <Dialog.Backdrop data-slot="dialog-backdrop" className={backdropStyle} />
       <Dialog.Popup
         {...props}
         data-slot="dialog-content"
         className={(state) =>
           cn(
-            "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl ring-1 ring-border/70 bg-popover p-(--surface-padding) text-popover-foreground shadow-lg focus:outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
+            "fixed left-1/2 top-1/2 z-50 grid max-h-[90dvh] w-[min(28rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl ring-1 ring-highlight bg-popover p-(--surface-padding) text-popover-foreground shadow-float focus:outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
             showCloseButton && "[&>h2:first-child]:pe-10",
             typeof className === "function" ? className(state) : className,
           )

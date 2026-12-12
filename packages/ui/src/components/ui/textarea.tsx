@@ -9,7 +9,7 @@ export function Textarea({ className, ...props }: TextareaProps): ReactElement {
     <textarea
       {...props}
       data-slot="textarea"
-      className={cn(fieldStyle, focusRing, "min-h-24 resize-y px-3 py-2", className)}
+      className={cn(fieldStyle, focusRing, "min-h-24 resize-y px-3.5 py-2.5", className)}
     />
   );
 }

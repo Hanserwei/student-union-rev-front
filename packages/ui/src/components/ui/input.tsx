@@ -14,7 +14,7 @@ export function Input({ className, ...props }: InputProps): ReactElement {
         cn(
           fieldStyle,
           focusRing,
-          "min-h-11 px-3 md:min-h-(--control-height)",
+          "min-h-11 px-3.5 py-2 md:min-h-(--control-height)",
           typeof className === "function" ? className(state) : className,
         )
       }
