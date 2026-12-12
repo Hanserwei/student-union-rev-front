@@ -10,7 +10,7 @@ export type ReportValues = {
 export type ReportName = keyof ReportValues;
 
 export const fieldLabels = {
-  ageBracket: "成年年龄区间",
+  ageBracket: "年龄段",
   valueRating: "性价比评分",
   recommendationRating: "推荐度评分",
   heightLabel: "身高",
@@ -24,7 +24,7 @@ export const fieldLabels = {
 } satisfies Record<ReportName, string>;
 
 const inputTypes = {
-  ageBracket: "select",
+  ageBracket: "text",
   valueRating: "rating",
   recommendationRating: "rating",
   heightLabel: "text",
@@ -54,8 +54,8 @@ export function readFields(options: Schema["ReportFormOptions"]): ActiveField[] 
     if (fields.some((entry) => entry.name === name)) return;
     fields.push({ ...field, name });
   }
-  // 这四个字段是提交契约必填项；字典缺失时暂停投稿，避免以本地年龄或评分值补全。
-  for (const key of ["ageBracket", "experienceText", "recommendationRating", "valueRating"]) {
+  // 正文和两项评分是提交契约必填项，评分档位必须来自服务端。
+  for (const key of ["experienceText", "recommendationRating", "valueRating"]) {
     const field = fields.find((entry) => entry.name === key);
     if (!field || (key !== "experienceText" && !field.suggestions?.length)) return;
   }
@@ -99,8 +99,6 @@ export function reportSchema(fields: ActiveField[]): z.ZodType<ReportValues, Rep
       let message: string | undefined;
       if (typeof value === "string") {
         message = textError(value, field);
-        if (field.inputType === "select" && !field.suggestions?.includes(value))
-          message = "请选择有效的成年年龄区间。";
       } else if (
         typeof value === "number" &&
         (!Number.isInteger(value) || value < 1 || value > (field.suggestions?.length ?? 0))

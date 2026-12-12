@@ -41,12 +41,20 @@ for (const dark of [false, true]) {
     await page.getByRole("button", { name: "返回", exact: true }).click();
     await page.getByRole("link", { name: /我的收藏/ }).click();
     await page.getByRole("link", { name: /CD-101/ }).click();
-    await page.getByRole("link", { name: "写体验报告" }).click();
+    const writeReport = page.getByRole("link", { name: "写体验报告" });
+    await expect(writeReport).toBeVisible();
+    await expect(page.getByText("年龄", { exact: true })).toHaveCount(0);
+    await writeReport.click();
     await page
       .getByRole("textbox", { name: "体验正文" })
       .fill("本次到访的预约顺利，现场体验与事先介绍一致。");
-    await page.getByRole("combobox", { name: "成年年龄区间" }).click();
-    await page.getByRole("option", { name: "25–34", exact: true }).click();
+    const age = page.getByRole("textbox", { name: "年龄段" });
+    await expect(age).toHaveValue("");
+    if (dark) {
+      await page.getByRole("button", { name: "25–34", exact: true }).click();
+      await expect(age).toHaveValue("25–34");
+      await age.fill("   ");
+    }
     await page
       .getByRole("group", { name: "性价比评分", exact: true })
       .getByRole("button", { name: /^4 分/ })

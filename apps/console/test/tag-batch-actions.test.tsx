@@ -24,7 +24,7 @@ it("批量新增标签解析应校验缺失字段、批次重码与 50 条上限
   ]);
 });
 
-it("分组详情支持批量新增标签并展示低龄语义与重码拦截明细", async () => {
+it("批量新增标签时应原样提交年龄提示，并单独展示编码冲突", async () => {
   let createBody: unknown;
   let reads = 0;
 
@@ -40,12 +40,12 @@ it("分组详情支持批量新增标签并展示低龄语义与重码拦截明�
         succeededCount: 1,
         failedCount: 1,
         items: [
-          { id: "gentle", status: "SUCCEEDED", version: 0 },
+          { id: "guided", status: "SUCCEEDED", version: 0 },
           {
-            id: "blocked",
+            id: "portrait",
             status: "FAILED",
-            errorCode: "VALIDATION_FAILED",
-            detail: "名称命中低龄敏感词限制",
+            errorCode: "CONFLICT",
+            detail: "标签编码已被占用",
           },
         ],
       } satisfies components["schemas"]["BatchOperationResult"]);
@@ -58,9 +58,9 @@ it("分组详情支持批量新增标签并展示低龄语义与重码拦截明�
 
   const createDialog = within(await screen.findByRole("dialog"));
   fireEvent.change(createDialog.getByLabelText(/批量录入/), {
-    target: { value: "gentle,温柔体贴,沟通耐心\nblocked,违禁词" },
+    target: { value: "guided,家庭导览,儿童请由家长陪同\nportrait,肖像摄影" },
   });
-  expect(createDialog.getByText("温柔体贴")).toBeDefined();
+  expect(createDialog.getByText("家庭导览")).toBeDefined();
   fireEvent.click(createDialog.getByRole("button", { name: "确认批量新增（2）" }));
 
   await waitFor(() =>
@@ -68,15 +68,15 @@ it("分组详情支持批量新增标签并展示低龄语义与重码拦截明�
       groupId,
       items: [
         {
-          code: "gentle",
-          name: "温柔体贴",
-          description: "沟通耐心",
+          code: "guided",
+          name: "家庭导览",
+          description: "儿童请由家长陪同",
           enabled: true,
           quickFilter: false,
         },
         {
-          code: "blocked",
-          name: "违禁词",
+          code: "portrait",
+          name: "肖像摄影",
           description: null,
           enabled: true,
           quickFilter: false,
@@ -87,8 +87,8 @@ it("分组详情支持批量新增标签并展示低龄语义与重码拦截明�
 
   const resultDialog = within(await screen.findByRole("dialog"));
   expect(resultDialog.getByText("批量新增标签结果")).toBeDefined();
-  expect(resultDialog.getByText("违禁词（blocked）")).toBeDefined();
-  expect(resultDialog.getByText("名称命中低龄敏感词限制")).toBeDefined();
+  expect(resultDialog.getByText("肖像摄影（portrait）")).toBeDefined();
+  expect(resultDialog.getByText("标签编码已被占用")).toBeDefined();
   await waitFor(() => expect(reads).toBeGreaterThan(initialReads));
 });
 

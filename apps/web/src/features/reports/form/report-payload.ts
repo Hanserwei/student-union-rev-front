@@ -8,13 +8,13 @@ export function reportPayload(
   member: boolean,
 ): components["schemas"]["SubmitReportRequest"] {
   const body: components["schemas"]["SubmitReportRequest"] = {
-    ageBracket: values.ageBracket,
     valueRating: values.valueRating,
     recommendationRating: values.recommendationRating,
     experienceText: values.experienceText.trim(),
   };
   for (const { name } of fields) {
     switch (name) {
+      case "ageBracket":
       case "heightLabel":
       case "weightLabel":
       case "bodyTypeLabel":

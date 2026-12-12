@@ -20,7 +20,7 @@ function requireResult(data: BatchOperationResult | undefined): BatchOperationRe
   return data;
 }
 
-/** 批量在指定标签组下创建标签（最多 50 条），返回逐项创建及合规/重码拦截明细。 */
+/** 批量在指定标签组下创建标签（最多 50 条），按编码返回每项的创建结果。 */
 export async function batchCreateTags(
   groupId: string,
   items: TagBatchCreateItem[],

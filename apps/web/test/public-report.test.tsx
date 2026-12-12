@@ -9,6 +9,27 @@ import { renderRoute } from "./render-route";
 const server = detailServer();
 const reportId = "61dd64ce-9982-4aef-8596-2890f8b35271";
 
+it("公开报告缺少年龄段时应隐藏该项并保留其他资料", async () => {
+  server.use(
+    http.get("*/api/v1/public/reports/:reportId", () =>
+      HttpResponse.json({
+        pinned: false,
+        verifiedEvidence: false,
+        anonymous: true,
+        ageBracket: null,
+        heightLabel: "约 170 cm",
+        recommendationRating: 4,
+        valueRating: 5,
+      } satisfies components["schemas"]["PublicReportDetail"]),
+    ),
+  );
+
+  await renderRoute(`/reports/${reportId}`);
+
+  expect(await screen.findByText("约 170 cm")).toBeDefined();
+  expect(screen.queryByText("年龄段")).toBeNull();
+});
+
 it("翻页后应按 URL 中的新页码读取后续报告摘要", async () => {
   server.use(
     http.get(reportsPath, ({ request }) => {

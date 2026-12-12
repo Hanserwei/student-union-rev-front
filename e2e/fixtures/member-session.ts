@@ -113,6 +113,7 @@ export async function mockMemberSession(context: BrowserContext): Promise<string
     }
     if (path === `/public/listings/${displayCode}/reports` && write) {
       expect(request.headers()["x-city-code"]).toBe("cd");
+      expect(request.postDataJSON()).not.toHaveProperty("ageBracket");
       expect(request.postDataJSON()).toMatchObject({
         evidences: [evidence],
         valueRating: 4,

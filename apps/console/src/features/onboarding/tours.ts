@@ -121,7 +121,7 @@ export const CONSOLE_TOURS: Readonly<Record<TourId, TourDefinition>> = {
         id: "reviewer-nav",
         title: "双审核队列分工",
         description:
-          "「档案审核」用于核验主体合规并放行后续发布；「报告审核」用于审批体验报告、核验私有凭证以及判定实拍素材奖励。",
+          "档案通过审核后，由管理员单独发布。审核体验报告时，还要分别核验私有凭证和判定实拍素材奖励资格。",
         targets: ["console-sidebar", "console-mobile-nav"],
         placement: "right",
       },
@@ -129,7 +129,7 @@ export const CONSOLE_TOURS: Readonly<Record<TourId, TourDefinition>> = {
         id: "reviewer-queue-compliance",
         title: "队列筛选与合规核验红线",
         description:
-          "默认展示待处理队列，筛选条件与 URL 同步可直接分享。进入详情页后，三项合规确认（年满 18 周岁、内容合法、发布授权）须逐项人工核对勾选；若提交遇 409 乐观锁冲突，请刷新后基于最新资料重新核对。",
+          "默认展示待处理队列，可直接分享筛选后的链接。进入详情页后，请分别核对内容合法性与发布授权并勾选确认。若提交时遇到 409 冲突，请刷新后根据最新资料重新核对。",
         targets: ["review-queue-overview"],
         placement: "bottom",
       },
@@ -146,7 +146,7 @@ export const CONSOLE_TOURS: Readonly<Record<TourId, TourDefinition>> = {
   [TOUR_IDS.reviewWorkflow]: {
     id: TOUR_IDS.reviewWorkflow,
     label: "审核工作台指引",
-    summary: "工作城市隔离、三项合规确认与凭证/奖励区分",
+    summary: "工作城市、内容合法性与发布授权、凭证核验与实拍奖励",
     kind: "topic",
     roleScope: "all",
     entryPath: "/review/listings",
@@ -170,9 +170,9 @@ export const CONSOLE_TOURS: Readonly<Record<TourId, TourDefinition>> = {
       },
       {
         id: "topic-review-compliance",
-        title: "三项合规确认与 409 并发保护",
+        title: "两项合规确认与版本冲突处理",
         description:
-          "详情页中的「已核验主体年满 18 周岁、已确认内容合法、已确认获得发布授权」默认不勾选，必须逐项人工核对。所有审批提交携带数据版本，遇 409 冲突时请刷新后重新核对。",
+          "「已确认内容合法」和「已确认获得发布授权」默认均未勾选，须逐项人工核对。若提交时遇到 409 冲突，请刷新后重新核对。",
         targets: ["review-decision-compliance", "review-queue-overview"],
         placement: "left",
       },
@@ -224,7 +224,7 @@ export const CONSOLE_TOURS: Readonly<Record<TourId, TourDefinition>> = {
         id: "topic-cold-listings",
         title: "第三步：录入档案并提交审核核验",
         description:
-          "在「车库档案」中按城市与行政区录入档案基础信息、报价档位、联系入口与合规格媒体。新建档案默认为待核验草稿，须在「档案审核」通过三项合规核验后方可发布上架。",
+          "在「车库档案」中按城市与行政区录入基础信息、报价档位、联系入口与媒体。年龄可留空。新档案默认为待核验草稿，审核员确认内容合法且已获发布授权后，管理员方可发布。",
         targets: ["listings-header", "listings-filters", "console-sidebar", "console-mobile-nav"],
         placement: "bottom",
       },

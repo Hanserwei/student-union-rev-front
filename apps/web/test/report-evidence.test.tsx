@@ -97,8 +97,9 @@ it("会员凭证逐张使用 multipart 上传并随投稿认领，成功后展�
 
   expect(await screen.findByRole("heading", { name: "报告已提交" })).toBeDefined();
   expect(submitted).toHaveBeenCalledWith(
-    expect.objectContaining({ evidences: [claim], ageBracket: "服务端成年组", anonymous: false }),
+    expect.objectContaining({ evidences: [claim], anonymous: false }),
   );
+  expect(submitted.mock.calls[0]?.[0]).not.toHaveProperty("ageBracket");
   expect(submitted.mock.calls[0]?.[0]).not.toHaveProperty("weightLabel");
   expect(screen.getByText("1 张")).toBeDefined();
   expect(screen.getByRole("link", { name: "查看我的报告" })).toBeDefined();

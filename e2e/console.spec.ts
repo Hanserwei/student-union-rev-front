@@ -5,9 +5,11 @@ import { consoleSession } from "./fixtures/console-session";
 
 async function confirmCompliance(page: Page, action: string): Promise<void> {
   const submit = page.getByRole("button", { name: action, exact: true });
-  await expect(submit).toBeDisabled();
-  for (const label of ["已核验主体年满 18 周岁", "已确认内容合法", "已确认获得发布授权"]) {
-    const checkbox = page.getByRole("checkbox", { name: label });
+  const compliance = page.getByRole("group", { name: "逐项合规确认" });
+  await expect(compliance.getByRole("checkbox")).toHaveCount(2);
+  for (const label of ["已确认内容合法", "已确认获得发布授权"]) {
+    await expect(submit).toBeDisabled();
+    const checkbox = compliance.getByRole("checkbox", { name: label });
     await expect(checkbox).not.toBeChecked();
     await checkbox.check();
   }

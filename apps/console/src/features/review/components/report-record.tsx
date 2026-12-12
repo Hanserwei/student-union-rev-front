@@ -45,7 +45,7 @@ export function ReportRecord({
       label: "合规状态",
       children: <StatusBadge labels={complianceLabels} value={report.complianceStatus} />,
     },
-    { key: "ageBracket", label: "成年年龄段", children: displayText(c?.ageBracket) },
+    { key: "ageBracket", label: "年龄段", children: displayText(c?.ageBracket) },
     { key: "bodyType", label: "外形", children: displayText(c?.bodyTypeLabel) },
     { key: "height", label: "身高", children: displayText(c?.heightLabel) },
     { key: "weight", label: "体重", children: displayText(c?.weightLabel) },

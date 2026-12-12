@@ -102,7 +102,7 @@ export function TagBatchCreateModal({
         <Typography.Paragraph type="secondary" className="mb-0!">
           每行录入一条标签，格式为 <code>编码,名称</code> 或 <code>编码,名称,说明</code>
           （支持中英文逗号，单次最多 {MAX_TAG_BATCH_CREATE}{" "}
-          条）。低龄敏感语义或编码冲突将由后端逐条拦截并在结果明细中列出。
+          条）。提交后可在结果明细中查看编码冲突等失败原因。
         </Typography.Paragraph>
         <Form.Item
           layout="vertical"

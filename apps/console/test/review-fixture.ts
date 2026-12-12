@@ -60,6 +60,6 @@ export function reviewServer(): ReturnType<typeof setupServer> {
   return server;
 }
 export function confirmCompliance(): void {
-  for (const name of ["已核验主体年满 18 周岁", "已确认内容合法", "已确认获得发布授权"])
+  for (const name of ["已确认内容合法", "已确认获得发布授权"])
     fireEvent.click(screen.getByRole("checkbox", { name }));
 }

@@ -121,7 +121,7 @@ export async function consoleSession(
       pinned: false,
       evidenceCount: 0,
     };
-    const confirm = { adultVerified: true, contentLawful: true, publicationAuthorized: true };
+    const confirm = { contentLawful: true, publicationAuthorized: true };
     if (path === "/review/listings/stats")
       return route.fulfill({
         json: { pendingCount: 1, verifiedUnpublishedCount: 0, revokedCount: 0 },
@@ -146,7 +146,7 @@ export async function consoleSession(
       return route.fulfill({ json: { ...listing, verifiedBadge: false } });
     if (path === `/review/listings/${listingId}/verify`) {
       expect(city).toBe("cq");
-      expect(req.postDataJSON()).toMatchObject({ ...confirm, expectedVersion: 2 });
+      expect(req.postDataJSON()).toEqual({ ...confirm, expectedVersion: 2, note: null });
       verified = true;
       return route.fulfill({ json: { ...listing, complianceStatus: "VERIFIED", version: 3 } });
     }
@@ -167,11 +167,14 @@ export async function consoleSession(
     if (path === `/review/reports/${reportId}/events`) return route.fulfill({ json: [] });
     if (path === `/review/reports/${reportId}/approve`) {
       expect(city).toBe("cq");
-      expect(req.postDataJSON()).toMatchObject({
+      expect(req.postDataJSON()).toEqual({
         ...confirm,
         expectedVersion: 4,
         evidenceVerified: false,
         authorizedMediaBonus: false,
+        publicSignatureAuthorized: false,
+        publicVerifierLabel: null,
+        verifiedAt: null,
       });
       approved = true;
       return route.fulfill({ status: 204 });

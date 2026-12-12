@@ -49,8 +49,7 @@ function buildLabelMap(rows: readonly ReviewQueueItem[]): Map<string, string> {
 /**
  * 报告审核队列的批量驳回操作条与弹窗。
  *
- * Why: 成年主体合规审核必须逐条人工核验三项合规确认，因此队列仅提供「批量驳回」，
- * 严禁提供任何批量通过或批量核验入口。
+ * 每篇报告的内容合法性与发布授权都需人工核对，因此队列只支持批量驳回。
  */
 export function ReportBatchReject({ city, selection }: ReportBatchRejectProps): ReactElement {
   const cache = useQueryClient();

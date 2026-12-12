@@ -1,4 +1,4 @@
-import { Button, Input, Select, Switch, Textarea } from "@student-union/ui";
+import { Button, Input, Switch, Textarea } from "@student-union/ui";
 import type { ReactElement } from "react";
 import { type ActiveField, charCount, fieldLabels, type ReportValues } from "./report-fields";
 import { choiceStyle, controlStyle } from "./report-styles";
@@ -33,20 +33,6 @@ export function ReportControl({
   };
   const suggestions = spec.suggestions ?? [];
   switch (spec.inputType) {
-    case "select":
-      return (
-        <Select
-          {...accessible}
-          className={controlStyle}
-          value={String(value)}
-          onValueChange={change}
-          placeholder="请选择成年年龄区间"
-          options={[
-            { value: "", label: "请选择成年年龄区间" },
-            ...suggestions.map((label) => ({ label, value: label })),
-          ]}
-        />
-      );
     case "textarea":
       return (
         <>

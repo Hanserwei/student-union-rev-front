@@ -206,7 +206,7 @@ journalctl -u student-union -b -n 100 --no-pager
 runuser -u postgres -- psql -d student_union -c 'SELECT version, success FROM flyway_schema_history ORDER BY installed_rank'
 ```
 
-首次引导应看到“首次部署的管理员账号已创建”。当前版本的空库应成功执行 V1–V17。`prod` 不加载演示数据，默认开启竞拍到期扫描和 UTC 日榜结算。项目会在启动时重投未完成的应用事件，因此恢复演练使用隔离数据库和媒体目录。
+首次引导应看到“首次部署的管理员账号已创建”。当前版本的空库应成功执行 V1–V23。`prod` 不加载演示数据，默认开启竞拍到期扫描和 UTC 日榜结算。项目会在启动时重投未完成的应用事件，因此恢复演练使用隔离数据库和媒体目录。
 
 **注册验收。** 检查 `GET /api/v1/public/auth/registration-challenge` 返回的 `enabled` 为真、`siteKey` 有值、`action` 为 `register`。中国区 Enterprise 组件设 `TURNSTILE_CHINA_ENDPOINT=true`，同时确保后端从中国大陆出口访问 Siteverify。浏览器和服务端分别需要访问同一区域的 Cloudflare 服务。纯离线且仅供既有会员使用时，先在所有入口封闭注册接口、限制后端直连，再覆盖验证码开关并移除上述密钥占位配置。离线自助注册需要另接自托管验证器。[Cloudflare 中国区部署](https://developers.cloudflare.com/turnstile/get-started/turnstile-in-china/)
 
@@ -343,11 +343,13 @@ curl -fsS "$WEB/api/v1/public/listings?size=1" | jq -e '.items | type == "array"
 | 手机打开 C 端，桌面打开工作台，分别从子页面刷新 | 两个域名显示各自应用，JS/CSS 为 200。城市与筛选 URL 刷新后可还原 |
 | 用测试会员注册或登录 C 端，打开“我的”，再退出 | 登录后 `GET /api/v1/me` 为 200，退出后为 401。登录和退出后均有新的 `GET /api/v1/public/ping`，下一次写请求没有 CSRF 403。浏览器中 `SU_SESSION` 为 Secure、HttpOnly、SameSite=Lax。两个域名分别登录 |
 | 管理员在工作台新建一条可撤回的测试草稿 | 保存成功，管理请求通过参数或请求体选择城市，开发者工具中没有 `X-City-Code`。审核员账号需先获授 REVIEWER 角色和城市，在 `/review/listings` 选中授权城市后可读队列 |
-| 在验收城市用获授权的测试档案和无敏感内容的图片跑一次投稿 | 已核验并发布的档案可访问，表单字典正常，上传返回 201、提交返回待审回执。审核员可看到私有预览，响应有 `Cache-Control: no-store`。成年、合法、授权三项初始均未勾选，按实际材料分别确认。验收完撤下测试内容 |
+| 在验收城市用获授权的测试档案和无敏感内容的图片跑一次投稿 | 档案年龄留空可核验并发布。投稿时年龄段可留空、手填或点选建议，上传返回 201，提交返回待审回执。审核员可看到私有预览，响应有 `Cache-Control: no-store`。档案核验和报告审批中的内容合法、发布授权两项初始均未勾选，按实际材料分别确认。验收完撤下测试内容 |
 
 **放量条件**　两个入口可用，数据库及城市读写正常，会话和 CSRF 轮换通过，计划开放的业务链路已验收。记录版本号、时间、域名、验收人和失败请求的 `traceId`。遇到持续 5xx、错城、鉴权异常或私有预览可被匿名读取时，保持测试访问范围并按第 8 节处理。
 
 ## 8. 后续发布、备份和回滚
+
+**升级到 V23 时**，先让所有旧后端实例退出，确认新后端已完成 Flyway V23 迁移，再开放新版前端。旧后端仍要求年龄核验，且无法读取部分新格式数据，写入新数据后须先验证兼容性再回滚。
 
 这是单实例停机发布。先完成第 1 节和第 3 节的解包，将新版本放在独立的 `$DST`。保留旧包、旧配置和两份媒体数据。以下在目标机 root Bash 执行，确认 `BASE=/srv/student-union`、`DST` 为新版本的绝对路径。若还有其他采集服务或写入实例，先暂停它们。
 

@@ -140,21 +140,21 @@ it("在审核详情页启动当前页审核指引不改动合规复选框，跨�
   const router = await renderRoute(`/review/listings/${listingId}/?reviewCity=cd`, {
     onboarding: "completed",
   });
-  const adultBox = (await screen.findByRole("checkbox", {
-    name: "已核验主体年满 18 周岁",
-  })) as HTMLInputElement;
-  expect(adultBox.checked).toBe(false);
+  const contentBox = await screen.findByRole<HTMLInputElement>("checkbox", {
+    name: "已确认内容合法",
+  });
+  expect(contentBox.checked).toBe(false);
 
   // 当前页直接启动「审核工作台指引」不应自动勾选任何合规确认项。
   fireEvent.click(screen.getByRole("button", { name: "新手引导" }));
   fireEvent.click(await screen.findByText("开始当前页引导 · 审核工作台指引"));
   expect(await screen.findByText("工作城市严格隔离")).toBeDefined();
-  expect(adultBox.checked).toBe(false);
+  expect(contentBox.checked).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "关闭新手引导" }));
 
   // 人工勾选后尝试点击需跳转路由的「冷启动建站指引」，应弹出确认弹窗且取消后保留勾选。
-  fireEvent.click(adultBox);
-  expect(adultBox.checked).toBe(true);
+  fireEvent.click(contentBox);
+  expect(contentBox.checked).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "新手引导" }));
   fireEvent.click(await screen.findByText("冷启动建站指引"));
 
@@ -166,7 +166,7 @@ it("在审核详情页启动当前页审核指引不改动合规复选框，跨�
     expect(screen.queryByRole("dialog", { name: "离开当前页面并启动指引？" })).toBeNull(),
   );
   expect(router.state.location.pathname).toBe(`/review/listings/${listingId}`);
-  expect(adultBox.checked).toBe(true);
+  expect(contentBox.checked).toBe(true);
 });
 
 it("同一浏览器内管理员完成引导后切号登录纯审核员，仍会按账号独立触发审核入门引导", async () => {

@@ -5,7 +5,7 @@ export const listing = {
   displayCode: "CD-101",
   stageName: "青禾",
   verifiedBadge: false,
-  age: 26,
+  age: null,
   realShotCount: 0,
 } satisfies components["schemas"]["ListingDetailResponse"];
 
@@ -24,7 +24,13 @@ const form = {
       minLength: 10,
       maxLength: 200,
     },
-    { name: "ageBracket", inputType: "select", required: true, suggestions: ["25–34"] },
+    {
+      name: "ageBracket",
+      inputType: "text",
+      required: false,
+      maxLength: 32,
+      suggestions: ["25–34"],
+    },
     { name: "valueRating", inputType: "rating", required: true, suggestions: rating },
     { name: "recommendationRating", inputType: "rating", required: true, suggestions: rating },
     { name: "anonymous", inputType: "switch", required: false },

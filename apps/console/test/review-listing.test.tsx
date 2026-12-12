@@ -5,7 +5,7 @@ import { renderRoute } from "./render-route";
 import { confirmCompliance, listing, listingId, reviewServer } from "./review-fixture";
 
 const server = reviewServer();
-it("档案核验必须逐项人工勾选三项后才允许提交所读版本", async () => {
+it("档案核验须分别确认内容合法与发布授权后才能提交所读版本", async () => {
   const received = vi.fn();
   server.use(
     http.post("*/api/v1/review/listings/:id/verify", async ({ request }) => {
@@ -16,7 +16,7 @@ it("档案核验必须逐项人工勾选三项后才允许提交所读版本", a
   await renderRoute(`/review/listings/${listingId}`);
   const save = await screen.findByRole("button", { name: "确认档案核验" });
   const confirm = screen.getAllByRole("checkbox");
-  expect(confirm).toHaveLength(3);
+  expect(confirm).toHaveLength(2);
   expect(confirm.every((box) => box.getAttribute("aria-checked") === "false")).toBe(true);
   for (const box of confirm) {
     expect(save).toHaveProperty("disabled", true);
@@ -26,7 +26,6 @@ it("档案核验必须逐项人工勾选三项后才允许提交所读版本", a
 
   await waitFor(() =>
     expect(received).toHaveBeenCalledWith("cd", {
-      adultVerified: true,
       contentLawful: true,
       publicationAuthorized: true,
       expectedVersion: 4,
@@ -35,7 +34,7 @@ it("档案核验必须逐项人工勾选三项后才允许提交所读版本", a
   );
 });
 
-it("过期档案版本应保留冲突提示并在手动刷新后重新要求三项确认", async () => {
+it("过期档案版本应保留冲突提示并在手动刷新后重新要求两项确认", async () => {
   let version = 4;
   const attempts = vi.fn();
   server.use(

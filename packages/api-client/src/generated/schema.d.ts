@@ -4093,6 +4093,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description 对当前版本确认内容合法且已获发布授权。核验通过后，管理员仍须单独发布档案。 */
         post: operations["verify"];
         delete?: never;
         options?: never;
@@ -4190,6 +4191,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description 确认内容合法且已获发布授权后通过报告。凭证有效性和实拍奖励资格分别确认。 */
         post: operations["approve"];
         delete?: never;
         options?: never;
@@ -5052,7 +5054,6 @@ export interface components {
             type?: string;
         };
         ApprovalRequest: {
-            adultVerified: boolean;
             authorizedMediaBonus: boolean;
             contentLawful: boolean;
             evidenceVerified: boolean;
@@ -5772,8 +5773,7 @@ export interface components {
             sortOrder: number;
         };
         ListingDetailResponse: {
-            /** Format: int32 */
-            age: number;
+            age?: number | null;
             /** @enum {string} */
             availabilityStatus?: "OPEN" | "RESTING" | "UNKNOWN";
             contacts?: components["schemas"]["ContactResponse"][];
@@ -5907,7 +5907,6 @@ export interface components {
             tagIds?: string[] | null;
         };
         ListingVerificationRequest: {
-            adultVerified: boolean;
             contentLawful: boolean;
             /** Format: int64 */
             expectedVersion: number;
@@ -6414,7 +6413,7 @@ export interface components {
             url?: string;
         };
         PublicReportDetail: {
-            ageBracket?: string;
+            ageBracket?: string | null;
             anonymous: boolean;
             author?: components["schemas"]["ReportAuthor"] | null;
             bodyTypeLabel?: string | null;
@@ -6583,7 +6582,7 @@ export interface components {
             displayName?: string;
         };
         ReportContent: {
-            ageBracket?: string;
+            ageBracket?: string | null;
             bodyTypeLabel?: string | null;
             experienceText?: string;
             heightLabel?: string | null;
@@ -6794,7 +6793,7 @@ export interface components {
             submittedAt?: string;
         };
         SubmitReportRequest: {
-            ageBracket: string;
+            ageBracket?: string | null;
             anonymous?: boolean | null;
             bodyTypeLabel?: string | null;
             evidences?: components["schemas"]["ReviewEvidenceClaim"][] | null;

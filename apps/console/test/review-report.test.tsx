@@ -28,7 +28,6 @@ it.each([
 
     await waitFor(() =>
       expect(received).toHaveBeenCalledWith({
-        adultVerified: true,
         contentLawful: true,
         publicationAuthorized: true,
         expectedVersion: 7,

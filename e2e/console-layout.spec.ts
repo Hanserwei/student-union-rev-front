@@ -225,13 +225,13 @@ for (const [name, path] of [
     await page.goto(`${path}?reviewCity=cq`);
     const divider = page.locator('[role="separator"][aria-orientation="vertical"]');
     await expect(divider).toHaveCount(1);
-    const adult = page.getByRole("checkbox", { name: "已核验主体年满 18 周岁" });
-    await adult.check();
+    const authorization = page.getByRole("checkbox", { name: "已确认获得发布授权" });
+    await authorization.check();
 
     await page.setViewportSize({ width: 920, height: 850 });
 
     await expect(divider).toHaveCount(0);
-    await expect(adult).toBeChecked();
+    await expect(authorization).toBeChecked();
     await expect(page.getByRole("checkbox", { name: "已确认内容合法" })).not.toBeChecked();
   });
 }

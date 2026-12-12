@@ -3,11 +3,13 @@ import { z } from "zod";
 import { displayCodeSchema, publicMediaUrl, publicUrl } from "../../../lib/catalog-validation";
 
 const required = z.string().trim().min(1, "请填写此项");
-const positive = z
+const int32Limit = z.string().refine((n) => Number(n) <= 2_147_483_647, "数值超出范围");
+const optionalAge = z.string().regex(/^\d*$/, "请输入非负整数").pipe(int32Limit);
+const optionalPositive = z
   .string()
-  .regex(/^\d+$/, "请输入正整数")
-  .refine((n) => Number(n) > 0, "请输入正整数")
-  .refine((n) => Number(n) <= 2147483647, "数值超出范围");
+  .refine((n) => n === "" || (/^\d+$/.test(n) && Number(n) > 0), "请输入正整数")
+  .pipe(int32Limit);
+const positive = optionalPositive.refine((n) => n !== "", "请输入正整数");
 export const channels = z.enum(["TELEGRAM", "WECHAT", "QQ", "YUNI", "PHONE"]);
 export const channelLabels = {
   TELEGRAM: "Telegram",
@@ -33,8 +35,8 @@ export const listingFormSchema = z.object({
     landmark: z.string(),
     profileSummary: z.string(),
     serviceDescription: z.string(),
-    age: positive.refine((n) => Number(n) >= 18, "主体须年满 18 周岁").or(z.literal("")),
-    heightCm: positive.or(z.literal("")),
+    age: optionalAge,
+    heightCm: optionalPositive,
     weightDescription: z
       .string()
       .trim()
@@ -57,7 +59,7 @@ export const listingFormSchema = z.object({
         .toUpperCase()
         .regex(/^(?:[A-Z]{3})?$/, "请填写三位大写币种代码"),
       serviceCount: positive,
-      durationMinutes: positive.or(z.literal("")),
+      durationMinutes: optionalPositive,
     }),
   ),
   contacts: z.array(

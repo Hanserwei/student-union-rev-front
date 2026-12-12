@@ -52,14 +52,14 @@ it("点击标签行可在右侧抽屉中编辑快捷标签，保留所属分组�
   expect(router.state.location.search).toMatchObject({ groupId });
 });
 
-it("抽屉新建标签被合规规则拒绝时应把提示关联到错误字段并保留用户输入", async () => {
+it("抽屉新建标签校验失败时应把提示关联到错误字段并保留用户输入", async () => {
   server.use(
     http.post("*/api/v1/admin/tags", () =>
       HttpResponse.json(
         {
           code: "VALIDATION_FAILED",
-          detail: "标签资料不符合合规要求",
-          fieldErrors: [{ field: "name", message: "名称含低龄语义" }],
+          detail: "请检查标签资料",
+          fieldErrors: [{ field: "name", message: "请修改标签名称" }],
         },
         { status: 400, headers: { "Content-Type": "application/problem+json" } },
       ),
@@ -75,7 +75,7 @@ it("抽屉新建标签被合规规则拒绝时应把提示关联到错误字段�
 
   await waitFor(() =>
     expect(
-      drawer.getByRole("textbox", { name: "标签名称", description: "名称含低龄语义" }),
+      drawer.getByRole("textbox", { name: "标签名称", description: "请修改标签名称" }),
     ).toHaveProperty("value", "测试名称"),
   );
 });
@@ -121,8 +121,8 @@ it("支持底部行内快捷添加自动派生编码并连续录入，校验失�
         return HttpResponse.json(
           {
             code: "VALIDATION_FAILED",
-            detail: "标签资料不符合合规要求",
-            fieldErrors: [{ field: "name", message: "名称不符合合规要求" }],
+            detail: "请检查标签资料",
+            fieldErrors: [{ field: "name", message: "请修改标签名称" }],
           },
           { status: 400, headers: { "Content-Type": "application/problem+json" } },
         );
@@ -175,7 +175,7 @@ it("支持底部行内快捷添加自动派生编码并连续录入，校验失�
   expect((codeInput as HTMLInputElement).value).toMatch(/^tag-[a-z0-9]{4}$/);
   fireEvent.keyDown(nameInput, { key: "Enter" });
 
-  expect(await screen.findByText("名称不符合合规要求")).toBeDefined();
+  expect(await screen.findByText("请修改标签名称")).toBeDefined();
   expect(nameInput).toHaveProperty("value", "森系");
   await waitFor(() => expect(document.activeElement).toBe(nameInput));
 

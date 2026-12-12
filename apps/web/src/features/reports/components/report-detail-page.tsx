@@ -27,7 +27,7 @@ export function ReportDetailPage(): ReactElement {
   const report = query.data;
   const listing = report.listing;
   const facts = [
-    ["成年年龄区间", report.ageBracket],
+    ["年龄段", report.ageBracket],
     ["身高", report.heightLabel],
     ["体重", report.weightLabel],
     ["体型", report.bodyTypeLabel],

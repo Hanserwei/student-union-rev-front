@@ -142,7 +142,7 @@
 - **设计体系与主题同步**：B 端严格遵循 `antd design.md` 企业中后台设计规范，组件层采用 **Ant Design v6 (`antd`) + `@ant-design/icons` + `@ant-design/cssinjs`**，Tailwind CSS v4 仅承担网格、间距与响应式布局辅助（在 `apps/console/src/styles.css` 顶部声明 `@layer theme, base, antd, components, utilities;` 并配合 `<StyleProvider layer>` 保障样式层优先级可控）。
 - **亮暗模式与 Token 体系**：应用壳层通过 `ConfigProvider` 的 `theme` 配置统一驱动视觉——亮色模式使用 `theme.defaultAlgorithm`，暗色模式使用 `theme.darkAlgorithm`，与 `document.documentElement.dataset.theme` 及持久化外观状态保持严格同步；静态反馈统一经由 `<App>` 上下文获取，禁止绕过 Token 手写零散覆盖样式或使用 Ant Design v5 已废弃属性。
 - **壳层与城市隔离**：桌面端保持左侧可折叠侧栏（`Layout.Sider` + 分组 `Menu`）+ 顶部面包屑（`Breadcrumb`）与外观/会话操作区 + 内容区高密度表格（Ant Design `Table`）/分屏工作台，窄屏自动响应式适配；严禁在管理端显示 C 端风格的全局城市头切换器（管理端城市筛选只能出现在具体列表/表单的显式 `cityCode` 控件内）。
-- **合规审核工作台**：审核工作台采用左右分屏（左：私有凭证/实拍安全预览区；右：资料核对 + 三项默认未勾选的合规确认框 + 决策理由栏）。
+- **合规审核工作台**采用左右分屏。左侧安全预览私有凭证和实拍，右侧核对资料并填写决策理由。内容合法和发布授权分别使用独立的确认框，默认均未勾选。
 - B 端总览使用 `@ant-design/plots` 绘制统计图表，颜色随控制台主题切换。环形图按互斥分项表示占比，提示框展示接口原值。Canvas 不可用时，以表格呈现相同的数据。
 - **规范校验**：所有 B 端组件迁移与新增页面须使用 `@ant-design/cli`（`antd info <Component>`、`antd doctor`、`antd lint`）校验 v6 API 与无障碍规范。
 
