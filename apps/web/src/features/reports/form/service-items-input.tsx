@@ -1,6 +1,7 @@
 import { Button, FieldError, Input } from "@student-union/ui";
 import { type ReactElement, useState } from "react";
 import { type ActiveField, textError } from "./report-fields";
+import { choiceStyle, controlStyle } from "./report-styles";
 
 interface ServiceItemsInputProps {
   field: ActiveField;
@@ -38,9 +39,9 @@ export function ServiceItemsInput({
             <Button
               type="button"
               key={text}
-              variant={selected.includes(text) ? "default" : "outline"}
+              variant="ghost"
               aria-pressed={selected.includes(text)}
-              className="min-h-11 min-w-11 max-w-full whitespace-normal rounded-full wrap-anywhere"
+              className={choiceStyle}
               onClick={() => {
                 if (selected.includes(text)) {
                   change(selected.filter((item) => item !== text));
@@ -55,6 +56,7 @@ export function ServiceItemsInput({
       )}
       <div className="flex gap-2">
         <Input
+          className={controlStyle}
           value={draft}
           aria-label="自定义服务项目"
           placeholder="输入自定义项目"
@@ -66,7 +68,12 @@ export function ServiceItemsInput({
             }
           }}
         />
-        <Button type="button" variant="outline" onClick={() => add(draft)}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="rounded-full bg-primary-soft px-3 text-primary-soft-foreground"
+          onClick={() => add(draft)}
+        >
           添加项目
         </Button>
       </div>

@@ -1,7 +1,9 @@
 import type { components } from "@student-union/api-client";
 import { Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 import type { ReactElement } from "react";
-import { CoverImage } from "../../../lib/cover-image";
+import { CollectionCover } from "./collection-cover";
+import { albumCard, stripCard } from "./collection-layout";
 
 export function CollectionLink({
   collection,
@@ -11,23 +13,31 @@ export function CollectionLink({
   compact?: boolean;
 }): ReactElement | null {
   if (!collection.slug || !collection.title) return null;
+  const Title = compact ? "h3" : "h2";
   return (
     <Link
       to="/collections/$slug"
       params={{ slug: collection.slug }}
-      className={`flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors active:bg-accent ${compact ? "w-60 shrink-0 snap-start" : ""}`}
+      data-compact={compact || undefined}
+      className={`group relative isolate flex min-w-0 flex-col items-start justify-end overflow-hidden rounded-2xl bg-muted text-media-scrim-foreground focus-visible:-outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[0.98] ${compact ? `${stripCard} p-3 sm:p-3.5` : `${albumCard} p-4`}`}
     >
-      <CoverImage src={collection.coverUrl} className="size-16 rounded-lg" />
-      <div className="min-w-0 flex-1">
-        <h2 className="truncate text-base font-semibold leading-snug">{collection.title}</h2>
-        {collection.description && (
-          <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
-            {collection.description}
-          </p>
+      <CollectionCover collection={collection} />
+      <div className="flex w-full items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <Title className="truncate text-base font-semibold leading-snug">
+            {collection.title}
+          </Title>
+          {collection.description?.trim() && (
+            <p className={`truncate ${compact ? "mt-0.5 text-xs" : "mt-1 text-sm"}`}>
+              {collection.description}
+            </p>
+          )}
+        </div>
+        {!compact && (
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-media-scrim/60 backdrop-blur-md">
+            <ArrowUpRight size={18} aria-hidden />
+          </span>
         )}
-        <p className="mt-1 text-xs font-medium tabular-nums text-primary">
-          {collection.matchingCount} 份档案
-        </p>
       </div>
     </Link>
   );

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Compass, Grid2X2, Layers, UserRound } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import type { ReactElement } from "react";
 import { snappySpring } from "../lib/motion";
 
@@ -13,6 +13,7 @@ const destinations = [
 
 /** 两套导航同时挂载且由断点切换，选中块用不同的布局标识，避免跨视口飞动。 */
 export function MainNavigation({ mobile }: { mobile?: boolean }): ReactElement {
+  const reducedMotion = useReducedMotion();
   return (
     <motion.nav
       layoutRoot
@@ -35,8 +36,10 @@ export function MainNavigation({ mobile }: { mobile?: boolean }): ReactElement {
               {isActive && (
                 <motion.span
                   aria-hidden
-                  layoutId={mobile ? "mobile-tab" : "desktop-tab"}
-                  transition={snappySpring}
+                  {...(!reducedMotion && {
+                    layoutId: mobile ? "mobile-tab" : "desktop-tab",
+                    transition: snappySpring,
+                  })}
                   className={`pointer-events-none absolute inset-0 rounded-full ${mobile ? "bg-primary-soft" : "bg-surface-elevated shadow-card ring-1 ring-highlight"}`}
                 />
               )}

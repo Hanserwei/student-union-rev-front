@@ -4,15 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { useCityCode } from "../../../lib/city";
-import { CoverImage } from "../../../lib/cover-image";
 import { QueryError } from "../../../lib/query-error";
 import { collectionsOptions } from "../api/collections";
+import { stripCard } from "./collection-layout";
+import { CollectionLink } from "./collection-link";
 
-const albumClass =
-  "h-24 w-44 shrink-0 snap-start rounded-2xl min-[24rem]:h-28 min-[24rem]:w-48 sm:h-32 sm:w-56";
 const arrowClass =
   "hidden size-11 place-items-center rounded-full hover:bg-muted active:bg-accent disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-50 md:grid";
-const backdrops = ["rose", "jade", "amber", "neutral"] as const;
 
 export function CollectionStrip(): ReactElement | null {
   const result = useQuery(collectionsOptions(useCityCode()));
@@ -48,8 +46,8 @@ export function CollectionStrip(): ReactElement | null {
           <Skeleton className="h-4 w-20" />
         </div>
         <div className="flex gap-3">
-          {backdrops.map((key) => (
-            <Skeleton key={key} className={albumClass} />
+          {["a", "b", "c", "d"].map((key) => (
+            <Skeleton key={key} className={`rounded-2xl ${stripCard}`} />
           ))}
         </div>
       </div>
@@ -96,33 +94,9 @@ export function CollectionStrip(): ReactElement | null {
         ref={strip}
         className="scrollbar-none -mx-3.5 flex snap-x snap-mandatory scroll-px-3.5 gap-3 overflow-x-auto overscroll-x-contain px-3.5 motion-safe:scroll-smooth sm:mx-0 sm:scroll-px-0 sm:px-0"
       >
-        {visible.map(
-          (item, index) =>
-            item.slug && (
-              <Link
-                key={item.slug}
-                to="/collections/$slug"
-                params={{ slug: item.slug }}
-                className={`group relative isolate flex flex-col items-start justify-end overflow-hidden bg-muted p-3 text-media-scrim-foreground focus-visible:-outline-offset-2 motion-safe:transition-transform motion-safe:active:scale-[0.98] sm:p-3.5 ${albumClass}`}
-              >
-                <div className="absolute inset-0 -z-10">
-                  <CoverImage
-                    src={item.coverUrl}
-                    backdrop={backdrops[index % backdrops.length] ?? "neutral"}
-                    className="size-full motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.035]"
-                  />
-                  <div className="absolute inset-0 bg-linear-to-t from-media-scrim/90 via-media-scrim/65 via-50% to-transparent" />
-                </div>
-                <span className="mb-auto rounded-full bg-media-scrim/65 px-2 py-1 text-[11px] leading-none tabular-nums backdrop-blur-md">
-                  {item.matchingCount} 份档案
-                </span>
-                <h3 className="w-full truncate text-base font-semibold">{item.title}</h3>
-                {item.description?.trim() && (
-                  <p className="mt-0.5 w-full truncate text-xs">{item.description}</p>
-                )}
-              </Link>
-            ),
-        )}
+        {visible.map((item) => (
+          <CollectionLink key={item.slug} collection={item} compact />
+        ))}
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import { safePublicMediaUrl } from "@student-union/domain";
 import { Images } from "lucide-react";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, type ReactNode, useState } from "react";
 
 const backdrops = {
   neutral: "from-surface-subtle to-secondary text-muted-foreground",
@@ -13,9 +13,10 @@ interface CoverImageProps {
   src?: string | null | undefined;
   className: string;
   backdrop?: keyof typeof backdrops;
+  fallback?: ReactNode;
 }
 
-export function CoverImage({ src, className, backdrop }: CoverImageProps): ReactElement {
+export function CoverImage({ src, className, backdrop, fallback }: CoverImageProps): ReactElement {
   const url = safePublicMediaUrl(src);
   const [failed, setFailed] = useState<string>();
   const showImage = url && failed !== url && !/\.(mp4|webm|mov)(?:[?#]|$)/i.test(url);
@@ -33,6 +34,8 @@ export function CoverImage({ src, className, backdrop }: CoverImageProps): React
           onError={() => setFailed(url)}
           className="absolute inset-0 size-full object-cover"
         />
+      ) : fallback ? (
+        fallback
       ) : backdrop ? (
         <div
           className={`absolute inset-0 grid place-items-center bg-linear-to-br ${backdrops[backdrop]}`}

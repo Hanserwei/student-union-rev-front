@@ -126,3 +126,35 @@ it("单张失败后应可重试，删除图片会释放预览并移除认领", a
   cleanup();
   expect(revoke).toHaveBeenCalledTimes(1);
 });
+
+it("多图上传时删除失败项只释放该预览，保留成功项并恢复提交", async () => {
+  server.use(
+    http.post(uploadPath, async ({ request }) => {
+      const file = (await request.formData()).get("file");
+      if (file && typeof file !== "string" && file.name === "second.png")
+        return HttpResponse.json(
+          { traceId: "image-upload-trace" },
+          { status: 500, headers: { "Content-Type": "application/problem+json" } },
+        );
+      return HttpResponse.json(claim, { status: 201 });
+    }),
+  );
+  await renderRoute(reportPath);
+  const add = await screen.findByLabelText<HTMLInputElement>("添加凭证图片");
+  const files = ["first.png", "second.png"].map(
+    (name) => new File(["png"], name, { type: "image/png" }),
+  );
+
+  fireEvent.change(add, { target: { files } });
+  await screen.findByText("已上传");
+  await screen.findByText("image-upload-trace");
+  expect(add.disabled).toBe(true);
+  expect(screen.getByRole("button", { name: "重试凭证 2" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "删除凭证 2" }));
+
+  await waitFor(() => expect(add.disabled).toBe(false));
+  expect(screen.queryByText("image-upload-trace")).toBeNull();
+  expect(screen.getByText("first.png")).toBeDefined();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "提交报告" }).disabled).toBe(false);
+  expect(revoke).toHaveBeenCalledTimes(1);
+});

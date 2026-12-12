@@ -31,18 +31,18 @@ export function Faqs(): ReactElement {
   };
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="relative">
+      <div className="relative min-w-0">
         <Search
           size={17}
           aria-hidden
-          className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground"
         />
         <Input
           type="search"
           aria-label="搜索常见问答"
           placeholder="搜索问题或关键词"
           value={q}
-          className="min-h-11 ps-10"
+          className="min-h-12 rounded-full border-transparent bg-surface-subtle ps-11 text-base hover:border-input md:min-h-12 md:text-base"
           onChange={(event) => {
             const value = event.currentTarget.value;
             void navigate({
@@ -60,7 +60,10 @@ export function Faqs(): ReactElement {
       ) : (
         <>
           {categories.size > 0 && (
-            <fieldset aria-label="问答分类" className="scrollbar-none flex gap-2 overflow-x-auto">
+            <fieldset
+              aria-label="问答分类"
+              className="scrollbar-none flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain"
+            >
               <CategoryChip
                 selected={!faqCategory}
                 label="全部"

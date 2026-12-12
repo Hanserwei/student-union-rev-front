@@ -44,8 +44,15 @@ export function PersonalReportsPage(): ReactElement {
   if (query.isPending) return <ReaderSkeleton />;
   if (query.isError) return <QueryError error={query.error} retry={() => void query.refetch()} />;
   return (
-    <section className="grid gap-3">
-      <h1 className="text-xl font-semibold tracking-tight">我的报告</h1>
+    <section className="grid min-w-0 gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">我的报告</h1>
+        {query.data.totalElements != null && (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            共 {query.data.totalElements} 篇
+          </span>
+        )}
+      </header>
       {query.data.items?.length ? (
         query.data.items.map((report) => (
           <PersonalReportCard

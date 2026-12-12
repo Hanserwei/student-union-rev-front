@@ -1,14 +1,15 @@
+import { Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { useCityCode } from "../../../lib/city";
-import { CoverImage } from "../../../lib/cover-image";
 import { Pagination } from "../../../lib/pagination";
 import { QueryError } from "../../../lib/query-error";
-import { ReaderSkeleton } from "../../../lib/reader-skeleton";
 import { ListingGrid, ListingGridSkeleton } from "../../listings";
 import { collectionListingsOptions, collectionOptions } from "../api/collections";
+import { CollectionCover } from "./collection-cover";
+import { detailCover } from "./collection-layout";
 
 const route = getRouteApi("/collections/$slug");
 
@@ -24,28 +25,33 @@ export function CollectionPage(): ReactElement {
     ...collectionListingsOptions(city, slug, page, size),
     enabled: needListings && detail.isSuccess,
   });
-  if (detail.isPending) return <ReaderSkeleton />;
+  if (detail.isPending)
+    return (
+      <div role="status" className="grid gap-5" aria-busy="true" aria-label="正在加载专区">
+        <Skeleton className={`rounded-2xl ${detailCover}`} />
+        <ListingGridSkeleton />
+      </div>
+    );
   if (detail.isError)
     return <QueryError error={detail.error} retry={() => void detail.refetch()} />;
   const card = detail.data.collection;
   const data = needListings ? listings.data : detail.data.listings;
   return (
-    <section className="grid gap-4">
-      <header className="flex items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <CoverImage src={card?.coverUrl} className="size-16 rounded-lg" />
-        <div className="min-w-0">
-          <h1 className="break-words text-base font-semibold leading-snug">
+    <section className="grid min-w-0 gap-5">
+      <header className="grid min-w-0 gap-3 wrap-anywhere">
+        <div
+          className={`relative isolate flex flex-col items-start justify-end gap-6 overflow-hidden rounded-2xl bg-muted p-5 text-media-scrim-foreground sm:p-6 ${detailCover}`}
+        >
+          <CollectionCover collection={card} />
+          <h1 className="line-clamp-2 text-base font-semibold leading-snug md:text-xl">
             {card?.title ?? slug}
           </h1>
-          {card?.description && (
-            <p className="mt-1 wrap-anywhere text-[15px] leading-relaxed">{card.description}</p>
-          )}
-          {card && (
-            <p className="mt-2 text-xs tabular-nums text-muted-foreground">
-              {card.matchingCount} 份档案
-            </p>
-          )}
         </div>
+        {card?.description?.trim() && (
+          <p className="px-1 text-[15px] leading-relaxed text-muted-foreground">
+            {card.description}
+          </p>
+        )}
       </header>
       {needListings && listings.isPending ? (
         <ListingGridSkeleton />

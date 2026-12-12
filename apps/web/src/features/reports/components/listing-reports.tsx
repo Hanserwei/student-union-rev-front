@@ -1,4 +1,3 @@
-import { formatLocal } from "@student-union/domain";
 import { Button, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -9,6 +8,7 @@ import { Pagination } from "../../../lib/pagination";
 import { publicQuery } from "../../../lib/public-api";
 import { QueryError } from "../../../lib/query-error";
 import { ReportBadges } from "./report-badges";
+import { ReportByline } from "./report-byline";
 import { ReportRatings } from "./report-ratings";
 
 interface ListingReportsProps {
@@ -93,18 +93,14 @@ export function ListingReports({
                         params={{ reportId: report.id }}
                         className="-mx-4 block space-y-2.5 rounded-2xl px-4 py-4 hover:bg-muted active:bg-accent motion-safe:transition-colors"
                       >
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground empty:hidden">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <ReportByline report={report} compact />
                           <ReportBadges
                             pinned={report.pinned}
                             verifiedEvidence={report.verifiedEvidence}
                           />
-                          {report.publishedAt && (
-                            <time className="tabular-nums" dateTime={report.publishedAt}>
-                              {formatLocal(report.publishedAt, undefined, "yyyy-MM-dd")}
-                            </time>
-                          )}
                         </div>
-                        <p className="line-clamp-2 text-[15px] leading-relaxed">
+                        <p className="line-clamp-2 wrap-anywhere text-[15px] leading-relaxed">
                           {report.experienceSummary?.trim() || "查看公开报告"}
                         </p>
                         <div className="flex items-center justify-between gap-2">

@@ -49,21 +49,21 @@ export function NewReportPage(): ReactElement {
       </BrowseEmpty>
     );
   return (
-    <section className="grid gap-4 wrap-anywhere">
-      <header>
-        <h1 className="text-xl font-semibold tracking-tight">写体验报告</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {listing.data.stageName} <span className="font-mono tabular-nums">{displayCode}</span>
-        </p>
+    <ReportForm
+      key={JSON.stringify([city, displayCode, memberKey(me.data)])}
+      city={city}
+      fields={fields}
+      member={me.data}
+      displayCode={displayCode}
+      maxEvidenceCount={options.data.maxEvidenceCount}
+    >
+      <header className="flex min-w-0 items-center gap-2.5 px-1">
+        <h1 className="sr-only">写体验报告</h1>
+        <span className="max-w-1/2 truncate rounded-full bg-primary-soft px-3 py-1.5 font-mono text-xs font-medium tabular-nums text-primary-soft-foreground">
+          {displayCode}
+        </span>
+        <span className="min-w-0 truncate text-base font-semibold">{listing.data.stageName}</span>
       </header>
-      <ReportForm
-        key={JSON.stringify([city, displayCode, memberKey(me.data)])}
-        city={city}
-        fields={fields}
-        member={me.data}
-        displayCode={displayCode}
-        maxEvidenceCount={options.data.maxEvidenceCount}
-      />
-    </section>
+    </ReportForm>
   );
 }

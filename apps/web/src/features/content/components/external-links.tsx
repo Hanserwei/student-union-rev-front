@@ -21,7 +21,7 @@ export function ExternalLinks({
           target="_blank"
           rel="noopener noreferrer"
           href={href}
-          className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-border px-3 text-sm text-primary active:bg-accent"
+          className="inline-flex min-h-12 min-w-0 items-center gap-2 rounded-xl bg-surface-subtle px-4 py-2 text-sm font-medium text-primary hover:bg-muted active:bg-accent"
         >
           <ExternalLink size={15} aria-hidden className="shrink-0" />
           <span className="wrap-anywhere">{label}</span>

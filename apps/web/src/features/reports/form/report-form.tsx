@@ -2,23 +2,20 @@ import { ApiProblemError, type components } from "@student-union/api-client";
 import { Button, FieldError } from "@student-union/ui";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactElement, useState } from "react";
+import { Send } from "lucide-react";
+import { type ReactElement, type ReactNode, useState } from "react";
 import { TraceId } from "../../../lib/trace-id";
 import { memberKey } from "../../identity";
 import { submitReport } from "../api/report-submission";
 import { EvidenceUploader } from "../evidence/evidence-uploader";
 import { ReportControl } from "./report-control";
-import {
-  type ActiveField,
-  emptyReport,
-  fieldLabels,
-  isReportName,
-  reportSchema,
-} from "./report-fields";
+import { type ActiveField, emptyReport, isReportName, reportSchema } from "./report-fields";
 import { reportPayload } from "./report-payload";
+import { ReportSections } from "./report-sections";
 import { ReceiptPage } from "./submission-receipt";
 
 interface ReportFormProps {
+  children: ReactNode;
   fields: ActiveField[];
   maxEvidenceCount: number;
   displayCode: string;
@@ -42,6 +39,7 @@ function messages(errors: readonly unknown[]): string {
 }
 
 export function ReportForm({
+  children,
   fields,
   maxEvidenceCount,
   displayCode,
@@ -87,25 +85,22 @@ export function ReportForm({
   return (
     <form
       noValidate
-      className="grid gap-3 pb-[calc(4rem+env(safe-area-inset-bottom))]"
-      onSubmit={(e) => {
+      className="grid min-w-0 gap-5 pb-16 wrap-anywhere md:pb-20 [&_:is(input,textarea,button)]:scroll-mt-[calc(var(--header-height)+1rem)] [&_:is(input,textarea,button)]:scroll-mb-[calc(6rem+env(safe-area-inset-bottom))]"
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (!form.state.isSubmitting) void form.handleSubmit();
+        if (form.state.isSubmitting) return;
+        const element = e.currentTarget;
+        await form.handleSubmit();
+        // 吸底按钮可从任意位置提交，错误可能出现在视口外的第一组字段。
+        requestAnimationFrame(() => {
+          element.querySelector('[role="alert"]')?.scrollIntoView?.({ block: "center" });
+        });
       }}
     >
-      {fields.map((spec) => (
-        <fieldset
-          key={spec.name}
-          disabled={submitting}
-          className="min-w-0 space-y-2 rounded-xl border border-border bg-card px-4 pb-4 pt-2"
-        >
-          <legend className="px-1 text-sm font-semibold">
-            {fieldLabels[spec.name]}
-            {spec.required && (
-              <span className="ml-1 text-xs font-normal text-muted-foreground">必填</span>
-            )}
-          </legend>
-          {spec.name === "evidences" ? (
+      {children}
+      <ReportSections fields={fields} disabled={submitting}>
+        {(spec) =>
+          spec.name === "evidences" ? (
             <form.Field name="evidences">
               {(field) => (
                 <>
@@ -137,11 +132,14 @@ export function ReportForm({
                 </>
               )}
             </form.Field>
-          )}
-        </fieldset>
-      ))}
+          )
+        }
+      </ReportSections>
       {error != null && (
-        <div role="alert" className="rounded-xl border border-destructive p-3 text-sm">
+        <div
+          role="alert"
+          className="rounded-2xl bg-destructive-soft p-4 text-sm leading-relaxed text-destructive-soft-foreground"
+        >
           {error instanceof ApiProblemError
             ? error.status === 404
               ? "档案已下架，请返回档案详情确认。"
@@ -154,18 +152,21 @@ export function ReportForm({
           )}
         </div>
       )}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)]">
-        <div className="mx-auto max-w-2xl px-3.5 py-2 sm:px-6">
-          <form.Subscribe
-            selector={(s) => s.values.evidences.some((item) => item.status !== "ready")}
-          >
-            {(blocked) => (
-              <Button type="submit" className="min-h-11 w-full" disabled={submitting || blocked}>
-                {submitting ? "正在提交…" : blocked ? "请完成上传或移除失败凭证" : "提交报告"}
-              </Button>
-            )}
-          </form.Subscribe>
-        </div>
+      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto bg-glass px-3.5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-float ring-1 ring-inset ring-highlight backdrop-blur-2xl backdrop-saturate-150 sm:px-6 md:bottom-4 md:max-w-[39rem] md:rounded-3xl">
+        <form.Subscribe
+          selector={(s) => s.values.evidences.some((item) => item.status !== "ready")}
+        >
+          {(blocked) => (
+            <Button
+              type="submit"
+              className="min-h-12 w-full rounded-full font-semibold disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 md:min-h-12"
+              disabled={submitting || blocked}
+            >
+              {!submitting && !blocked && <Send size={16} aria-hidden />}
+              {submitting ? "正在提交…" : blocked ? "请完成上传或移除失败凭证" : "提交报告"}
+            </Button>
+          )}
+        </form.Subscribe>
       </div>
     </form>
   );

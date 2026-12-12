@@ -25,8 +25,11 @@ export function Entertainments(): ReactElement {
     void navigate({ search: (prev) => ({ ...prev, category: next, page: 0 }) });
   };
   return (
-    <div className="grid min-w-0 gap-4">
-      <fieldset aria-label="娱乐分类" className="scrollbar-none flex gap-2 overflow-x-auto">
+    <div className="grid min-w-0 gap-5">
+      <fieldset
+        aria-label="娱乐分类"
+        className="scrollbar-none flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain"
+      >
         <CategoryChip selected={category === "ALL"} label="全部" onSelect={() => select("ALL")} />
         {categories.map((item) => (
           <CategoryChip
@@ -40,7 +43,7 @@ export function Entertainments(): ReactElement {
       {featured.length > 0 && (
         <section className="grid min-w-0 gap-2">
           <h2 className="text-base font-semibold">精选</h2>
-          <div className="scrollbar-none flex snap-x gap-3 overflow-x-auto">
+          <div className="flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth max-md:scrollbar-none md:scrollbar-thin">
             {featured.map((post) => (
               <EntertainmentLink key={post.id} post={post} featured />
             ))}
@@ -50,11 +53,13 @@ export function Entertainments(): ReactElement {
       <section className="grid min-w-0 gap-2">
         <h2 className="text-base font-semibold">全部文章</h2>
         {posts?.items?.length ? (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ul className="min-w-0 divide-y divide-border/60 rounded-2xl bg-surface-subtle px-4">
             {posts.items.map((post) => (
-              <EntertainmentLink key={post.id} post={post} />
+              <li key={post.id}>
+                <EntertainmentLink post={post} />
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
           <BrowseEmpty title="当前分类暂无文章">
             {category !== "ALL" || page > 0 ? (

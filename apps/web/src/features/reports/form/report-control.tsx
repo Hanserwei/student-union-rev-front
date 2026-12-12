@@ -1,6 +1,7 @@
 import { Button, Input, Select, Switch, Textarea } from "@student-union/ui";
 import type { ReactElement } from "react";
 import { type ActiveField, charCount, fieldLabels, type ReportValues } from "./report-fields";
+import { choiceStyle, controlStyle } from "./report-styles";
 import { ServiceItemsInput } from "./service-items-input";
 
 type Value = ReportValues[Exclude<keyof ReportValues, "evidences">];
@@ -36,6 +37,7 @@ export function ReportControl({
       return (
         <Select
           {...accessible}
+          className={controlStyle}
           value={String(value)}
           onValueChange={change}
           placeholder="请选择成年年龄区间"
@@ -50,28 +52,39 @@ export function ReportControl({
         <>
           <Textarea
             {...accessible}
+            className={`${controlStyle} leading-relaxed`}
+            placeholder="写下实际体验和印象深刻的细节"
             rows={5}
             value={String(value)}
             onChange={(e) => change(e.target.value)}
           />
-          <p className="text-end text-xs tabular-nums text-muted-foreground">
-            {charCount(String(value))}
-            {spec.maxLength != null && ` / ${spec.maxLength}`} 字
+          <p className="flex flex-wrap justify-between gap-2 text-xs tabular-nums text-muted-foreground">
+            {spec.minLength != null && <span>至少 {spec.minLength} 字</span>}
+            <span className="ml-auto">
+              {charCount(String(value))}
+              {spec.maxLength != null && ` / ${spec.maxLength}`} 字
+            </span>
           </p>
         </>
       );
     case "text":
       return (
         <>
-          <Input {...accessible} value={String(value)} onChange={(e) => change(e.target.value)} />
-          <div className="flex flex-wrap gap-2">
+          <Input
+            {...accessible}
+            className={controlStyle}
+            placeholder={`输入${fieldLabels[spec.name]}`}
+            value={String(value)}
+            onChange={(e) => change(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2 empty:hidden">
             {suggestions.map((label) => (
               <Button
                 type="button"
                 key={label}
-                variant="outline"
+                variant="ghost"
                 aria-pressed={value === label}
-                className="min-h-11 min-w-11 max-w-full whitespace-normal rounded-full wrap-anywhere aria-pressed:border-primary aria-pressed:text-primary"
+                className={choiceStyle}
                 onClick={() => change(label)}
               >
                 {label}
@@ -83,15 +96,15 @@ export function ReportControl({
     case "rating":
       return (
         <>
-          <fieldset aria-label={fieldLabels[spec.name]} className="flex flex-wrap gap-2">
+          <fieldset aria-label={fieldLabels[spec.name]} className="flex min-w-0 flex-wrap gap-2">
             {suggestions.map((label, i) => (
               <Button
                 type="button"
                 key={label}
-                variant={value === i + 1 ? "default" : "outline"}
+                variant="ghost"
                 aria-label={`${i + 1} 分 · ${label}`}
                 aria-pressed={value === i + 1}
-                className="min-h-11 min-w-11 tabular-nums"
+                className="min-h-11 min-w-11 flex-1 rounded-full bg-card px-2 text-base font-semibold tabular-nums aria-pressed:bg-primary aria-pressed:text-primary-foreground"
                 onClick={() => change(i + 1)}
               >
                 {i + 1}
@@ -99,7 +112,7 @@ export function ReportControl({
             ))}
           </fieldset>
           {typeof value === "number" && value > 0 && (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" className="text-sm font-medium text-primary">
               {suggestions[value - 1]}
             </p>
           )}

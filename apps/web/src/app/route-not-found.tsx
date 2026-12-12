@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 
 export function RouteNotFound(): ReactElement {
   return (
-    <section className="grid justify-items-center gap-4 rounded-xl border border-border bg-card p-4 text-center text-card-foreground">
+    <section className="grid justify-items-center gap-4 rounded-2xl bg-surface-subtle px-4 py-8 text-center">
       <div className="flex items-center gap-2 text-sm tabular-nums text-muted-foreground">
         <FileQuestionMark aria-hidden size={20} />
         404

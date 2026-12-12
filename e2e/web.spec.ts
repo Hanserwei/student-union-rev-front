@@ -61,3 +61,54 @@ test("切换暗色后重新打开应保留偏好且无横向溢出", async ({ pa
   await expect(page.getByRole("link", { name: /CD-101/ }).first()).toBeVisible();
   await expectViewportFit(page);
 });
+
+test("搜索候选完整显示短编号，清空已提交的搜索词后可重新选择历史记录", async ({ page }) => {
+  await page.goto("/search");
+  const input = page.getByRole("searchbox", { name: "搜索档案" });
+  await expect(input).toBeFocused();
+  await expect(input).toHaveCSS("font-size", "16px");
+  await input.fill("CD-101");
+
+  const suggestions = page.getByRole("region", { name: "搜索建议" });
+  const code = suggestions.getByText("CD-101", { exact: true });
+  await expect(code).toBeVisible();
+  expect(await code.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await input.press("Enter");
+  await expect(page.getByRole("region", { name: "搜索结果" })).toContainText(/共 \d+ 条/);
+  await expectViewportFit(page);
+
+  await page.getByRole("button", { name: "清空搜索词" }).click();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await page.getByRole("button", { name: "CD-101", exact: true }).click();
+  await expect(page.getByRole("list", { name: "档案列表" })).toBeVisible();
+  await expect(input).toHaveValue("CD-101");
+});
+
+test("暗色且减少动态效果时，发现频道的问答分享链接刷新后仍定位到原问题", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/discover");
+  await context.grantPermissions(["clipboard-write"], { origin: new URL(page.url()).origin });
+  await page.getByRole("tab", { name: "娱乐" }).click();
+  await expect(page.getByRole("heading", { name: "精选", exact: true })).toBeVisible();
+  await expectViewportFit(page);
+
+  await page.getByRole("tab", { name: "常见问答" }).click();
+  const question = page.getByRole("button", { name: "如何切换城市？" });
+  await question.click();
+  await page.getByRole("button", { name: "复制分享链接" }).click();
+  await expect(page.getByText("已复制问答链接")).toBeVisible();
+  await expect(page).toHaveURL(/#faq-[\da-f-]+$/);
+
+  await page.reload();
+  await expect(question).toHaveAttribute("aria-expanded", "true");
+  await expect(question).toBeInViewport();
+  await expect(page.getByRole("region", { name: "如何切换城市？" })).toHaveCSS(
+    "transition-duration",
+    "0s",
+  );
+  await expectViewportFit(page);
+});

@@ -1,11 +1,12 @@
+import { Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { useCityCode } from "../../../lib/city";
 import { QueryError } from "../../../lib/query-error";
-import { ReaderSkeleton } from "../../../lib/reader-skeleton";
 import { collectionsOptions } from "../api/collections";
+import { albumCard, albumGrid } from "./collection-layout";
 import { CollectionLink } from "./collection-link";
 
 export function CollectionsPage(): ReactElement {
@@ -15,11 +16,15 @@ export function CollectionsPage(): ReactElement {
     <section className="grid gap-4">
       <h1 className="text-xl font-semibold tracking-tight md:text-2xl">专区</h1>
       {result.isPending ? (
-        <ReaderSkeleton />
+        <div role="status" aria-label="正在加载专区" className={albumGrid}>
+          {["a", "b", "c", "d", "e", "f"].map((key) => (
+            <Skeleton key={key} className={`rounded-2xl ${albumCard}`} />
+          ))}
+        </div>
       ) : result.isError ? (
         <QueryError error={result.error} retry={() => void result.refetch()} />
       ) : visible?.length ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={albumGrid}>
           {visible.map((item) => (
             <CollectionLink key={item.slug} collection={item} />
           ))}

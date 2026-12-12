@@ -8,7 +8,7 @@ import {
 } from "@student-union/ui";
 import { getRouteApi, useRouter, useRouterState } from "@tanstack/react-router";
 import { Link2 } from "lucide-react";
-import { type ReactElement, useEffect } from "react";
+import { type ReactElement, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { ArticleBody } from "../../../lib/article-body";
 
@@ -23,10 +23,12 @@ export function FaqAccordion({
   const navigate = route.useNavigate();
   const hash = useRouterState({ select: (state) => state.location.hash });
   const active = items.find((item) => item.id && `faq-${item.id}` === hash)?.id;
+  const initialId = useRef(active);
   useEffect(() => {
-    // 直达分享链接时路由先完成导航，需等问答内容挂载后再滚动至目标。
-    if (active) document.getElementById(`faq-${active}`)?.scrollIntoView?.({ block: "start" });
-  }, [active]);
+    // 只有直达分享链接需要在异步列表挂载后补滚动。手动开合时保留手指下的原位置。
+    if (initialId.current)
+      document.getElementById(`faq-${initialId.current}`)?.scrollIntoView?.({ block: "start" });
+  }, []);
   async function copy(id: string): Promise<void> {
     const target = router.buildLocation({
       to: "/discover",
@@ -52,7 +54,7 @@ export function FaqAccordion({
           hashScrollIntoView: false,
         });
       }}
-      className="grid gap-2"
+      className="grid min-w-0 gap-2.5"
     >
       {items.map(
         (item) =>
@@ -61,23 +63,25 @@ export function FaqAccordion({
               value={item.id}
               key={item.id}
               id={`faq-${item.id}`}
-              className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] rounded-xl border border-border bg-card"
+              className="min-w-0 scroll-mt-[calc(var(--header-height)+0.75rem)] rounded-2xl border-0 bg-surface-subtle"
             >
               <AccordionHeader>
-                <AccordionTrigger className="px-4">
+                <AccordionTrigger className="min-h-14 rounded-2xl px-4 py-3 text-[15px] leading-relaxed hover:bg-muted aria-expanded:text-primary motion-safe:transition-colors">
                   <span className="wrap-anywhere">{item.question}</span>
                 </AccordionTrigger>
               </AccordionHeader>
-              <AccordionPanel className="space-y-2 px-4 pb-2">
-                {item.answer && <ArticleBody>{item.answer}</ArticleBody>}
-                <button
-                  type="button"
-                  onClick={() => item.id && void copy(item.id)}
-                  className="inline-flex min-h-11 items-center gap-2 text-sm text-primary"
-                >
-                  <Link2 size={16} aria-hidden />
-                  复制分享链接
-                </button>
+              <AccordionPanel className="h-(--accordion-panel-height) overflow-hidden motion-safe:transition-[height,opacity] motion-safe:duration-200 motion-safe:ease-out data-ending-style:h-0 data-starting-style:h-0 data-ending-style:opacity-0 data-starting-style:opacity-0">
+                <div className="mx-4 grid min-w-0 justify-items-start gap-3 border-t border-border/60 pt-3 pb-4">
+                  {item.answer && <ArticleBody>{item.answer}</ArticleBody>}
+                  <button
+                    type="button"
+                    onClick={() => item.id && void copy(item.id)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-card px-4 text-sm font-medium text-primary hover:bg-muted active:bg-accent motion-safe:transition-transform motion-safe:active:scale-[0.98]"
+                  >
+                    <Link2 size={16} aria-hidden />
+                    复制分享链接
+                  </button>
+                </div>
               </AccordionPanel>
             </AccordionItem>
           ),
