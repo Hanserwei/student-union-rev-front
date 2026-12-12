@@ -50,7 +50,14 @@ export function LogoutButton(): ReactElement | null {
         }
       }}
     >
-      <DialogTrigger render={<Button variant="outline" className="w-full" />}>
+      <DialogTrigger
+        render={
+          <Button
+            variant="ghost"
+            className="min-h-13 w-full rounded-2xl bg-surface-subtle text-destructive hover:text-destructive"
+          />
+        }
+      >
         退出登录
       </DialogTrigger>
       <DialogContent>

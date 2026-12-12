@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { memberKey, meQueryOptions } from "../api/session";
+import { AccountHeading } from "./account-heading";
 import { AccountInput } from "./account-input";
 import { loginSchema } from "./account-schemas";
 import { ActionError } from "./action-error";
@@ -40,11 +41,11 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
   });
   const passwordBusy = useStore(form.store, (state) => state.isSubmitting);
   return (
-    <div className="mx-auto grid max-w-md gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">登录</h1>
+    <div className="mx-auto grid max-w-md grid-cols-1 gap-5 sm:py-5">
+      <AccountHeading title="登录" hint="欢迎回来，继续查看你的收藏和积分。" />
       <form
         noValidate
-        className="grid gap-4 rounded-xl border border-border bg-card p-4"
+        className="grid min-w-0 gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           void form.handleSubmit();
@@ -62,7 +63,11 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
           error={error?.source === "password" && error.cause}
           unauthorizedMessage="用户名或密码不正确，请重新输入。"
         />
-        <Button type="submit" disabled={passwordBusy || telegramBusy}>
+        <Button
+          type="submit"
+          className="mt-1 min-h-12 rounded-full text-base font-semibold"
+          disabled={passwordBusy || telegramBusy}
+        >
           {passwordBusy ? "登录中…" : "登录"}
         </Button>
         <TelegramWidget
@@ -101,7 +106,7 @@ export function LoginPage({ redirect }: { redirect?: string | undefined }): Reac
       <Link
         to="/register"
         search={{ ...(redirect && { redirect }) }}
-        className="inline-flex min-h-11 items-center justify-center text-sm text-primary active:bg-accent"
+        className="inline-flex min-h-11 items-center justify-center rounded-full text-sm font-medium text-primary hover:bg-primary-soft active:bg-accent"
       >
         创建账号
       </Link>

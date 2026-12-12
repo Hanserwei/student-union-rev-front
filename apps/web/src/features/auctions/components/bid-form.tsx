@@ -5,6 +5,7 @@ import { z } from "zod";
 import { ActionError, fieldIssues, issueText } from "../../identity";
 import type { AuctionScope } from "../hooks/use-auction-scope";
 import { usePlaceBid } from "../hooks/use-place-bid";
+import { BidPresets } from "./bid-presets";
 
 interface BidFormProps {
   scope: AuctionScope;
@@ -49,7 +50,7 @@ export function BidForm({
   return (
     <form
       noValidate
-      className="grid gap-4"
+      className="grid min-w-0 grid-cols-1 gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -62,56 +63,63 @@ export function BidForm({
             /^[0-9]+$/.test(field.state.value) && Number.isSafeInteger(amount) && amount >= minimum;
           const delta = amount - frozen;
           const issues = issueText(field.state.meta.errors);
+          const insufficient = valid && delta > available;
           return (
             <>
-              <div className="grid gap-1.5">
-                <Label htmlFor={id}>出价积分</Label>
+              <div className="grid gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <Label htmlFor={id}>出价积分</Label>
+                  <p
+                    id={`${id}-minimum`}
+                    className="text-xs text-muted-foreground tabular-nums wrap-anywhere"
+                  >
+                    最低 {minimum} 分 · 步长 {step} 分
+                  </p>
+                </div>
                 <Input
                   id={id}
                   name={field.name}
                   inputMode="numeric"
                   autoComplete="off"
-                  className="text-base tabular-nums"
+                  className="min-h-14 rounded-xl border-transparent text-2xl font-semibold tabular-nums aria-invalid:bg-destructive-soft md:min-h-14 md:text-2xl"
+                  readOnly={pending}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={Boolean(issues)}
-                  aria-describedby={issues ? `${id}-error` : undefined}
+                  aria-invalid={Boolean(issues) || insufficient}
+                  aria-describedby={issues || insufficient ? `${id}-error` : `${id}-minimum`}
                 />
-                <p className="text-xs text-muted-foreground tabular-nums">
-                  最低 {minimum} 分 · 步长 {step} 分
-                </p>
-                <FieldError id={`${id}-error`}>{issues}</FieldError>
+                <FieldError id={`${id}-error`}>
+                  {issues || (insufficient && "可用积分不足")}
+                </FieldError>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {[0, 1, 2, 5].map((n) => (
-                  <Button
-                    key={n}
-                    variant="outline"
-                    className="min-h-11 min-w-11 rounded-full px-3 tabular-nums"
-                    type="button"
-                    onClick={() => field.handleChange(String(minimum + n * step))}
-                  >
-                    {n === 0 ? "最低价" : `+${n} 步长`}
-                  </Button>
-                ))}
-              </div>
+              <BidPresets
+                minimum={minimum}
+                step={step}
+                amount={valid ? amount : undefined}
+                pending={pending}
+                onSelect={field.handleChange}
+              />
               <div
-                className="grid grid-cols-2 gap-3 rounded-lg bg-muted p-3 text-xs text-muted-foreground tabular-nums"
+                className="grid grid-cols-2 gap-3 rounded-2xl bg-surface-subtle p-4 text-xs text-muted-foreground tabular-nums wrap-anywhere"
                 aria-live="polite"
               >
                 <div>
                   本次新增冻结
-                  <p className="mt-1 text-base font-semibold text-primary">
+                  <p className="mt-1 text-lg font-semibold text-primary">
                     {valid ? `${delta} 分` : "—"}
                   </p>
                 </div>
                 <div>
                   预计剩余可用
                   <p
-                    className={`mt-1 text-base font-semibold ${valid && delta > available ? "text-destructive" : "text-foreground"}`}
+                    className={`mt-1 text-lg font-semibold ${insufficient ? "text-destructive" : "text-foreground"}`}
                   >
-                    {valid ? `${available - delta} 分` : "—"}
+                    {insufficient
+                      ? `还差 ${delta - available} 分`
+                      : valid
+                        ? `${available - delta} 分`
+                        : "—"}
                   </p>
                 </div>
               </div>
@@ -122,7 +130,11 @@ export function BidForm({
       <ActionError error={failure} />
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(busy) => (
-          <Button type="submit" disabled={busy || pending}>
+          <Button
+            type="submit"
+            className="min-h-12 rounded-full text-base font-semibold"
+            disabled={busy || pending}
+          >
             {busy || pending ? "提交中…" : "确认出价"}
           </Button>
         )}

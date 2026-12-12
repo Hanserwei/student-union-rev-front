@@ -5,8 +5,9 @@ import {
   isUnauthorizedError,
 } from "@student-union/api-client";
 import { formatLocal } from "@student-union/domain";
-import { Button } from "@student-union/ui";
+import { Badge, Button } from "@student-union/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Check, Coins, Gift, ShieldCheck } from "lucide-react";
 import type { ReactElement } from "react";
 import { toast } from "sonner";
 import { useCityCode } from "../../../lib/city";
@@ -65,50 +66,59 @@ export function TaskCard({ task, owner }: TaskCardProps): ReactElement {
       : problem?.status === 409
         ? "这份任务奖励已被领取。"
         : (problem?.message ?? "领取未完成，请稍后重试。");
+  const ready = task.status === "CLAIMABLE";
+  const received = task.status === "CLAIMED";
   return (
-    <li className="grid gap-3 rounded-xl border border-border bg-card p-4">
+    <li
+      className={`grid min-w-0 gap-3 rounded-2xl p-4 ${ready ? "bg-linear-to-br from-primary-soft to-surface-subtle" : "bg-surface-subtle"}`}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={ready ? "default" : "warning"} className="gap-1.5 px-2.5 py-1.5 text-xs">
+          <Coins size={14} aria-hidden />
+          积分 +{task.rewardPoints}
+        </Badge>
+        <Badge variant="success" className="gap-1.5 px-2.5 py-1.5 text-xs">
+          <ShieldCheck size={14} aria-hidden />
+          信誉 +{task.rewardReputation}
+        </Badge>
+      </div>
       <div className="grid gap-1">
-        <h2 className="wrap-anywhere text-base font-semibold">{task.title || "会员任务"}</h2>
+        <h2 className="text-base font-semibold wrap-anywhere">{task.title || "会员任务"}</h2>
         {task.description && (
-          <p className="wrap-anywhere text-sm text-muted-foreground">{task.description}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground wrap-anywhere">
+            {task.description}
+          </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-primary tabular-nums">
-        <span>积分 +{task.rewardPoints}</span>
-        <span>信誉 +{task.rewardReputation}</span>
-      </div>
-      <div className="grid gap-1.5">
-        <p className="text-xs text-muted-foreground tabular-nums">
-          任务进度 {task.currentValue} / {task.targetValue}
-        </p>
-        <ProgressBar
-          label={`${task.title || "任务"}进度`}
-          value={task.currentValue}
-          max={task.targetValue}
-        />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center gap-4">
+        <div className="grid min-w-28 flex-1 gap-2">
+          <p className="text-xs text-muted-foreground tabular-nums wrap-anywhere">
+            任务进度 {task.currentValue} / {task.targetValue}
+          </p>
+          <ProgressBar
+            label={`${task.title || "任务"}进度`}
+            value={task.currentValue}
+            max={task.targetValue}
+            tone={received ? "success" : "primary"}
+          />
+        </div>
         <Button
-          variant={task.status === "CLAIMABLE" ? "default" : "outline"}
-          disabled={task.status !== "CLAIMABLE" || !task.id || claim.isPending}
+          className={`min-w-24 rounded-full ${ready ? "" : received ? "bg-success-soft text-success-soft-foreground disabled:opacity-100" : "bg-muted text-muted-foreground disabled:opacity-100"}`}
+          variant={ready ? "default" : "ghost"}
+          disabled={!ready || !task.id || claim.isPending}
           onClick={() => {
             if (task.id && !cache.isMutating({ mutationKey, exact: true })) claim.mutate(task.id);
           }}
         >
-          {task.status === "CLAIMED"
-            ? "已领取"
-            : claim.isPending
-              ? "领取中…"
-              : task.status === "CLAIMABLE"
-                ? "领取奖励"
-                : "进行中"}
+          {received ? <Check size={16} aria-hidden /> : ready && <Gift size={16} aria-hidden />}
+          {received ? "已领取" : claim.isPending ? "领取中…" : ready ? "领取奖励" : "进行中"}
         </Button>
-        {task.status === "CLAIMED" && task.claimedAt && (
-          <time className="text-xs text-muted-foreground tabular-nums" dateTime={task.claimedAt}>
-            {formatLocal(task.claimedAt)}
-          </time>
-        )}
       </div>
+      {received && task.claimedAt && (
+        <time className="text-xs text-muted-foreground tabular-nums" dateTime={task.claimedAt}>
+          {formatLocal(task.claimedAt)}
+        </time>
+      )}
       {claim.isError && (
         <div role="alert" className="grid gap-1 text-sm text-destructive">
           {errorMessage}

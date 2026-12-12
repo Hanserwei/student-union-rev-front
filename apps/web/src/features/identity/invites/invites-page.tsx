@@ -1,5 +1,5 @@
 import { createWebClient } from "@student-union/api-client";
-import { Button, Card, Skeleton } from "@student-union/ui";
+import { Button, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
@@ -64,21 +64,21 @@ export function InvitesPage(): ReactElement {
   const { qualifiedCount, pendingCount, records } = invites.data;
   const inviteCode = invites.data.inviteCode || session.data?.inviteCode;
   return (
-    <div className="grid gap-5">
-      <h1 className="text-xl font-semibold tracking-tight">我的邀请</h1>
-      <Card className="space-y-3 rounded-xl p-4">
+    <div className="grid min-w-0 grid-cols-1 gap-5">
+      <h1 className="sr-only">我的邀请</h1>
+      <div className="grid min-w-0 gap-4 rounded-2xl bg-linear-to-br from-primary-soft to-surface-subtle p-4">
         {inviteCode && <InviteSharing inviteCode={inviteCode} />}
-        <dl className="grid grid-cols-3 gap-2 border-t border-border pt-4 text-center">
+        <dl className="grid grid-cols-3 divide-x divide-border text-center">
           {(
             [
               ["已生效人数", qualifiedCount],
-              ["待绑定 Telegram 人数", pendingCount],
-              ["已入账邀请积分", rewards.data?.earnedPoints],
+              ["待绑定人数", pendingCount],
+              ["已入账积分", rewards.data?.earnedPoints],
             ] as const
           ).map(([label, value]) => (
-            <div key={label} className="flex min-w-0 flex-col">
+            <div key={label} className="flex min-w-0 flex-col px-1">
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-auto pt-1 text-xl font-semibold tabular-nums">
+              <dd className="mt-auto pt-1 text-xl font-semibold tabular-nums wrap-anywhere">
                 {value ??
                   (rewards.isPending ? (
                     <Skeleton aria-label="加载邀请积分" className="mx-auto mt-1 h-5 w-8" />
@@ -92,7 +92,7 @@ export function InvitesPage(): ReactElement {
         {rewards.isError && (
           <QueryError error={rewards.error} retry={() => void rewards.refetch()} />
         )}
-      </Card>
+      </div>
       <section aria-label="邀请记录" className="space-y-3">
         <h2 className="text-base font-semibold">邀请记录</h2>
         {records?.items?.length ? (

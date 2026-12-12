@@ -1,13 +1,14 @@
-import { Badge } from "@student-union/ui";
+import { Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Medal } from "lucide-react";
 import type { ReactElement } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { useMemberKey } from "../../../lib/member-api";
 import { QueryError } from "../../../lib/query-error";
 import { ReaderSkeleton } from "../../../lib/reader-skeleton";
 import { badgesOptions, summaryOptions } from "../api/assets";
-import { BadgeIcon } from "./badge-icon";
+import { BadgeTile } from "./badge-tile";
 import { ProgressBar } from "./progress-bar";
 
 export function BadgesPage(): ReactElement {
@@ -16,17 +17,20 @@ export function BadgesPage(): ReactElement {
   const badges = useQuery(badgesOptions(owner));
   return (
     <section aria-label="会员徽章" className="grid gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">徽章殿堂</h1>
+      <h1 className="sr-only">徽章殿堂</h1>
       {summary.isError ? (
         <QueryError error={summary.error} retry={() => void summary.refetch()} />
       ) : summary.isPending ? (
-        <ReaderSkeleton />
+        <Skeleton className="h-24 rounded-2xl" />
       ) : (
-        <div className="grid gap-3 rounded-xl border border-border bg-card p-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-sm">
+        <div className="grid gap-3 rounded-2xl bg-surface-subtle p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-sm">
+              <Medal aria-hidden size={18} className="text-primary" />
               当前信誉{" "}
-              <strong className="text-lg tabular-nums">{summary.data.reputationScore}</strong>
+              <strong className="text-2xl font-semibold tabular-nums">
+                {summary.data.reputationScore}
+              </strong>
             </p>
             <p className="text-sm tabular-nums text-muted-foreground">
               已解锁 {summary.data.unlockedBadgeCount} / {summary.data.totalBadgeCount} 枚
@@ -44,34 +48,11 @@ export function BadgesPage(): ReactElement {
       ) : badges.isPending ? (
         <ReaderSkeleton />
       ) : badges.data.length ? (
-        <ul aria-label="全部徽章" className="grid gap-3 sm:grid-cols-2">
+        <ul aria-label="全部徽章" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {badges.data
             .toSorted((a, b) => a.tierLevel - b.tierLevel)
             .map((badge) => (
-              <li
-                key={badge.code ?? badge.tierLevel}
-                className="grid content-start gap-2 rounded-xl border border-border bg-card p-4"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <div
-                    className={`grid size-10 shrink-0 place-items-center rounded-lg ${badge.unlocked ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}
-                  >
-                    <BadgeIcon iconKey={badge.iconKey} className="size-5" />
-                  </div>
-                  <h2 className="min-w-0 flex-1 wrap-anywhere text-base font-semibold">
-                    {badge.name || badge.code || "会员徽章"}
-                  </h2>
-                  <Badge variant={badge.unlocked ? "secondary" : "outline"} className="shrink-0">
-                    {badge.unlocked ? "已解锁" : "未解锁"}
-                  </Badge>
-                </div>
-                {badge.description && (
-                  <p className="wrap-anywhere text-sm text-muted-foreground">{badge.description}</p>
-                )}
-                <p className="text-xs tabular-nums text-muted-foreground">
-                  所需信誉 {badge.requiredReputation} · 还需 {badge.remainingReputation}
-                </p>
-              </li>
+              <BadgeTile key={badge.code ?? badge.tierLevel} badge={badge} />
             ))}
         </ul>
       ) : (

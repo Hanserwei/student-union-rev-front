@@ -12,12 +12,13 @@ import { myAuctionTabs } from "../schemas/auction-search";
 import { AuctionCard } from "./auction-card";
 import { AuctionSkeleton } from "./auction-skeleton";
 import { AuctionTabs } from "./auction-tabs";
+import { BidStanding } from "./bid-standing";
 
-const states = new Map([
-  ["HELD", "竞价冻结中"],
-  ["SETTLED_WINNER", "已中标"],
-  ["REFUNDED", "已退款"],
-]);
+const states = new Map<string, readonly [string, "success" | "warning" | "secondary"]>([
+  ["HELD", ["竞价冻结中", "warning"]],
+  ["SETTLED_WINNER", ["已中标", "success"]],
+  ["REFUNDED", ["已退款", "secondary"]],
+] as const);
 const route = getRouteApi("/me_/auctions");
 export function MyAuctions(): ReactElement {
   const search = route.useSearch();
@@ -25,7 +26,7 @@ export function MyAuctions(): ReactElement {
   const { page, size, tab } = search;
   const query = useQuery(myAuctionOptions(useAuctionScope(), search));
   return (
-    <section aria-label="我的参拍" className="grid gap-4">
+    <section aria-label="我的参拍" className="grid min-w-0 grid-cols-1 gap-4">
       <AuctionTabs
         labels={myAuctionTabs}
         value={tab}
@@ -38,18 +39,23 @@ export function MyAuctions(): ReactElement {
       ) : (
         <>
           {query.data.items?.some((item) => item.session) ? (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-4 sm:grid-cols-2">
               {query.data.items.map(
                 ({ session, myHighestBid, myFrozenPoints, qualification, settlementState }) =>
                   session && (
-                    <li key={session.id ?? session.title}>
+                    <li className="min-w-0" key={session.id ?? session.title}>
                       <AuctionCard session={session}>
-                        <div className="grid gap-2 border-t border-border pt-3 text-sm">
-                          {settlementState && (
-                            <Badge variant="secondary" className="w-fit">
-                              {states.get(settlementState) ?? settlementState}
-                            </Badge>
-                          )}
+                        <div className="grid gap-2 border-t border-border/70 px-5 py-4 text-sm wrap-anywhere">
+                          <div className="flex flex-wrap gap-2">
+                            {settlementState && (
+                              <Badge variant={states.get(settlementState)?.[1] ?? "secondary"}>
+                                {states.get(settlementState)?.[0] ?? settlementState}
+                              </Badge>
+                            )}
+                            {settlementState === "HELD" && (
+                              <BidStanding session={session} amount={myHighestBid} />
+                            )}
+                          </div>
                           <p>
                             我的最高出价 {myHighestBid} 分 · 当前冻结 {myFrozenPoints} 分
                           </p>

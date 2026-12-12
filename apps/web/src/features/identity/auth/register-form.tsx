@@ -73,7 +73,7 @@ export function RegisterForm({ redirect, inviteCode, challenge }: RegisterFormPr
   return (
     <>
       <form
-        className="grid gap-4 rounded-xl border border-border bg-card p-4"
+        className="grid min-w-0 gap-4"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -84,7 +84,7 @@ export function RegisterForm({ redirect, inviteCode, challenge }: RegisterFormPr
           {(field) =>
             pending?.pendingTelegramToken && (
               <div className="grid gap-2">
-                <div className="flex min-w-0 items-center gap-3 rounded-lg bg-muted p-3">
+                <div className="flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3">
                   <CoverImage src={pending.avatarUrl} className="size-11 rounded-full" />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">
@@ -101,11 +101,24 @@ export function RegisterForm({ redirect, inviteCode, challenge }: RegisterFormPr
           }
         </form.Field>
         <form.Field name="username">
-          {(field) => <AccountInput label="用户名" autoComplete="username" field={field} />}
+          {(field) => (
+            <AccountInput
+              label="用户名"
+              hint="3–32 位，可用字母、数字、下划线、点或短横线"
+              autoComplete="username"
+              field={field}
+            />
+          )}
         </form.Field>
         <form.Field name="password">
           {(field) => (
-            <AccountInput label="密码" password autoComplete="new-password" field={field} />
+            <AccountInput
+              label="密码"
+              hint="至少 8 位，包含字母和数字"
+              password
+              autoComplete="new-password"
+              field={field}
+            />
           )}
         </form.Field>
         <form.Field name="confirmPassword">
@@ -163,7 +176,11 @@ export function RegisterForm({ redirect, inviteCode, challenge }: RegisterFormPr
         <ActionError error={error} />
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(busy) => (
-            <Button type="submit" disabled={busy}>
+            <Button
+              type="submit"
+              className="mt-1 min-h-12 rounded-full text-base font-semibold"
+              disabled={busy}
+            >
               {busy ? "正在注册…" : "注册"}
             </Button>
           )}
@@ -172,7 +189,7 @@ export function RegisterForm({ redirect, inviteCode, challenge }: RegisterFormPr
       <Link
         to="/login"
         search={{ ...(redirect && { redirect }) }}
-        className="inline-flex min-h-11 items-center justify-center text-sm text-primary active:bg-accent"
+        className="inline-flex min-h-11 items-center justify-center rounded-full text-sm font-medium text-primary hover:bg-primary-soft active:bg-accent"
       >
         已有账号，去登录
       </Link>

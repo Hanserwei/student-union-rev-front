@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { useCityCode } from "../../../lib/city";
-import { CoverImage } from "../../../lib/cover-image";
+import { PublicAvatar } from "../../../lib/public-avatar";
 import { QueryError } from "../../../lib/query-error";
 import { ReaderSkeleton } from "../../../lib/reader-skeleton";
 import { changeSession, memberKey, meQueryOptions } from "../api/session";
@@ -38,27 +38,29 @@ export function SecurityPage(): ReactElement {
     );
   const telegram = me.data.telegram;
   return (
-    <div className="mx-auto grid max-w-md gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">账号安全</h1>
-      <section className="grid gap-3 rounded-xl border border-border bg-card p-4">
+    <div className="mx-auto grid max-w-md grid-cols-1 gap-5 sm:py-5">
+      <h1 className="sr-only">账号安全</h1>
+      <section className="grid min-w-0 gap-3 rounded-2xl bg-surface-subtle p-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-semibold">Telegram 绑定</h2>
           <Badge variant={telegram?.bound ? "success" : "warning"}>
             {telegram?.bound ? "已绑定" : "未绑定"}
           </Badge>
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           {telegram?.bound
             ? "当前账号已绑定以下 Telegram 身份。"
             : "当前账号尚未绑定 Telegram，绑定后可参与邀请生效、发言排行与积分竞拍。"}
         </p>
         {telegram?.bound ? (
-          <div className="flex min-w-0 gap-3">
-            <CoverImage src={telegram.avatarUrl} className="size-11 rounded-full" />
+          <div className="flex min-w-0 items-center gap-3">
+            <PublicAvatar src={telegram.avatarUrl} size="size-11" />
             <div className="min-w-0">
               <p className="truncate">{telegram.displayName || "已绑定 Telegram"}</p>
               {telegram.username && (
-                <p className="truncate text-sm text-muted-foreground">@{telegram.username}</p>
+                <p className="truncate text-sm leading-relaxed text-muted-foreground">
+                  @{telegram.username}
+                </p>
               )}
               {telegram.verifiedAt && (
                 <p className="text-xs text-muted-foreground tabular-nums">
@@ -100,7 +102,7 @@ export function SecurityPage(): ReactElement {
           />
         )}
         {accountChanged && (
-          <p role="status" className="text-sm text-muted-foreground">
+          <p role="status" className="text-sm leading-relaxed text-muted-foreground">
             当前登录账号已切换，请核对后重新授权。
           </p>
         )}

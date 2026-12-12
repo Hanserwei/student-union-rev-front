@@ -32,3 +32,21 @@ it("下一枚徽章为空时应告知会员已解锁最高等级徽章", async (
   expect(await screen.findByText("已解锁最高等级徽章")).toBeDefined();
   expect(screen.queryByRole("progressbar")).toBeNull();
 });
+
+it("身份卡与收藏入口同步展示当前会员的收藏数", async () => {
+  await renderRoute("/me");
+
+  const card = within(await screen.findByRole("region", { name: "积分与信誉资产" }));
+  expect(card.getByText("2")).toBeDefined();
+  expect(screen.getByRole("link", { name: "我的收藏，共 2 份档案" })).toBeDefined();
+});
+
+it("游客可从欢迎卡登录或注册，页面不显示会员资产", async () => {
+  server.use(http.get("*/api/v1/me", () => new HttpResponse(null, { status: 401 })));
+
+  await renderRoute("/me");
+
+  expect((await screen.findByRole("link", { name: "登录" })).getAttribute("href")).toBe("/login");
+  expect(screen.getByRole("link", { name: "注册" }).getAttribute("href")).toBe("/register");
+  expect(screen.queryByRole("region", { name: "积分与信誉资产" })).toBeNull();
+});

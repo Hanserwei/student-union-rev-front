@@ -24,13 +24,13 @@ export function AuctionLobby(): ReactElement {
     void navigate({ search: { ...search, page } });
   }
   return (
-    <section aria-label="积分竞拍" className="grid gap-4">
+    <section aria-label="积分竞拍" className="grid min-w-0 grid-cols-1 gap-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold tracking-tight">积分竞拍</h1>
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">竞拍大厅</h1>
         <Link
           to="/me/auctions"
           search={{ tab: "ALL", page: 0, size: 20 }}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary active:bg-muted"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-subtle px-3 text-sm font-medium text-primary active:bg-muted"
         >
           <Ticket size={17} />
           我的参拍
@@ -48,9 +48,9 @@ export function AuctionLobby(): ReactElement {
       ) : (
         <>
           {list?.items?.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-4 sm:grid-cols-2">
               {list.items.map((session) => (
-                <li key={session.id ?? session.title}>
+                <li className="min-w-0" key={session.id ?? session.title}>
                   <AuctionCard session={session} serverOffsetMs={query.data.serverOffsetMs} />
                 </li>
               ))}

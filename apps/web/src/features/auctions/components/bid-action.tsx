@@ -9,19 +9,20 @@ import {
   DrawerTrigger,
 } from "@student-union/ui";
 import { Link } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { Gavel, Wallet, X } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import type { AuctionScope } from "../hooks/use-auction-scope";
 import { BidForm } from "./bid-form";
+import { BidStanding } from "./bid-standing";
 
 export function BidAction({
   eligibility,
-  step,
+  session,
   scope,
   auctionId,
 }: {
   eligibility: components["schemas"]["BidEligibility"];
-  step: number;
+  session: components["schemas"]["AuctionCard"];
   scope: AuctionScope;
   auctionId: string;
 }): ReactElement {
@@ -30,10 +31,16 @@ export function BidAction({
   return (
     <section
       aria-label="我的出价资格"
-      className="grid gap-3 rounded-xl border border-border bg-card p-4"
+      className="grid min-w-0 gap-4 rounded-2xl bg-surface-subtle p-4"
     >
-      <h2 className="font-semibold">我的参拍资产</h2>
-      <dl className="grid grid-cols-3 gap-2 text-sm tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <Wallet aria-hidden size={17} className="text-primary" />
+          我的参拍资产
+        </h2>
+        <BidStanding session={session} amount={myHighestBid} />
+      </div>
+      <dl className="grid grid-cols-3 gap-2 tabular-nums">
         {[
           ["可用积分", availablePoints],
           ["本场已冻结", myFrozenPoints],
@@ -41,28 +48,36 @@ export function BidAction({
         ].map(([label, value]) => (
           <div key={label} className="min-w-0">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-1 font-semibold wrap-anywhere">{value}</dd>
+            <dd className="mt-1 text-base font-semibold wrap-anywhere">{value}</dd>
           </div>
         ))}
       </dl>
       {eligibility.canBid && minNextBidAmount != null ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
-          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-3.5 py-2 sm:px-6">
+        <div className="fixed inset-x-0 bottom-0 z-40 bg-glass pb-[env(safe-area-inset-bottom)] shadow-nav ring-1 ring-inset ring-highlight backdrop-blur-2xl backdrop-saturate-150">
+          <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-3.5 py-3 sm:px-6">
             <div className="min-w-0 text-xs text-muted-foreground">
               最低出价
-              <p className="text-base font-semibold text-foreground tabular-nums wrap-anywhere">
+              <p className="text-xl font-semibold text-foreground tabular-nums wrap-anywhere">
                 {minNextBidAmount} 分
               </p>
             </div>
             <Drawer open={open} onOpenChange={setOpen}>
-              <DrawerTrigger render={<Button className="min-h-11 px-8" />}>我要出价</DrawerTrigger>
-              <DrawerContent>
+              <DrawerTrigger
+                render={
+                  <Button className="min-h-12 min-w-36 rounded-full px-6 text-base font-semibold sm:min-w-48" />
+                }
+              >
+                <Gavel aria-hidden size={17} />
+                我要出价
+              </DrawerTrigger>
+              <DrawerContent className="mx-auto max-w-2xl">
                 <div className="mx-auto grid w-full max-w-lg gap-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <DrawerTitle className="text-lg font-semibold">确认竞拍出价</DrawerTitle>
-                      <DrawerDescription className="text-sm text-muted-foreground">
-                        本场已冻结的积分可抵扣本次出价。
+                      <DrawerDescription className="mt-1 text-sm text-muted-foreground tabular-nums wrap-anywhere">
+                        可用 {availablePoints} 分
+                        {myFrozenPoints > 0 && `，本场已冻结的 ${myFrozenPoints} 分可抵扣`}。
                       </DrawerDescription>
                     </div>
                     <DrawerClose
@@ -77,7 +92,7 @@ export function BidAction({
                       scope={scope}
                       auctionId={auctionId}
                       minimum={minNextBidAmount}
-                      step={step}
+                      step={session.minBidIncrement}
                       available={availablePoints}
                       frozen={myFrozenPoints}
                       onAccepted={() => setOpen(false)}
@@ -90,13 +105,13 @@ export function BidAction({
         </div>
       ) : (
         <>
-          <p className="rounded-lg bg-muted p-3 text-sm wrap-anywhere">
+          <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning-soft-foreground wrap-anywhere">
             {eligibility.ineligibleReason || "当前暂不可出价。"}
           </p>
           {!eligibility.telegramBound && (
             <Link
               to="/me/security"
-              className="inline-flex min-h-11 w-fit items-center rounded-lg px-3 text-sm font-medium text-primary active:bg-muted"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground active:brightness-90"
             >
               前往绑定 Telegram
             </Link>

@@ -15,7 +15,7 @@ export function InviteSharing({ inviteCode }: { inviteCode: string }): ReactElem
     }
   }
   return (
-    <div className="divide-y divide-border">
+    <div className="divide-y divide-border rounded-xl bg-card px-3.5">
       {(
         [
           ["专属邀请码", inviteCode],
@@ -25,11 +25,16 @@ export function InviteSharing({ inviteCode }: { inviteCode: string }): ReactElem
         <div key={label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">{label}</p>
-            <p className="mt-1 select-all font-mono text-sm tabular-nums wrap-anywhere">{value}</p>
+            <p
+              className={`mt-1 select-all font-mono tabular-nums wrap-anywhere ${value === inviteCode ? "text-xl font-semibold tracking-wider" : "text-sm"}`}
+            >
+              {value}
+            </p>
           </div>
           <Button
             variant="ghost"
             size="icon"
+            className="bg-primary-soft text-primary-soft-foreground"
             aria-label={`复制${label}`}
             onClick={() => void copy(label, value)}
           >
@@ -42,7 +47,7 @@ export function InviteSharing({ inviteCode }: { inviteCode: string }): ReactElem
         </div>
       ))}
       {feedback && (
-        <p role="status" className="pt-2 text-xs text-muted-foreground">
+        <p role="status" className="py-2 text-xs text-muted-foreground">
           {feedback.success ? `${feedback.label}已复制` : "请长按上方文字手动复制"}
         </p>
       )}

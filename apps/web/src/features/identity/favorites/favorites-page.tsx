@@ -1,6 +1,7 @@
 import { Button } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { Star } from "lucide-react";
 import type { ReactElement } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { Pagination } from "../../../lib/pagination";
@@ -29,7 +30,7 @@ export function FavoritesPage(): ReactElement {
         <Link
           to="/login"
           search={{ redirect: `/me/favorites?page=${page}&size=${size}` }}
-          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary active:bg-muted"
+          className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground active:brightness-90"
         >
           前往登录
         </Link>
@@ -39,7 +40,16 @@ export function FavoritesPage(): ReactElement {
   if (list.isPending) return <ListingGridSkeleton />;
   const items = list.data.items ?? [];
   return (
-    <section aria-label="我的收藏" className="space-y-3">
+    <section aria-label="我的收藏" className="space-y-4">
+      <header className="flex items-center gap-2">
+        <Star aria-hidden className="size-5 fill-primary-soft text-primary" />
+        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">我的收藏</h1>
+        {list.data.totalElements != null && (
+          <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+            共 {list.data.totalElements} 份档案
+          </span>
+        )}
+      </header>
       {!items.length ? (
         <BrowseEmpty title={page ? "本页暂无收藏" : "还没有收藏档案"}>
           {page ? (
@@ -49,7 +59,7 @@ export function FavoritesPage(): ReactElement {
           ) : (
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary active:bg-muted"
+              className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground active:brightness-90"
             >
               去车库逛逛
             </Link>

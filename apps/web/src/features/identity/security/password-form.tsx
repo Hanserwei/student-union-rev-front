@@ -41,7 +41,7 @@ export function PasswordForm({ onExpired }: { onExpired: () => Promise<void> }):
         e.preventDefault();
         void form.handleSubmit();
       }}
-      className="grid gap-4 rounded-xl border border-border bg-card p-4"
+      className="grid min-w-0 gap-4"
     >
       <h2 className="font-semibold">修改密码</h2>
       <form.Field name="currentPassword">
@@ -51,7 +51,13 @@ export function PasswordForm({ onExpired }: { onExpired: () => Promise<void> }):
       </form.Field>
       <form.Field name="newPassword">
         {(field) => (
-          <AccountInput label="新密码" autoComplete="new-password" password field={field} />
+          <AccountInput
+            label="新密码"
+            hint="至少 8 位，包含字母和数字"
+            autoComplete="new-password"
+            password
+            field={field}
+          />
         )}
       </form.Field>
       <form.Field name="confirmNewPassword">
@@ -67,7 +73,11 @@ export function PasswordForm({ onExpired }: { onExpired: () => Promise<void> }):
       )}
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(busy) => (
-          <Button type="submit" disabled={busy}>
+          <Button
+            type="submit"
+            className="mt-1 min-h-12 rounded-full text-base font-semibold"
+            disabled={busy}
+          >
             {busy ? "保存中…" : "保存新密码"}
           </Button>
         )}

@@ -1,3 +1,5 @@
+import type { components } from "@student-union/api-client";
+import { formatLocal } from "@student-union/domain";
 import { Button, Skeleton } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
@@ -9,6 +11,7 @@ import { QueryError } from "../../../lib/query-error";
 import { ReaderSkeleton } from "../../../lib/reader-skeleton";
 import { ledgerOptions, summaryOptions } from "../api/assets";
 import { LedgerEntry } from "./ledger-entry";
+import { PointsBalance } from "./points-balance";
 
 const route = getRouteApi("/me_/points");
 
@@ -21,44 +24,50 @@ export function PointsPage(): ReactElement {
   const onPage = (page: number): void => {
     void navigate({ search: { page, size } });
   };
+  const months = new Map<string, components["schemas"]["PointsLedgerEntry"][]>();
+  for (const entry of ledger.data?.items ?? []) {
+    const month = entry.occurredAt
+      ? formatLocal(entry.occurredAt, undefined, "yyyy 年 M 月")
+      : "其他记录";
+    const entries = months.get(month);
+    if (entries) entries.push(entry);
+    else months.set(month, [entry]);
+  }
   return (
     <section aria-label="个人积分" className="grid gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">积分明细</h1>
+      <h1 className="sr-only">积分明细</h1>
       {summary.isError ? (
         <QueryError error={summary.error} retry={() => void summary.refetch()} />
       ) : summary.isPending ? (
-        <Skeleton aria-label="正在加载积分余额" className="h-20 rounded-xl" />
+        <Skeleton aria-label="正在加载积分余额" className="h-44 rounded-2xl" />
       ) : (
-        <dl
-          aria-label="当前余额"
-          className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-card p-4"
-        >
-          {(
-            [
-              ["可用积分", summary.data.availablePoints],
-              ["冻结积分", summary.data.frozenPoints],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="mt-1 break-all text-xl font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <PointsBalance summary={summary.data} />
       )}
+      <h2 className="mt-1 text-base font-semibold">积分流水</h2>
       {ledger.isError ? (
         <QueryError error={ledger.error} retry={() => void ledger.refetch()} />
       ) : ledger.isPending ? (
         <ReaderSkeleton />
       ) : (
         <>
-          {ledger.data.items?.length ? (
-            <ul aria-label="积分流水" className="grid gap-3">
-              {ledger.data.items.map((entry) => (
-                <LedgerEntry
-                  key={entry.id ?? `${entry.referenceId}/${entry.occurredAt}/${entry.entryType}`}
-                  entry={entry}
-                />
+          {months.size ? (
+            <ul aria-label="积分流水" className="grid gap-5">
+              {Array.from(months, ([month, entries]) => (
+                <li key={month} className="grid gap-2">
+                  <p className="px-1 text-xs font-medium text-muted-foreground tabular-nums">
+                    {month}
+                  </p>
+                  <ul className="rounded-2xl bg-surface-subtle">
+                    {entries.map((entry) => (
+                      <LedgerEntry
+                        key={
+                          entry.id ?? `${entry.referenceId}/${entry.occurredAt}/${entry.entryType}`
+                        }
+                        entry={entry}
+                      />
+                    ))}
+                  </ul>
+                </li>
               ))}
             </ul>
           ) : (

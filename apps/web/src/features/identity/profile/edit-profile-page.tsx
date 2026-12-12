@@ -33,8 +33,8 @@ export function EditProfilePage(): ReactElement {
     }
   }
   return (
-    <div key={memberKey(account)} className="mx-auto grid max-w-md gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">编辑资料</h1>
+    <div key={memberKey(account)} className="mx-auto grid max-w-md grid-cols-1 gap-5 sm:py-5">
+      <h1 className="sr-only">编辑资料</h1>
       <DisplayNameForm
         initialValue={account.displayName ?? ""}
         onSaved={() => refreshProfile(cache)}

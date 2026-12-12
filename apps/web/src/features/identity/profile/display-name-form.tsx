@@ -48,7 +48,7 @@ export function DisplayNameForm({
   return (
     <form
       noValidate
-      className="grid gap-3 rounded-xl border border-border bg-card p-4"
+      className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -57,7 +57,7 @@ export function DisplayNameForm({
       <form.Field name="displayName" validators={{ onSubmit: displayNameSchema }}>
         {(field) => <AccountInput label="公开昵称" autoComplete="nickname" field={field} />}
       </form.Field>
-      <p className="text-sm text-muted-foreground">
+      <p className="px-1 text-xs leading-relaxed text-muted-foreground">
         用于会员卡标题和署名发布的公开报告。匿名报告隐藏昵称，排行与竞拍仅展示脱敏昵称。
       </p>
       <ActionError error={error} />
@@ -68,7 +68,11 @@ export function DisplayNameForm({
       )}
       <form.Subscribe selector={(state) => [state.isSubmitting, state.values.displayName] as const}>
         {([busy, value]) => (
-          <Button type="submit" disabled={busy || normalizeDisplayName(value) === initialValue}>
+          <Button
+            type="submit"
+            className="mt-1 min-h-12 rounded-full text-base font-semibold"
+            disabled={busy || normalizeDisplayName(value) === initialValue}
+          >
             {busy ? "保存中…" : "保存昵称"}
           </Button>
         )}

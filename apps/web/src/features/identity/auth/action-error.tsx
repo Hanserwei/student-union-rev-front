@@ -16,7 +16,10 @@ export function ActionError({
       ? unauthorizedMessage
       : (problem?.message ?? "操作未完成，请检查网络后重试。");
   return (
-    <div role="alert" className="grid gap-1 text-sm text-destructive">
+    <div
+      role="alert"
+      className="grid min-w-0 gap-1 rounded-lg bg-destructive-soft px-3.5 py-3 text-sm leading-relaxed text-destructive-soft-foreground wrap-anywhere"
+    >
       {message}
       {problem && problem.status >= 500 && problem.traceId && <TraceId value={problem.traceId} />}
     </div>

@@ -13,21 +13,29 @@ export function TasksPage(): ReactElement {
   const tasks = useQuery(tasksOptions(owner));
   return (
     <section aria-label="会员任务" className="grid gap-4">
-      <h1 className="text-xl font-semibold tracking-tight">任务中心</h1>
+      <h1 className="sr-only">任务中心</h1>
       {tasks.isError ? (
         <QueryError error={tasks.error} retry={() => void tasks.refetch()} />
       ) : tasks.isPending || !owner ? (
         <ReaderSkeleton />
       ) : tasks.data.length ? (
-        <ul aria-label="任务列表" className="grid gap-3">
-          {tasks.data.map((task) => (
-            <TaskCard
-              key={`${owner}/${task.id ?? task.code ?? task.title}`}
-              task={task}
-              owner={owner}
-            />
-          ))}
-        </ul>
+        <>
+          <p className="px-1 text-sm text-muted-foreground tabular-nums">
+            共 {tasks.data.length} 项任务 ·{" "}
+            <strong className="font-semibold text-primary">
+              {tasks.data.filter((task) => task.status === "CLAIMABLE").length} 项可领取
+            </strong>
+          </p>
+          <ul aria-label="任务列表" className="grid gap-4">
+            {tasks.data.map((task) => (
+              <TaskCard
+                key={`${owner}/${task.id ?? task.code ?? task.title}`}
+                task={task}
+                owner={owner}
+              />
+            ))}
+          </ul>
+        </>
       ) : (
         <BrowseEmpty title="当前暂无开放任务">
           <Link to="/me" className="inline-flex min-h-11 items-center px-3 text-sm text-primary">

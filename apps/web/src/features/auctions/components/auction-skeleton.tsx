@@ -6,23 +6,20 @@ export function AuctionSkeleton({ detail = false }: { detail?: boolean }): React
     <section
       aria-busy="true"
       aria-label="正在加载竞拍场次"
-      className={detail ? "grid gap-4" : "grid gap-3 sm:grid-cols-2"}
+      className={detail ? "grid gap-5" : "grid gap-4 sm:grid-cols-2"}
     >
       {(detail ? [0] : [0, 1, 2, 3]).map((i) => (
-        <div key={i} className="overflow-hidden rounded-xl border border-border bg-card">
-          {detail && <Skeleton className="aspect-[3/1] w-full rounded-none" />}
-          <div className="grid gap-3 p-4">
-            <div className="flex items-center gap-3">
-              {!detail && <Skeleton className="size-16 shrink-0 sm:size-20" />}
-              <div className="grid flex-1 gap-2">
-                <Skeleton className="h-4 w-12" />
-                <Skeleton className="h-5 w-2/3" />
-              </div>
-            </div>
-            <Skeleton className="h-5 w-3/4" />
+        <div key={i} className="grid gap-3 rounded-2xl bg-surface-subtle p-5">
+          <Skeleton className="h-5 w-28" />
+          <Skeleton className="h-5 w-2/3" />
+          {detail && <Skeleton className="h-4 w-1/2" />}
+          <div className="mt-3 flex justify-between">
+            <Skeleton className="h-14 w-1/3" />
+            <Skeleton className="h-14 w-2/5" />
           </div>
         </div>
       ))}
+      {detail && <Skeleton className="h-32 rounded-2xl" />}
     </section>
   );
 }

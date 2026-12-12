@@ -7,11 +7,12 @@ const states = {
   SETTLED: ["已结算", "info"],
   SCHEDULED: ["未开始", "secondary"],
   CANCELLED: ["已取消", "destructive"],
+  PENDING: ["待结算", "warning"],
 } as const;
 export function StatusBadge({
   status,
 }: {
-  status: components["schemas"]["AuctionCard"]["status"];
+  status: components["schemas"]["AuctionCard"]["status"] | "PENDING";
 }): ReactElement | null {
   if (!status) return null;
   const [label, variant] = states[status];

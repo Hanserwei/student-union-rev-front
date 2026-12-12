@@ -1,6 +1,7 @@
 import { Button } from "@student-union/ui";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { type ReactElement, useState } from "react";
 import { BrowseEmpty } from "../../../lib/browse-empty";
 import { QueryError } from "../../../lib/query-error";
@@ -32,7 +33,7 @@ export function AuctionDetailPage(): ReactElement {
       </BrowseEmpty>
     );
   return (
-    <article className={`grid min-w-0 gap-4 ${eligibility?.canBid ? "pb-16" : ""}`}>
+    <article className={`grid min-w-0 grid-cols-1 gap-5 ${eligibility?.canBid ? "pb-20" : ""}`}>
       <AuctionHero
         key={auctionId}
         detail={detail}
@@ -40,11 +41,12 @@ export function AuctionDetailPage(): ReactElement {
         serverOffsetMs={serverOffsetMs}
         onExpire={() => void query.refetch()}
       />
+      <SettlementPanel detail={detail} />
       {eligibility ? (
         <BidAction
           key={`${auctionId}/${scope.owner}/${scope.city}`}
           eligibility={eligibility}
-          step={session.minBidIncrement}
+          session={session}
           scope={scope}
           auctionId={auctionId}
         />
@@ -55,7 +57,6 @@ export function AuctionDetailPage(): ReactElement {
           </Button>
         </BrowseEmpty>
       )}
-      <SettlementPanel detail={detail} />
       {[
         ["拍品说明", detail.itemDescription],
         ["竞拍规则", detail.rulesText],
@@ -63,24 +64,30 @@ export function AuctionDetailPage(): ReactElement {
       ].map(
         ([label, body]) =>
           body && (
-            <section key={label} className="grid gap-2 rounded-xl border border-border bg-card p-4">
+            <section key={label} className="grid gap-1.5 px-1">
               <h2 className="font-semibold">{label}</h2>
-              <p className="whitespace-pre-line text-[15px] leading-relaxed wrap-anywhere">
+              <p className="whitespace-pre-line text-[15px] leading-relaxed text-secondary-foreground wrap-anywhere">
                 {body}
               </p>
             </section>
           ),
       )}
-      <section className="grid gap-3 rounded-xl border border-border bg-card p-4">
+      <section className="grid min-w-0 gap-4 px-1">
         <h2 className="font-semibold">{expanded ? "全部出价记录" : "出价榜单"}</h2>
         {expanded ? (
-          <BidHistory scope={scope} auctionId={auctionId} />
+          <BidHistory scope={scope} auctionId={auctionId} session={session} />
         ) : detail.bids?.length ? (
-          <BidList bids={detail.bids} />
+          <BidList session={session} bids={detail.bids} />
         ) : (
           <p className="py-3 text-sm text-muted-foreground">本场暂无出价。</p>
         )}
-        <Button variant="outline" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <Button
+          variant="ghost"
+          className="rounded-full bg-surface-subtle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? <ChevronUp size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
           {expanded ? "收起全部记录" : "查看全部出价记录"}
         </Button>
       </section>

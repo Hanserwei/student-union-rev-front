@@ -9,7 +9,7 @@ export function InviteRecords({
   items: components["schemas"]["InviteRecord"][];
 }): ReactElement {
   return (
-    <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+    <ul className="divide-y divide-border rounded-2xl bg-surface-subtle">
       {items.map((record, index) => (
         <li
           key={`${record.createdAt ?? ""}-${record.maskedDisplayName ?? ""}-${index}`}
@@ -19,7 +19,7 @@ export function InviteRecords({
             <span className="min-w-0 truncate font-medium">
               {record.maskedDisplayName || "受邀会员"}
             </span>
-            <Badge variant="outline">
+            <Badge variant={record.telegramBound ? "success" : "warning"}>
               {record.telegramBound ? "已绑定 Telegram" : "待绑定 Telegram"}
             </Badge>
           </div>

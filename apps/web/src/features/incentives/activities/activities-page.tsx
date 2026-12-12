@@ -23,11 +23,11 @@ export function ActivitiesPage(): ReactElement {
   if (list.isError) return <QueryError error={list.error} retry={() => void list.refetch()} />;
   const items = list.data.items ?? [];
   return (
-    <section aria-label="限时活动" className="space-y-3">
+    <section aria-label="限时活动" className="space-y-4">
       {items.length ? (
-        <ul className="grid gap-3">
+        <ul className="grid gap-5 divide-y divide-border/75">
           {items.map((activity) => (
-            <li key={activity.id ?? activity.title} className="min-w-0">
+            <li key={activity.id ?? activity.title} className="min-w-0 pb-5 last:pb-0">
               <ActivityCard activity={activity} />
             </li>
           ))}

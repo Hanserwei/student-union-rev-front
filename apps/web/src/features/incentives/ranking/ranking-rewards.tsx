@@ -34,7 +34,9 @@ export function RankingRewards({ owner }: { owner: string | undefined }): ReactE
   const Close = desktop ? DialogClose : DrawerClose;
   return (
     <Root>
-      <Trigger render={<Button variant="outline" />}>
+      <Trigger
+        render={<Button variant="ghost" className="rounded-full bg-surface-subtle text-primary" />}
+      >
         <ScrollText size={16} aria-hidden />
         奖励规则
       </Trigger>

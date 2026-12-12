@@ -12,9 +12,11 @@ import { BidList } from "./bid-list";
 export function BidHistory({
   scope,
   auctionId,
+  session,
 }: {
   scope: AuctionScope;
   auctionId: string;
+  session: components["schemas"]["AuctionCard"];
 }): ReactElement {
   const query = useInfiniteQuery({
     queryKey: [...auctionKey(scope), "history", auctionId],
@@ -39,12 +41,16 @@ export function BidHistory({
     return <QueryError error={query.error} retry={() => void query.refetch()} />;
   const bids = query.data?.pages.flatMap((page) => page.items ?? []) ?? [];
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-4">
       {bids.length ? (
-        <BidList bids={bids} />
+        <BidList bids={bids} session={session} />
       ) : (
         <BrowseEmpty title="本场暂无出价记录">
-          <Button variant="outline" onClick={() => void query.refetch()}>
+          <Button
+            variant="ghost"
+            className="rounded-full bg-surface-subtle text-primary"
+            onClick={() => void query.refetch()}
+          >
             刷新记录
           </Button>
         </BrowseEmpty>
@@ -57,7 +63,8 @@ export function BidHistory({
       ) : (
         query.hasNextPage && (
           <Button
-            variant="outline"
+            variant="ghost"
+            className="rounded-full bg-surface-subtle text-primary"
             disabled={query.isFetching}
             onClick={() => void query.fetchNextPage()}
           >

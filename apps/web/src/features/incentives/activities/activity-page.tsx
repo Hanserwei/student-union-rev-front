@@ -23,7 +23,7 @@ export function ActivityPage(): ReactElement {
         <BrowseEmpty title="活动不在有效期内或已下架">
           <Link
             to="/me/activities"
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary active:bg-muted"
+            className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground active:brightness-90"
           >
             返回活动列表
           </Link>
@@ -34,8 +34,10 @@ export function ActivityPage(): ReactElement {
   }
   const { title, coverUrl, summary, body } = activity.data;
   return (
-    <article className="grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4">
-      {coverUrl && <CoverImage src={coverUrl} className="aspect-video w-full rounded-lg" />}
+    <article className="grid min-w-0 gap-5">
+      {coverUrl && (
+        <CoverImage src={coverUrl} className="aspect-video w-full rounded-xl" backdrop="rose" />
+      )}
       <header className="grid gap-2">
         <h1 className="wrap-anywhere text-base font-semibold leading-snug">
           {title ?? "活动详情"}
@@ -43,7 +45,7 @@ export function ActivityPage(): ReactElement {
         <ActivityWindow {...activity.data} />
       </header>
       {summary && (
-        <p className="wrap-anywhere border-s-2 border-primary/40 ps-3 text-sm leading-relaxed text-muted-foreground">
+        <p className="rounded-2xl bg-surface-subtle p-4 text-sm leading-relaxed text-secondary-foreground wrap-anywhere">
           {summary}
         </p>
       )}

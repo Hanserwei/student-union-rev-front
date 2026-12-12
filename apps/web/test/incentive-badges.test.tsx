@@ -20,3 +20,17 @@ it("徽章按服务端等级升序列出，并显示解锁状态与所需信誉"
     expect(list.getByText(label)).toBeDefined();
   expect(await screen.findByText("已解锁 1 / 2 枚")).toBeDefined();
 });
+
+it("未解锁徽章按所需信誉和差额显示进度，已解锁徽章不再显示进度条", async () => {
+  server.use(
+    http.get("*/api/v1/me/incentives/badges", () => HttpResponse.json([starterBadge, nextBadge])),
+  );
+
+  await renderRoute("/me/badges");
+
+  const list = within(await screen.findByRole("list", { name: "全部徽章" }));
+  const bar = list.getByRole("progressbar", { name: "贡献者解锁进度" });
+  expect(bar.getAttribute("value")).toBe("12");
+  expect(bar.getAttribute("max")).toBe("23");
+  expect(list.queryByRole("progressbar", { name: "初识解锁进度" })).toBeNull();
+});

@@ -7,6 +7,7 @@ interface AccountInputProps {
   label: string;
   autoComplete: string;
   password?: boolean;
+  hint?: string;
   field: {
     name: string;
     state: { value: string; meta: { errors: readonly unknown[] } };
@@ -20,13 +21,16 @@ export function AccountInput({
   autoComplete,
   password,
   field,
+  hint,
 }: AccountInputProps): ReactElement {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const issues = issueText(field.state.meta.errors);
   return (
-    <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <div className="grid min-w-0 gap-2">
+      <Label className="px-1" htmlFor={id}>
+        {label}
+      </Label>
       <div className="relative">
         <Input
           id={id}
@@ -35,10 +39,10 @@ export function AccountInput({
           autoCapitalize="none"
           spellCheck={false}
           type={password && !visible ? "password" : "text"}
-          className={password ? "pr-12" : ""}
+          className={`min-h-12 rounded-xl border-transparent bg-surface-subtle px-4 text-base hover:border-input aria-invalid:bg-destructive-soft md:min-h-12 md:text-base ${password ? "pr-12" : ""}`}
           value={field.state.value}
           aria-invalid={Boolean(issues)}
-          aria-describedby={issues ? `${id}-error` : undefined}
+          aria-describedby={issues ? `${id}-error` : hint ? `${id}-hint` : undefined}
           onBlur={field.handleBlur}
           onChange={(event) => field.handleChange(event.target.value)}
         />
@@ -47,7 +51,7 @@ export function AccountInput({
             variant="ghost"
             size="icon"
             type="button"
-            className="absolute inset-y-0 right-0 min-h-11 min-w-11"
+            className="absolute inset-y-0 right-0.5 my-auto min-h-11 min-w-11 text-muted-foreground"
             aria-label={(visible ? "隐藏" : "显示") + label}
             aria-pressed={visible}
             onClick={() => setVisible(!visible)}
@@ -56,7 +60,15 @@ export function AccountInput({
           </Button>
         )}
       </div>
-      {issues && <FieldError id={`${id}-error`}>{issues}</FieldError>}
+      {issues ? (
+        <FieldError className="px-1" id={`${id}-error`}>
+          {issues}
+        </FieldError>
+      ) : hint ? (
+        <p className="px-1 text-xs text-muted-foreground tabular-nums" id={`${id}-hint`}>
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

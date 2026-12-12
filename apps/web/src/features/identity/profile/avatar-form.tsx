@@ -48,18 +48,15 @@ export function AvatarForm({ account, onSaved, onError }: AvatarFormProps): Reac
   }
   const issueText = issue || fieldIssues(avatar.error).file?.join("；");
   return (
-    <section
-      className="grid gap-3 rounded-xl border border-border bg-card p-4"
-      aria-label="会员头像"
-    >
+    <section className="grid gap-3 rounded-2xl bg-surface-subtle p-4" aria-label="会员头像">
       <h2 className="font-semibold">会员头像</h2>
       <div className="flex items-center gap-3">
         <PublicAvatar src={account.avatarUrl} size="size-16" label="当前头像" />
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           选择 JPEG 或 PNG 图片后即会更新公开头像，每张最大 5 MiB、1600 万像素。
         </p>
       </div>
-      <label className="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input text-sm font-medium text-primary focus-within:outline-2 active:bg-muted has-[:disabled]:opacity-50">
+      <label className="relative flex min-h-11 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-card text-sm font-medium text-primary focus-within:outline-2 focus-within:outline-ring active:bg-muted has-[:disabled]:opacity-50">
         <ImagePlus size={17} aria-hidden />
         选择头像文件
         <input
@@ -76,7 +73,8 @@ export function AvatarForm({ account, onSaved, onError }: AvatarFormProps): Reac
       </label>
       {canSync ? (
         <Button
-          variant="outline"
+          variant="ghost"
+          className="rounded-full bg-card"
           type="button"
           disabled={avatar.isPending}
           onClick={() => {
@@ -88,11 +86,13 @@ export function AvatarForm({ account, onSaved, onError }: AvatarFormProps): Reac
           同步 Telegram 头像
         </Button>
       ) : telegram?.bound ? (
-        <p className="text-sm text-muted-foreground">已绑定的 Telegram 账号没有可同步的头像。</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          已绑定的 Telegram 账号没有可同步的头像。
+        </p>
       ) : (
         <Link
           to="/me/security"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary"
+          className="inline-flex min-h-11 items-center justify-center text-sm font-medium text-primary"
         >
           绑定 Telegram 后可同步头像
         </Link>
@@ -100,7 +100,7 @@ export function AvatarForm({ account, onSaved, onError }: AvatarFormProps): Reac
       {issueText && <FieldError>{issueText}</FieldError>}
       <ActionError error={avatar.error} />
       {avatar.isPending && (
-        <p role="status" className="text-sm text-muted-foreground">
+        <p role="status" className="text-sm leading-relaxed text-muted-foreground">
           正在更新头像…
         </p>
       )}

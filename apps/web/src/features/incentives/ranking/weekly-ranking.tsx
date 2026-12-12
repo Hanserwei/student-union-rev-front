@@ -16,17 +16,28 @@ export function WeeklyRanking({ owner }: { owner: string | undefined }): ReactEl
     return <QueryError error={weekly.error} retry={() => void weekly.refetch()} />;
   const days = weekly.data.toSorted((a, b) => (a.statDate ?? "").localeCompare(b.statDate ?? ""));
   return (
-    <section
-      aria-label="我的近七日"
-      className="grid min-w-0 gap-3 rounded-xl border border-border bg-card p-4"
-    >
-      <h2 className="font-semibold">我的近七日</h2>
+    <section aria-label="我的近七日" className="mt-3 grid min-w-0 grid-cols-1 gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">我的近七日</h2>
+        {days.length > 0 && (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+            累计发言{" "}
+            <strong className="text-lg font-semibold text-primary">
+              {days.reduce((total, day) => total + day.messageCount, 0)}
+            </strong>{" "}
+            条
+          </p>
+        )}
+      </div>
       {days.length ? (
         <>
           <Suspense fallback={<Skeleton aria-label="正在加载趋势图" className="h-48 w-full" />}>
             <WeeklyTrend days={days} />
           </Suspense>
-          <ul aria-label="七日发言明细" className="divide-y divide-border text-sm tabular-nums">
+          <ul
+            aria-label="七日发言明细"
+            className="divide-y divide-border/75 rounded-2xl bg-surface-subtle px-4 text-sm tabular-nums"
+          >
             {days.toReversed().map((day) => {
               const state = settlement(day);
               return (
