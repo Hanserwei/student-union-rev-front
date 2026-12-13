@@ -9,6 +9,7 @@ export type TransferStatus = NonNullable<TransferJob["status"]>;
 export type TransferDirection = NonNullable<TransferJob["direction"]>;
 export type TransferFormat = NonNullable<TransferJob["format"]>;
 export type TransferExportRequest = components["schemas"]["TransferExportRequest"];
+export type TransferExportFormat = NonNullable<TransferExportRequest["format"]>;
 export type TransferReadStrategy = NonNullable<TransferExportRequest["readStrategy"]>;
 export type TransferWriteStrategy = NonNullable<
   components["schemas"]["TransferParameters"]["writeStrategy"]
@@ -19,7 +20,7 @@ export const TRANSFER_EXPORT_DATASETS = ["audit-logs", "users"] as const;
 export type TransferExportDataset = (typeof TRANSFER_EXPORT_DATASETS)[number];
 
 /** 后端注册的异步大文件导入数据集。 */
-export const TRANSFER_IMPORT_DATASETS = ["speech-samples"] as const;
+export const TRANSFER_IMPORT_DATASETS = ["speech-samples", "catalog-bundle"] as const;
 export type TransferImportDataset = (typeof TRANSFER_IMPORT_DATASETS)[number];
 
 /** 数据集中文展示名映射。未知数据集回退原始标识以兼容后续后端扩展。 */
@@ -27,6 +28,7 @@ export const TRANSFER_DATASET_LABELS: Readonly<Record<string, string>> = {
   "audit-logs": "操作审计日志",
   users: "会员治理摘要",
   "speech-samples": "Telegram 发言采样",
+  "catalog-bundle": "车库档案资料包",
 };
 
 export const TRANSFER_DIRECTION_LABELS: Readonly<Record<TransferDirection, string>> = {
@@ -37,6 +39,8 @@ export const TRANSFER_DIRECTION_LABELS: Readonly<Record<TransferDirection, strin
 export const TRANSFER_FORMAT_LABELS: Readonly<Record<TransferFormat, string>> = {
   CSV: "CSV",
   XLSX: "Excel (.xlsx)",
+  JSON: "JSON 清单",
+  ZIP: "ZIP 资料包",
 };
 
 export const TRANSFER_STATUS_META: Readonly<
@@ -113,16 +117,28 @@ export function formatTransferDuration(durationMs?: number | null): string {
  * 客户端预检异步导入文件体积与扩展名，避免明显不合规文件占用上传带宽。
  * 最终格式与表头合法性仍以服务端校验为准。
  */
-export function validateImportFile(file: File): string | undefined {
+export function validateImportFile(
+  file: File,
+  dataset: TransferImportDataset = "speech-samples",
+): string | undefined {
   if (file.size <= 0) return "导入文件不能为空，请重新选择。";
   const lowerName = file.name.toLowerCase();
-  if (!lowerName.endsWith(".csv") && !lowerName.endsWith(".xlsx")) {
+  if (dataset === "catalog-bundle") {
+    if (!lowerName.endsWith(".json") && !lowerName.endsWith(".zip")) {
+      return "车库资料包仅支持 .zip 或 .json 格式。";
+    }
+  } else if (!lowerName.endsWith(".csv") && !lowerName.endsWith(".xlsx")) {
     return "导入文件仅支持 .xlsx 或 .csv 格式。";
   }
   if (file.size > MAX_TRANSFER_IMPORT_BYTES) {
     return "导入文件不能超过 512 MB。";
   }
   return undefined;
+}
+
+/** 文件级预检只给出可导入行数，不能将通过预检的行展示为已入库。 */
+export function isBundlePreview(job: TransferJob): boolean {
+  return job.dataset === "catalog-bundle" && job.params?.options?.dryRun === "true";
 }
 
 const transferStatusEnum = z.enum(["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED"]);

@@ -91,7 +91,7 @@ export async function submitTransferExport(
 }
 
 /**
- * 上传 `.xlsx` / `.csv` 原件以发起异步导入任务。
+ * 上传表格或车库清单与资料包，按数据集隔离可用参数。
  *
  * 契约说明：
  * - 通过 `adminClient.fetch.POST` 发送 `multipart/form-data`，自动完成 SPA CSRF 校验与会话鉴权；
@@ -101,9 +101,15 @@ export async function submitTransferImport(params: {
   dataset: TransferImportDataset;
   file: File;
   writeStrategy?: TransferWriteStrategy;
+  bundleOptions?: Omit<
+    NonNullable<
+      paths["/api/v1/admin/data-transfer/jobs/imports/{dataset}"]["post"]["parameters"]["query"]
+    >,
+    "writeStrategy"
+  >;
   signal?: AbortSignal;
 }): Promise<TransferJob> {
-  const fileError = validateImportFile(params.file);
+  const fileError = validateImportFile(params.file, params.dataset);
   if (fileError) throw new Error(fileError);
 
   const { data } = await adminClient.fetch.POST(
@@ -111,7 +117,11 @@ export async function submitTransferImport(params: {
     {
       params: {
         path: { dataset: params.dataset },
-        ...(params.writeStrategy ? { query: { writeStrategy: params.writeStrategy } } : {}),
+        ...(params.dataset === "catalog-bundle"
+          ? { query: params.bundleOptions ?? {} }
+          : params.writeStrategy
+            ? { query: { writeStrategy: params.writeStrategy } }
+            : {}),
       },
       body: { file: params.file.name },
       ...(params.signal ? { signal: params.signal } : {}),

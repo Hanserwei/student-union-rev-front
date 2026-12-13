@@ -1,5 +1,6 @@
 import type { components } from "@student-union/api-client";
 import { queryOptions } from "@tanstack/react-query";
+import { catalogKeys } from "../../../lib/catalog-keys";
 import { adminClient } from "../../../lib/clients";
 
 export type Tag = components["schemas"]["TagAdminView"];
@@ -15,7 +16,7 @@ function requireReceipt(result: TagWriteResult | undefined): TagWriteResult {
 
 export function tagGroupOptions() {
   return queryOptions({
-    queryKey: ["console", "admin", "tag-groups"],
+    queryKey: catalogKeys.tagGroups,
     queryFn: async ({ signal }): Promise<TagGroup[]> => {
       const { data } = await adminClient.fetch.GET("/api/v1/admin/tag-groups", { signal });
       if (!data) throw new Error("未收到标签字典，请重试。");

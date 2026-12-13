@@ -12,7 +12,7 @@ import { App, Button, Dropdown, type MenuProps, Space } from "antd";
 import { type ReactElement, useContext, useEffect, useId, useRef, useState } from "react";
 import {
   submitTransferExport,
-  type TransferFormat,
+  type TransferExportFormat,
   transferKeys,
   useTransferDrawer,
 } from "../features/transfer";
@@ -70,7 +70,7 @@ export function CsvExportButton({
       : controller.current.signal;
   }
 
-  async function handleAsyncExport(format: TransferFormat): Promise<void> {
+  async function handleAsyncExport(format: TransferExportFormat): Promise<void> {
     if (!client || !scope?.matchesFilters) return;
     const signal = begin("async");
     if (!signal) return;

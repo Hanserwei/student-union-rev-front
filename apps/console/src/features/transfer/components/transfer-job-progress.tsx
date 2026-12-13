@@ -1,7 +1,7 @@
 import { Progress, Space, Typography } from "antd";
 import type { ReactElement } from "react";
 import { TraceId } from "../../../lib/trace-id";
-import type { TransferJob } from "../schemas/transfer";
+import { isBundlePreview, type TransferJob } from "../schemas/transfer";
 
 /** 展示已处理行数、失败行数及可选总行数进度条。 */
 export function TransferProgressSummary({ job }: { job: TransferJob }): ReactElement {
@@ -25,7 +25,7 @@ export function TransferProgressSummary({ job }: { job: TransferJob }): ReactEle
       {job.direction === "IMPORT" && (
         <div className="text-xs">
           <Typography.Text type="success">
-            成功 {succeededRows.toLocaleString("zh-CN")}
+            {isBundlePreview(job) ? "预检通过" : "成功"} {succeededRows.toLocaleString("zh-CN")}
           </Typography.Text>
           <Typography.Text type="secondary"> · </Typography.Text>
           <Typography.Text type={job.failedRows > 0 ? "danger" : "secondary"}>

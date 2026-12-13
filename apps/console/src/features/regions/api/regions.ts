@@ -1,10 +1,11 @@
 import type { components } from "@student-union/api-client";
 import { queryOptions } from "@tanstack/react-query";
+import { catalogKeys } from "../../../lib/catalog-keys";
 import { adminClient } from "../../../lib/clients";
 
 export type City = components["schemas"]["AdminCity"];
 export type District = components["schemas"]["AdminDistrict"];
-export const regionsKey = ["console", "admin", "regions"] as const;
+export const regionsKey = catalogKeys.regions;
 
 export function cityOptions(cityCode?: string) {
   return queryOptions({

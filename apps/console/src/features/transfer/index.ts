@@ -38,6 +38,7 @@ export {
   type TransferDirection,
   type TransferDrawerTab,
   type TransferExportDataset,
+  type TransferExportFormat,
   type TransferExportRequest,
   type TransferFormat,
   type TransferImportDataset,

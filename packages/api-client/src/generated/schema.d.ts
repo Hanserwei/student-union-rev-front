@@ -1015,7 +1015,7 @@ export interface paths {
         put?: never;
         /**
          * 上传异步导入文件
-         * @description speech-samples 接受 UTF-8 CSV 或 XLSX。每张表首行为 telegramUserId、statDate、messageCount、sampledAt。采样时刻使用 ISO-8601。
+         * @description speech-samples 接受 UTF-8 CSV 或 XLSX。每张表首行为 telegramUserId、statDate、messageCount、sampledAt。采样时刻使用 ISO-8601。catalog-bundle 接受 ZIP 或 JSON，下列清单参数优先于文件内选项。
          */
         post: operations["submitAdminTransferImport"];
         delete?: never;
@@ -1087,6 +1087,26 @@ export interface paths {
         };
         /** 下载异步导出成品 */
         get: operations["downloadAdminTransferResult"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-transfer/templates/{dataset}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 下载导入清单示例
+         * @description catalog-bundle 提供 schemaVersion 为 1 的 manifest.json。
+         */
+        get: operations["downloadAdminImportTemplate"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1684,6 +1704,26 @@ export interface paths {
         get: operations["exportAdminListings"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/listings/import-media/member": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 暂存导入专用会员实拍
+         * @description 仅限上传管理员在过期前凭 stagedMemberMediaId 认领一次。按签名识别，图片最多 10 MiB，视频最多 50 MiB。
+         */
+        post: operations["stageListingMemberMedia"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6780,6 +6820,15 @@ export interface components {
             /** Format: int64 */
             telegramUserId: number;
         };
+        StagedMemberMedia: {
+            /** Format: date-time */
+            expiresAt?: string;
+            /** @enum {string} */
+            mediaType?: "IMAGE" | "VIDEO";
+            sha256?: string;
+            /** Format: uuid */
+            stagedMediaId?: string;
+        };
         SubmissionReceipt: {
             displayCode?: string;
             /** Format: int32 */
@@ -7023,7 +7072,7 @@ export interface components {
             fileSizeBytes: number;
             finishedAt?: string | null;
             /** @enum {string} */
-            format?: "CSV" | "XLSX";
+            format?: "CSV" | "XLSX" | "JSON" | "ZIP";
             /** Format: uuid */
             id?: string;
             params?: components["schemas"]["TransferParameters"];
@@ -7040,6 +7089,9 @@ export interface components {
         };
         TransferParameters: {
             from?: string | null;
+            options?: {
+                [key: string]: string;
+            } | null;
             readStrategy?: ("CURSOR" | "KEYSET") | null;
             to?: string | null;
             writeStrategy?: ("JDBC_BATCH" | "PG_UNNEST") | null;
@@ -12589,6 +12641,12 @@ export interface operations {
     submitAdminTransferImport: {
         parameters: {
             query?: {
+                cityCode?: string;
+                mediaPolicy?: "COVER_PUBLIC_REST_MEMBER" | "ALL_PUBLIC";
+                autoCreateDictionaries?: boolean;
+                fallbackDistrictCode?: string;
+                /** @description 仅预检，不写入业务数据或媒体 */
+                dryRun?: boolean;
                 writeStrategy?: "JDBC_BATCH" | "PG_UNNEST" | null;
             };
             header?: never;
@@ -12928,6 +12986,76 @@ export interface operations {
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     "text/csv": string;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    downloadAdminImportTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Disposition"?: string;
+                    "X-Content-Type-Options"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
             /** @description Bad Request */
@@ -15908,6 +16036,96 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    stageListingMemberMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StagedMemberMedia"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

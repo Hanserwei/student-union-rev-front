@@ -1,6 +1,7 @@
 import { Space, Tag, Typography } from "antd";
 import type { ReactElement } from "react";
 import {
+  isBundlePreview,
   TRANSFER_DIRECTION_LABELS,
   TRANSFER_FORMAT_LABELS,
   type TransferJob,
@@ -12,7 +13,11 @@ export function TransferDatasetSummary({ job }: { job: TransferJob }): ReactElem
     <Space orientation="vertical" size={4}>
       <Space size={4} wrap>
         <Tag variant="filled" color={job.direction === "IMPORT" ? "purple" : "blue"}>
-          {job.direction ? TRANSFER_DIRECTION_LABELS[job.direction] : "未知方向"}
+          {isBundlePreview(job)
+            ? "仅预检"
+            : job.direction
+              ? TRANSFER_DIRECTION_LABELS[job.direction]
+              : "未知方向"}
         </Tag>
         <Tag variant="outlined">{job.format ? TRANSFER_FORMAT_LABELS[job.format] : "未知格式"}</Tag>
       </Space>

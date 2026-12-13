@@ -16,7 +16,7 @@ import {
   TRANSFER_EXPORT_DATASETS,
   TRANSFER_READ_STRATEGY_OPTIONS,
   type TransferExportDataset,
-  type TransferFormat,
+  type TransferExportFormat,
   type TransferJob,
 } from "../schemas/transfer";
 
@@ -97,7 +97,7 @@ export function TransferExportForm({
               help={issue}
               className="mb-0!"
             >
-              <Segmented<TransferFormat>
+              <Segmented<TransferExportFormat>
                 aria-label="文件格式"
                 value={field.state.value}
                 options={[

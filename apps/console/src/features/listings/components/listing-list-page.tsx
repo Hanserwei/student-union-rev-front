@@ -1,4 +1,4 @@
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, UploadOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Button, Card, Col, Form, Input, Row, Skeleton, Space, Statistic, Typography } from "antd";
@@ -12,6 +12,7 @@ import { DataTable } from "../../../lib/data-table";
 import { defaultCsvFilename } from "../../../lib/export-csv";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { StatusBadge } from "../../../lib/status-badge";
+import { useTransferDrawer } from "../../transfer";
 import { listingOptions, listingStatsOptions } from "../api/queries";
 import {
   availabilityLabels,
@@ -27,6 +28,7 @@ const route = getRouteApi("/admin/listings/");
 
 export function ListingListPage(): ReactElement {
   const search = route.useSearch();
+  const openTransfer = useTransferDrawer((state) => state.openDrawer);
   const navigate = route.useNavigate();
   const set = (patch: Partial<typeof search>) =>
     void navigate({ search: { ...search, page: 0, ...patch }, replace: true });
@@ -83,6 +85,12 @@ export function ListingListPage(): ReactElement {
           车库档案
         </Typography.Title>
         <Space size="small" wrap>
+          <Button
+            icon={<UploadOutlined aria-hidden="true" />}
+            onClick={() => openTransfer({ tab: "import", importDataset: "catalog-bundle" })}
+          >
+            导入资料包
+          </Button>
           <CsvExportButton
             request={{
               path: "/api/v1/admin/listings/export",
