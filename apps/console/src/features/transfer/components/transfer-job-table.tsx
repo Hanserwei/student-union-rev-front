@@ -64,7 +64,7 @@ export function TransferJobTable({
     ),
     enabled: !missingCreator,
   });
-  useCatalogImportRefresh(jobsQuery.data?.items);
+  useCatalogImportRefresh(jobsQuery.data?.items, "history");
   if (missingCreator) {
     return (
       <Alert

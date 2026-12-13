@@ -53,6 +53,7 @@ interface TableProps<T> {
   pagination?: {
     page: number;
     size: number;
+    pageSizeOptions?: readonly number[];
     totalElements: number | undefined;
     revalidating: boolean;
     onChange: (page: number, size: number, replace: boolean) => void;
@@ -113,7 +114,9 @@ export function DataTable<T extends object>({
           pageSize: pagination.size,
           total: Math.min(reachable, pageCount * size),
           showSizeChanger: { id: sizeChangerId },
-          pageSizeOptions: Array.from(new Set([10, 20, 50, pagination.size])).sort((a, b) => a - b),
+          pageSizeOptions: Array.from(
+            new Set([...(pagination.pageSizeOptions ?? [10, 20, 50]), pagination.size]),
+          ).sort((a, b) => a - b),
           size: "small",
           showTotal: () =>
             total === undefined ? `第 ${page + 1} 页` : `第 ${page + 1} / ${pageCount} 页`,

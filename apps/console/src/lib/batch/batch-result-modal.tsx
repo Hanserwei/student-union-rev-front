@@ -28,6 +28,8 @@ export interface BatchResultModalProps {
   actionLabel: string;
   /** 后端返回的 `BatchOperationResult`；为 null 时不渲染。 */
   result: BatchOperationResult | null;
+  /** 需要逐条复核时展示所有结果，包括整批成功时的明细。 */
+  showAllItems?: boolean;
   /** 将记录 ID 映射为业务可读名称，避免结果明细只展示裸 UUID。 */
   resolveLabel: (id: string) => string;
   /** 关闭结果弹窗或完成全成功提示后的回调。 */
@@ -43,12 +45,12 @@ function errorTagMeta(code: BatchItemResult["errorCode"]): { label: string; colo
 
 /**
  * 统一渲染后端 `BatchOperationResult`：
- * - 全部成功（`failedCount === 0`）直接弹出成功轻提示，不打断当前工作流；
- * - 部分成功或全部失败时打开结果明细弹窗，展示统计与失败项原因，并支持关闭后一键刷新列表。
+ * 默认全成功时仅轻提示，部分失败时列出失败项。需要逐条复核的页面可显式启用完整明细。
  */
 export function BatchResultModal({
   actionLabel,
   result,
+  showAllItems = false,
   resolveLabel,
   onClose,
   onRefresh,
@@ -62,31 +64,35 @@ export function BatchResultModal({
 
   useEffect(() => {
     // 全部成功无需模态框打断，按结果对象引用去重，防止严格模式下重复触发轻提示。
-    if (result && result.failedCount === 0 && notifiedRef.current !== result) {
+    if (!showAllItems && result && result.failedCount === 0 && notifiedRef.current !== result) {
       notifiedRef.current = result;
       notifyAllSucceeded(result);
     }
-  }, [result]);
+  }, [result, showAllItems]);
 
-  if (!result || result.failedCount === 0) return null;
+  if (!result || (!showAllItems && result.failedCount === 0)) return null;
 
-  const failedItems = result.items.filter((item) => item.status === "FAILED");
+  const items = showAllItems
+    ? result.items
+    : result.items.filter((item) => item.status === "FAILED");
+  const allSucceeded = result.failedCount === 0;
   const allFailed = result.succeededCount === 0;
 
   const columns: TableColumnsType<BatchItemResult> = [
     {
       key: "target",
       title: "对象",
-      width: 220,
+      width: "35%",
       render: (_value, item) => (
-        <span className="line-clamp-2 font-medium">{resolveLabel(item.id)}</span>
+        <span className="line-clamp-2 break-all font-medium">{resolveLabel(item.id)}</span>
       ),
     },
     {
       key: "errorCode",
-      title: "错误类型",
-      width: 112,
+      title: showAllItems ? "结果" : "错误类型",
+      width: 100,
       render: (_value, item) => {
+        if (item.status === "SUCCEEDED") return <Tag color="success">成功</Tag>;
         const meta = errorTagMeta(item.errorCode);
         return (
           <Tag variant="filled" color={meta.color} className="m-0!">
@@ -97,8 +103,11 @@ export function BatchResultModal({
     },
     {
       key: "detail",
-      title: "失败原因",
-      render: (_value, item) => item.detail || "操作未完成，请刷新后重试。",
+      title: showAllItems ? "说明" : "失败原因",
+      render: (_value, item) => {
+        if (item.status === "SUCCEEDED") return "已完成";
+        return item.detail || "操作未完成，请刷新后重试。";
+      },
     },
   ];
 
@@ -130,14 +139,21 @@ export function BatchResultModal({
         </div>
       }
     >
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <Alert
-          type={allFailed ? "error" : "warning"}
+          type={allSucceeded ? "success" : allFailed ? "error" : "warning"}
           showIcon
+          description={
+            showAllItems && items.some((item) => item.errorCode === "CONFLICT")
+              ? "冲突项的数据已被他人修改，请刷新列表后重新核对。"
+              : undefined
+          }
           title={
-            allFailed
-              ? `全部 ${result.failedCount} 项执行失败，请根据原因处理后重试。`
-              : `部分操作成功：成功 ${result.succeededCount} 项，失败 ${result.failedCount} 项。`
+            allSucceeded
+              ? `已${actionLabel}，共成功 ${result.succeededCount} 项`
+              : allFailed
+                ? `全部 ${result.failedCount} 项执行失败，请根据原因处理后重试。`
+                : `部分操作成功：成功 ${result.succeededCount} 项，失败 ${result.failedCount} 项。`
           }
         />
         <Row gutter={[12, 12]}>
@@ -173,7 +189,7 @@ export function BatchResultModal({
           size="small"
           rowKey="id"
           columns={columns}
-          dataSource={failedItems}
+          dataSource={items}
           pagination={false}
           scroll={{ y: 280 }}
         />

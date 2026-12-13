@@ -1,14 +1,12 @@
 import { DownloadOutlined, UploadOutlined } from "@ant-design/icons";
 import { useStore } from "@tanstack/react-form";
-import { useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, ConfigProvider, Typography } from "antd";
-import { type ReactElement, useState } from "react";
+import type { ReactElement } from "react";
 import { useEditorForm } from "../../../lib/forms/editor-form";
-import { errorText, remoteFieldErrors } from "../../../lib/forms/field-errors";
-import { ProblemNotice } from "../../../lib/problem-notice";
-import { consoleSessionSignal } from "../../../lib/session-requests";
-import { downloadTransferTemplate, submitTransferImport, transferKeys } from "../api/transfer";
-import { bundleOptions, importDefaults } from "../schemas/import-form";
+import { errorText } from "../../../lib/forms/field-errors";
+import { downloadTransferTemplate } from "../api/transfer";
+import { useBatchImportQueue } from "../hooks/use-batch-import-queue";
+import { importDefaults, importFieldErrors } from "../schemas/import-form";
 import {
   TRANSFER_DATASET_LABELS,
   TRANSFER_IMPORT_DATASET_META,
@@ -18,9 +16,11 @@ import {
   type TransferJob,
   validateImportFile,
 } from "../schemas/transfer";
+import { TransferBatchProgressCard } from "./transfer-batch-progress-card";
 import { TransferBundleFields } from "./transfer-bundle-fields";
 import { TransferImportFile } from "./transfer-import-file";
 import { TransferImportProgressCard } from "./transfer-import-progress-card";
+import { TransferUploadProgress } from "./transfer-upload-progress";
 
 export interface TransferImportPanelProps {
   defaultDataset?: TransferImportDataset | null | undefined;
@@ -44,41 +44,22 @@ export function TransferImportPanel({
   onJobCreated,
 }: TransferImportPanelProps): ReactElement {
   const { message } = App.useApp();
-  const client = useQueryClient();
-  const [trackedId, setTrackedId] = useState<string>();
-  const [submitError, setSubmitError] = useState<unknown>();
+  const queue = useBatchImportQueue(onJobCreated);
   const form = useEditorForm({
     defaultValues: { ...importDefaults, dataset: defaultDataset ?? importDefaults.dataset },
-    onSubmit: async ({ value, formApi }) => {
-      if (!value.file) return;
-      const signal = consoleSessionSignal(client);
-      setSubmitError(undefined);
-      try {
-        const created = await submitTransferImport({
-          ...(value.dataset === "catalog-bundle"
-            ? { dataset: value.dataset, bundleOptions: bundleOptions(value) }
-            : { dataset: value.dataset, writeStrategy: value.writeStrategy }),
-          file: value.file,
-          signal,
-        });
-        signal.throwIfAborted();
-        if (created.id) {
-          client.setQueryData(transferKeys.job(created.id), created);
-          setTrackedId(created.id);
-        }
-        const preview = value.dataset === "catalog-bundle" && value.dryRun;
-        if (!preview) {
-          formApi.resetField("file");
-          formApi.resetField("dryRun");
-        }
-        message.success(preview ? "预检任务已提交" : "导入文件已上传，后台开始处理");
-        onJobCreated?.(created);
-        await client.invalidateQueries({ queryKey: transferKeys.lists });
-      } catch (error) {
-        if (signal.aborted) return;
-        formApi.setErrorMap({ onSubmit: { fields: remoteFieldErrors(error) } });
-        setSubmitError(error);
+    onSubmitMeta: { retryFailed: false },
+    onSubmit: async ({ value, formApi, meta }) => {
+      const result = await queue.submit(value, meta.retryFailed);
+      if (result?.errors.length) {
+        formApi.setErrorMap({ onSubmit: { fields: importFieldErrors(result.errors) } });
       }
+      if (!result?.complete) return;
+      const preview = value.dataset === "catalog-bundle" && value.dryRun;
+      if (!preview) {
+        formApi.resetField("files");
+        formApi.resetField("dryRun");
+      }
+      message.success(preview ? "预检任务已提交" : "导入文件已上传，后台开始处理");
     },
   });
 
@@ -87,16 +68,23 @@ export function TransferImportPanel({
   const busy = useStore(form.store, (state) => state.isSubmitting);
   const bundle = dataset === "catalog-bundle";
   const meta = TRANSFER_IMPORT_DATASET_META[dataset];
+  const files = useStore(form.store, (state) => state.values.files);
+  const canSubmit = useStore(form.store, (state) => state.canSubmit);
+  const preview = bundle && dryRun;
+  const states = preview ? queue.uploads.preview : queue.uploads.commit;
+  const failed = Array.from(states.values()).some((state) => state.status === "failed");
+  const canUpload = files.length > states.size || (preview && !failed && files.length > 0);
+  const tracking = queue.tracking;
+  const firstJob = tracking?.jobs[0];
 
   return (
     <div className="grid min-w-0 gap-4">
-      <ProblemNotice error={submitError} />
       <form
         aria-label="上传异步导入文件"
         className="grid min-w-0 gap-3"
         onSubmit={(event) => {
           event.preventDefault();
-          void form.handleSubmit();
+          if (!busy && canUpload) void form.handleSubmit();
         }}
       >
         <ConfigProvider componentDisabled={busy}>
@@ -109,7 +97,7 @@ export function TransferImportPanel({
                 onChange: ({ value }) => {
                   // 避免将上次的正式导入模式、公开策略或字段错误带到下一个数据集。
                   form.reset({ ...importDefaults, dataset: value }, { keepDefaultValues: true });
-                  setSubmitError(undefined);
+                  queue.retain([]);
                 },
               }}
             >
@@ -144,18 +132,25 @@ export function TransferImportPanel({
           />
           {bundle && <TransferBundleFields form={form} busy={busy} />}
           <form.Field
-            name="file"
+            name="files"
             validators={{
-              onChange: ({ value }) => (value ? validateImportFile(value, dataset) : undefined),
+              onChange: ({ value }) =>
+                value.some((file) => validateImportFile(file, dataset))
+                  ? "请移除格式或大小不符合要求的文件。"
+                  : undefined,
             }}
           >
             {(field) => (
               <TransferImportFile
                 key={dataset}
                 dataset={dataset}
-                file={field.state.value}
+                files={field.state.value}
+                states={states}
                 issue={errorText(field.state.meta.errors)}
-                onChange={field.handleChange}
+                onChange={(files) => {
+                  queue.retain(files);
+                  field.handleChange(files);
+                }}
               />
             )}
           </form.Field>
@@ -170,26 +165,42 @@ export function TransferImportPanel({
                 </Typography.Text>
               </div>
             )}
-            <form.Subscribe selector={(state) => Boolean(state.values.file) && state.canSubmit}>
-              {(canUpload) => (
-                <Button
-                  className="touch-target"
-                  type="primary"
-                  htmlType="submit"
-                  icon={<UploadOutlined aria-hidden="true" />}
-                  loading={busy}
-                  disabled={!canUpload || busy}
-                >
-                  {bundle ? (dryRun ? "发起导入预检" : "发起正式导入") : "发起异步导入"}
-                </Button>
-              )}
-            </form.Subscribe>
+            {failed && (
+              <Button
+                className="touch-target"
+                disabled={!canSubmit || busy}
+                onClick={() => void form.handleSubmit({ retryFailed: true })}
+              >
+                重试失败项
+              </Button>
+            )}
+            <Button
+              className="touch-target"
+              type="primary"
+              htmlType="submit"
+              icon={<UploadOutlined aria-hidden="true" />}
+              loading={busy}
+              disabled={!canUpload || !canSubmit || busy}
+            >
+              {bundle ? (dryRun ? "发起导入预检" : "发起正式导入") : "发起异步导入"}
+            </Button>
           </div>
         </ConfigProvider>
+        <TransferUploadProgress
+          total={files.length}
+          states={states}
+          busy={busy}
+          stopping={queue.stopping}
+          onStop={queue.stop}
+        />
       </form>
-      {trackedId && (
-        <div key={trackedId} ref={revealProgress} className="min-w-0 scroll-mb-4">
-          <TransferImportProgressCard jobId={trackedId} pollIntervalMs={pollIntervalMs} />
+      {tracking && firstJob && (
+        <div key={firstJob.id} ref={revealProgress} className="min-w-0 scroll-mb-4">
+          {tracking.multiple ? (
+            <TransferBatchProgressCard tracking={tracking} pollIntervalMs={pollIntervalMs} />
+          ) : (
+            <TransferImportProgressCard jobId={firstJob.id} pollIntervalMs={pollIntervalMs} />
+          )}
         </div>
       )}
     </div>

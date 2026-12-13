@@ -27,6 +27,7 @@ export const TransferBundleFields = withEditorForm({
         {(field) => (
           <field.TextControl
             label="兜底行政区编码（可选）"
+            disabled={busy}
             placeholder="历史档案缺区时使用，如 unassigned"
           />
         )}

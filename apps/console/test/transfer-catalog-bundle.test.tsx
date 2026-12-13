@@ -56,7 +56,7 @@ describe("车库资料包导入", () => {
     expect(screen.getByText("成功行数")).toBeDefined();
     expect(screen.getByText("3")).toBeDefined();
     expect(screen.getByText("2")).toBeDefined();
-    expect(screen.queryByText(/已选文件/)).toBeNull();
+    expect(screen.queryByRole("list", { name: "已选文件" })).toBeNull();
     expect(screen.getByRole("button", { name: "发起导入预检" })).toHaveProperty("disabled", true);
     expect(requests).toEqual(
       ["true", "false"].map((dryRun) => ({

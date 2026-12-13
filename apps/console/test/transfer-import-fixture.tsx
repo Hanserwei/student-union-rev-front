@@ -1,6 +1,6 @@
-import { Blob, File } from "node:buffer";
+import { Blob, File as NodeFile } from "node:buffer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { App } from "antd";
 import { afterEach, beforeEach, vi } from "vitest";
 import { type TransferImportDataset, TransferImportPanel } from "../src/features/transfer";
@@ -12,7 +12,7 @@ export function useTransferFiles(): void {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
     }).formData();
     vi.stubGlobal("FormData", parts.constructor);
-    vi.stubGlobal("File", File);
+    vi.stubGlobal("File", NodeFile);
     vi.stubGlobal("Blob", Blob);
   });
   afterEach(() => {
@@ -36,8 +36,13 @@ export function renderImportPanel(
   return client;
 }
 
-export async function selectImportFile(name: string): Promise<void> {
+export async function selectImportFiles(files: File[]): Promise<void> {
   const input = screen.getByLabelText("导入文件", { selector: "input" });
-  fireEvent.change(input, { target: { files: [new File(["sample"], name)] } });
-  await screen.findByText((text) => text.startsWith(`已选文件：${name}（`));
+  fireEvent.change(input, { target: { files } });
+  await screen.findByRole("list", { name: "已选文件" });
+}
+
+export async function selectImportFile(name: string): Promise<void> {
+  await selectImportFiles([new File(["sample"], name)]);
+  await within(screen.getByRole("list", { name: "已选文件" })).findByText(name);
 }

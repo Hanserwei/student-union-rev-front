@@ -1,8 +1,13 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { catalogServer } from "./catalog-fixtures";
 import { chooseOption } from "./choose-option";
-import { renderImportPanel, selectImportFile, useTransferFiles } from "./transfer-import-fixture";
+import {
+  renderImportPanel,
+  selectImportFile,
+  selectImportFiles,
+  useTransferFiles,
+} from "./transfer-import-fixture";
 
 catalogServer();
 useTransferFiles();
@@ -60,14 +65,63 @@ it("资料包的下载标准模板按钮通过同源原生链接下载 manifest.
   expect(document.querySelectorAll("a[download]")).toHaveLength(0);
 });
 
-it("重新选择附件时只保留最新文件，移除后禁止空提交", async () => {
+it("分次选择按文件名、大小和修改时间去重，支持分别移除与清空全部", async () => {
   renderImportPanel(40, "catalog-bundle");
-  await selectImportFile("archive.zip");
-  await selectImportFile("manifest.json");
-  expect(screen.queryByText(/已选文件：archive.zip/)).toBeNull();
+  expect(fileInput()).toHaveProperty("multiple", true);
+  await selectImportFiles([new File(["a"], "archive.zip", { lastModified: 1 })]);
+  await selectImportFiles([
+    new File(["a"], "archive.zip", { lastModified: 1 }),
+    new File(["b"], "archive.zip", { lastModified: 2 }),
+    new File(["ab"], "archive.zip", { lastModified: 1 }),
+    new File(["{}"], "manifest.json"),
+  ]);
 
-  fireEvent.click(screen.getByRole("button", { name: "移除文件" }));
+  const list = within(screen.getByRole("list", { name: "已选文件" }));
+  expect(list.getAllByRole("listitem")).toHaveLength(4);
+  fireEvent.click(list.getByRole("button", { name: "移除文件 manifest.json" }));
+  expect(list.queryByText("manifest.json")).toBeNull();
+  expect(list.getAllByText("archive.zip")).toHaveLength(3);
 
-  expect(screen.queryByText(/已选文件：manifest.json/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "清空全部" }));
+  expect(screen.queryByRole("list", { name: "已选文件" })).toBeNull();
   expect(screen.getByRole("button", { name: "发起导入预检" })).toHaveProperty("disabled", true);
+});
+
+it("一次选择超过 50 个分包时仅保留自然序前 50 个并说明未添加数量", async () => {
+  renderImportPanel(40, "catalog-bundle");
+
+  await selectImportFiles(
+    Array.from({ length: 51 }, (_, i) => new File(["zip"], `part-${51 - i}.zip`)),
+  );
+
+  expect(await screen.findByText(/1 个文件未添加/)).toBeDefined();
+  const list = within(screen.getByRole("list", { name: "已选文件" }));
+  expect(list.getAllByRole("listitem")).toHaveLength(50);
+  expect(list.getByText("part-1.zip")).toBeDefined();
+  expect(list.queryByText("part-51.zip")).toBeNull();
+});
+
+it("拖入混合格式文件时逐行指出问题，移除无效项后可继续预检", async () => {
+  renderImportPanel(40, "catalog-bundle");
+  await selectImportFile("part-2.zip");
+
+  fireEvent.drop(screen.getByText(/点击选择或拖拽/), {
+    dataTransfer: {
+      files: [new File(["x"], "part-1.zip"), new File(["x"], "bad.csv"), new File([], "empty.zip")],
+    },
+  });
+
+  const list = within(await screen.findByRole("list", { name: "已选文件" }));
+  expect(await list.findByText("车库资料包仅支持 .zip 或 .json 格式。")).toBeDefined();
+  expect(list.getByText("导入文件不能为空，请重新选择。")).toBeDefined();
+  const submit = screen.getByRole("button", { name: "发起导入预检" });
+  expect(submit).toHaveProperty("disabled", true);
+  fireEvent.click(list.getByRole("button", { name: "移除文件 bad.csv" }));
+  expect(submit).toHaveProperty("disabled", true);
+  fireEvent.click(list.getByRole("button", { name: "移除文件 empty.zip" }));
+  expect(submit).toHaveProperty("disabled", false);
+  expect(list.getAllByText(/part-\d.zip/).map((node) => node.textContent)).toEqual([
+    "part-1.zip",
+    "part-2.zip",
+  ]);
 });

@@ -1,13 +1,14 @@
-import type { components } from "@student-union/api-client";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Card, Typography } from "antd";
 import type { ReactElement } from "react";
+import { useTableSelection } from "../../../lib/batch";
 import { DataTable, type TableColumn } from "../../../lib/data-table";
 import { StatusBadge } from "../../../lib/status-badge";
-import { listingQueue, listingStats } from "../api/listings";
+import { type ListingQueueRow, listingQueue, listingStats } from "../api/listings";
 import { complianceLabels, type ListingQueueSearch, publishLabels } from "../schemas/queue";
 import { useReviewCity } from "./city-context";
+import { ListingBatchActions } from "./listing-batch-actions";
 import { FilterSelect } from "./queue-filters";
 import { QueueSearchInput } from "./queue-search-input";
 import { QueueStats } from "./queue-stats";
@@ -20,10 +21,23 @@ export function ListingQueuePage(): ReactElement {
   const navigate = route.useNavigate();
   const queue = useQuery(listingQueue(city, search));
   const stats = useQuery(listingStats(city));
+  const rows = queue.error ? [] : (queue.data?.items ?? []);
+  const selection = useTableSelection({
+    rows,
+    getRowKey: (row) => row.id ?? "",
+    resetKey: JSON.stringify([
+      city,
+      search.complianceStatus,
+      search.publishStatus,
+      search.q,
+      search.page,
+      search.size,
+    ]),
+  });
   const change = (patch: Partial<ListingQueueSearch>, replace = false) =>
     void navigate({ search: { ...search, reviewCity: city, page: 0, ...patch }, replace });
 
-  const columns: TableColumn<components["schemas"]["AdminListingRow"]>[] = [
+  const columns: TableColumn<ListingQueueRow>[] = [
     { header: "档案编号", cell: (row) => <strong>{row.displayCode ?? "—"}</strong> },
     { header: "花名", cell: (row) => row.stageName ?? "—" },
     { header: "地标", cell: (row) => row.landmark ?? "—" },
@@ -100,10 +114,16 @@ export function ListingQueuePage(): ReactElement {
           </div>
         </Card>
       </div>
+      <ListingBatchActions key={selection.resetKey} city={city} selection={selection} />
       <DataTable
         columns={columns}
-        rows={queue.data?.items ?? []}
+        rows={rows}
         rowKey={(row) => row.id ?? row.displayCode ?? ""}
+        selection={{
+          selectedKeys: selection.selectedKeys,
+          onChange: selection.setSelectedKeys,
+          getCheckboxProps: (row) => ({ disabled: !row.id }),
+        }}
         loading={queue.isPending}
         error={queue.error}
         onRetry={() => void queue.refetch()}
@@ -112,6 +132,7 @@ export function ListingQueuePage(): ReactElement {
         pagination={{
           page: search.page,
           size: search.size,
+          pageSizeOptions: [20, 50, 100],
           totalElements: queue.data?.totalElements,
           revalidating: queue.fetchStatus !== "idle",
           onChange: (page, size, replace) => change({ page, size }, replace),

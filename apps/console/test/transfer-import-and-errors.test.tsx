@@ -84,7 +84,7 @@ describe("异步大文件导入与错误明细回执下载", () => {
     });
     fireEvent.change(input, { target: { files: [file] } });
 
-    expect(await screen.findByText(/已选文件：speech-2026-12\.xlsx/)).toBeDefined();
+    expect(await screen.findByText("speech-2026-12.xlsx")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "发起异步导入" }));
 
@@ -155,7 +155,7 @@ describe("异步大文件导入与错误明细回执下载", () => {
         files: [new File(["telegramUserId,statDate,messageCount,sampledAt"], "sample.csv")],
       },
     });
-    await screen.findByText(/已选文件：sample.csv/);
+    await screen.findByText("sample.csv");
     fireEvent.click(screen.getByRole("button", { name: "发起异步导入" }));
     expect(await screen.findByText("transfer-progress-503")).toBeDefined();
     expect(screen.queryByRole("button", { name: "取消任务" })).toBeNull();

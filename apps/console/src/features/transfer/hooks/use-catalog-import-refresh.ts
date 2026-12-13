@@ -8,7 +8,10 @@ import { isActiveTransferStatus, isBundlePreview, type TransferJob } from "../sc
 const refreshes = new WeakMap<AbortSignal, Map<string, "waiting" | "refreshed">>();
 
 /** 进度卡跟踪新提交的任务，列表只跟踪观察到执行过程的任务，避免浏览历史时反复刷新。 */
-export function useCatalogImportRefresh(data: TransferJob | TransferJob[] | undefined): void {
+export function useCatalogImportRefresh(
+  data: TransferJob | TransferJob[] | undefined,
+  source: "submitted" | "history" = "submitted",
+): void {
   const client = useQueryClient();
   useEffect(() => {
     if (!data) return;
@@ -25,7 +28,7 @@ export function useCatalogImportRefresh(data: TransferJob | TransferJob[] | unde
         marks.set(id, "waiting");
         continue;
       }
-      if (Array.isArray(data) && !marks.has(id)) continue;
+      if (source === "history" && !marks.has(id)) continue;
       // 失败和取消也可能保留已提交的批次。全行失败时无需刷新档案。
       if (job.processedRows <= job.failedRows) {
         marks.delete(id);
@@ -39,5 +42,5 @@ export function useCatalogImportRefresh(data: TransferJob | TransferJob[] | unde
         void client.invalidateQueries({ queryKey });
       }
     }
-  }, [client, data]);
+  }, [client, data, source]);
 }

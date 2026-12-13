@@ -4045,6 +4045,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/review/listings/batch-revoke": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 在当前授权城市批量撤销档案核验
+         * @description 同步下架，逐条记录撤销理由。
+         */
+        post: operations["batchRevokeReviewListings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/review/listings/batch-verify": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 在当前授权城市批量核验档案
+         * @description 须分别确认本批档案内容合法且已取得发布授权。任一项为 false 时整批返回 409。核验通过后仍须由管理员单独发布。
+         */
+        post: operations["batchVerifyReviewListings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/review/listings/stats": {
         parameters: {
             query?: never;
@@ -5774,6 +5820,12 @@ export interface components {
             availabilityStatus: "OPEN" | "RESTING" | "UNKNOWN";
             cityCode?: string | null;
             items: components["schemas"]["VersionedTargetUUID"][];
+        };
+        ListingBatchVerificationRequest: {
+            contentLawful: boolean;
+            items: components["schemas"]["VersionedTargetUUID"][];
+            note?: string | null;
+            publicationAuthorized: boolean;
         };
         ListingCardResponse: {
             /** @enum {string} */
@@ -25362,6 +25414,141 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    batchRevokeReviewListings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description 按请求顺序返回每项目标的提交结果，含失败项时仍返回 200。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchOperationResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    batchVerifyReviewListings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description 城市路由代码。联调种子支持 cd 和 cq，留空使用域名映射或默认城市。 */
+                "X-City-Code"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListingBatchVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description 按请求顺序返回每项目标的提交结果，含失败项时仍返回 200。 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchOperationResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

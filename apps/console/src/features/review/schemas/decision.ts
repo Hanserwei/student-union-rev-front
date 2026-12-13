@@ -3,6 +3,12 @@ import { localInput } from "../../../lib/utc-input";
 
 const checked = z.boolean().refine((value) => value, "请独立核对并勾选");
 
+export const batchVerificationSchema = z.object({
+  contentLawful: checked,
+  publicationAuthorized: checked,
+  note: z.string().max(500, "审核备注最多 500 字"),
+});
+
 export const decisionSchema = z.object({
   contentLawful: checked,
   publicationAuthorized: checked,
