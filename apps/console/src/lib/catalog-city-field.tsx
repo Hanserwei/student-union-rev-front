@@ -10,6 +10,8 @@ export function CatalogCityField({
   onChange,
   filter = false,
   locked = false,
+  label,
+  issue,
   emptyLabel,
   tooltip,
 }: {
@@ -17,6 +19,8 @@ export function CatalogCityField({
   onChange: (v: string) => void;
   filter?: boolean;
   locked?: boolean;
+  label?: string;
+  issue?: string;
   emptyLabel?: string;
   tooltip?: string;
 }): ReactElement {
@@ -30,7 +34,8 @@ export function CatalogCityField({
   if (value && !choices.some((c) => c.value === value)) choices.push({ value, label: value });
   return (
     <CatalogSelect
-      label={filter ? "城市筛选" : "所属城市"}
+      label={label ?? (filter ? "城市筛选" : "所属城市")}
+      {...(issue ? { issue } : {})}
       value={value}
       disabled={locked}
       {...(tooltip ? { tooltip } : {})}

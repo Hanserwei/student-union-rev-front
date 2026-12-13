@@ -27,6 +27,8 @@ export async function chooseOption(label: string, choice: string): Promise<void>
     if (!activeId || visited.has(activeId)) throw new Error(`「${label}」中找不到「${choice}」`);
     if (within(list).queryByRole("option", { name: choice })?.id === activeId) {
       fireEvent.keyDown(trigger, { key: "Enter", which: 13, keyCode: 13 });
+      // Select 会忽略长按 Enter 的重复触发，释放按键后才能再次选择同一控件。
+      fireEvent.keyUp(trigger, { key: "Enter", which: 13, keyCode: 13 });
       return;
     }
     visited.add(activeId);

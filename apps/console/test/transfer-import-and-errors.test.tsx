@@ -1,30 +1,15 @@
-import { Blob, File } from "node:buffer";
 import type { components } from "@student-union/api-client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { App } from "antd";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TransferImportPanel, type TransferJob } from "../src/features/transfer";
+import { describe, expect, it, vi } from "vitest";
+import type { TransferJob } from "../src/features/transfer";
 import { operationsServer } from "./operations-server";
 import { renderRoute } from "./render-route";
 
+import { renderImportPanel, useTransferFiles } from "./transfer-import-fixture";
+
 const server = operationsServer();
-
-beforeEach(async () => {
-  // jsdom 和 Node fetch 的 File/FormData 实现不同，统一为传输层实现以保留 multipart 附件。
-  const parts = await new Response("", {
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  }).formData();
-  vi.stubGlobal("FormData", parts.constructor);
-  vi.stubGlobal("File", File);
-  vi.stubGlobal("Blob", Blob);
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.restoreAllMocks();
-});
+useTransferFiles();
 
 const IMPORT_JOB_ID = "77777777-8888-4999-8aaa-bbbbbbbbbbbb";
 
@@ -45,19 +30,6 @@ function makeImportJob(overrides: Partial<TransferJob> = {}): TransferJob {
     createdAt: "2026-12-10T09:30:00Z",
     ...overrides,
   } satisfies components["schemas"]["TransferJobView"];
-}
-
-function renderImportPanel(pollIntervalMs = 40) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <App>
-        <TransferImportPanel pollIntervalMs={pollIntervalMs} />
-      </App>
-    </QueryClientProvider>,
-  );
 }
 
 describe("异步大文件导入与错误明细回执下载", () => {

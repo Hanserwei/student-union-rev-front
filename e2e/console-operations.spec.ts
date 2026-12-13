@@ -131,3 +131,79 @@ test("管理员在任务中心下载浏览器原生 CSV 附件后仍停留在任
     await files[Symbol.asyncDispose]();
   }
 });
+
+test("管理员从车库批量导入 JSON 清单时先预检，并在任务列表核对通过行数", async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await consoleSession(context);
+  const path = "/api/v1/admin/data-transfer/jobs";
+  const job = {
+    id: "49ad3481-8a32-4a34-a1d2-6eb7c13a8ff1",
+    direction: "IMPORT",
+    dataset: "catalog-bundle",
+    format: "JSON",
+    status: "SUCCEEDED",
+    params: { options: { dryRun: "true" } },
+    processedRows: 3,
+    failedRows: 1,
+    fileSizeBytes: 120,
+    resultAvailable: false,
+    errorsAvailable: true,
+    version: 2,
+  } satisfies components["schemas"]["TransferJobView"];
+  await page.route(`**${path}**`, (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    expect(request.headers()["x-city-code"]).toBeUndefined();
+    if (url.pathname === path) return route.fulfill({ json: { items: [job], totalElements: 1 } });
+    if (url.pathname === `${path}/${job.id}`) return route.fulfill({ json: job });
+    expect(url.pathname).toBe(`${path}/imports/catalog-bundle`);
+    expect(request.method()).toBe("POST");
+    expect(request.headers()["x-xsrf-token"]).toBe("console-session");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      mediaPolicy: "COVER_PUBLIC_REST_MEMBER",
+      autoCreateDictionaries: "true",
+      dryRun: "true",
+    });
+    expect(request.postDataBuffer()?.toString()).toContain('name="file"; filename="manifest.json"');
+    return route.fulfill({
+      status: 202,
+      json: { ...job, status: "PENDING", processedRows: 0, failedRows: 0, errorsAvailable: false },
+    });
+  });
+  await page.goto("/login");
+  await page.getByLabel("用户名").fill("operator");
+  await page.getByLabel("密码").fill("test-password");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "工作台", exact: true })
+    .getByRole("link", { name: "车库档案", exact: true })
+    .click();
+
+  await page.getByRole("button", { name: "批量导入" }).click();
+  const drawer = page.getByRole("dialog", { name: "导入导出任务中心" });
+  await expect(drawer.getByRole("switch", { name: /仅预检/ })).toBeChecked();
+  await expect(drawer.getByText("使用 manifest.json 中的 cityCode")).toBeVisible();
+  await drawer.getByLabel("导入文件", { exact: true }).setInputFiles({
+    name: "manifest.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ schemaVersion: 1, cityCode: "cd", listings: [] })),
+  });
+  await expect(drawer.getByRole("button", { name: "发起导入预检" })).toBeInViewport({ ratio: 1 });
+  await drawer.getByRole("button", { name: "发起导入预检" }).click();
+
+  await expect(drawer.getByText("通过预检")).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "下载错误明细 Excel" })).toBeVisible();
+  await expect(drawer.getByText("通过预检")).toBeInViewport();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await drawer.getByText("通过预检").scrollIntoViewIfNeeded();
+  expect(
+    await drawer.getByRole("form").evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  await drawer.getByRole("tab", { name: "任务列表" }).click();
+  await expect(drawer.getByText("JSON 清单")).toBeVisible();
+  await expect(drawer.getByText("预检通过 2", { exact: true })).toBeVisible();
+  await expect(drawer.getByText(/最近预检任务.*已完成/)).toBeVisible();
+});

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildTransferDownloadUrl,
   downloadTransferArtifact,
+  downloadTransferTemplate,
   type TransferJob,
 } from "../src/features/transfer";
 import { operationsServer } from "./operations-server";
@@ -158,4 +159,20 @@ describe("异步任务原生流式下载（downloadTransferArtifact）", () => {
     expect((caught as ApiProblemError).traceId).toBe("trace-job-404");
     expect(clickSpy).not.toHaveBeenCalled();
   });
+});
+
+it("未提供模板的数据集和不在白名单中的路径均不能触发下载", () => {
+  const { clickSpy } = spyNativeAnchorDownload();
+
+  for (const dataset of [
+    "speech-samples",
+    "users",
+    "../jobs",
+    "catalog-bundle?city=cd",
+    "https://example.com/",
+  ]) {
+    expect(() => downloadTransferTemplate(dataset)).toThrow();
+  }
+
+  expect(clickSpy).not.toHaveBeenCalled();
 });

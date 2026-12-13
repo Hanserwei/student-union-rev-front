@@ -21,3 +21,24 @@ export function makeExportJob(overrides: Partial<TransferJob> = {}): TransferJob
     ...overrides,
   };
 }
+
+export const BUNDLE_JOB_ID = "74b369de-74b4-45a9-8b8d-dc30b338e71b";
+export const bundleUploadPath = "*/api/v1/admin/data-transfer/jobs/imports/catalog-bundle";
+
+export function makeBundleJob(overrides: Partial<TransferJob> = {}): TransferJob {
+  return {
+    id: BUNDLE_JOB_ID,
+    direction: "IMPORT",
+    dataset: "catalog-bundle",
+    status: "SUCCEEDED",
+    format: "ZIP",
+    processedRows: 5,
+    failedRows: 0,
+    version: 2,
+    fileSizeBytes: 10,
+    resultAvailable: false,
+    errorsAvailable: false,
+    params: { options: { dryRun: "false" } },
+    ...overrides,
+  };
+}

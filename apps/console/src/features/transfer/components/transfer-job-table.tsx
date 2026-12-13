@@ -1,10 +1,11 @@
-import { FileExcelOutlined, ReloadOutlined, SyncOutlined } from "@ant-design/icons";
+import { ReloadOutlined, SyncOutlined } from "@ant-design/icons";
 import { formatLocal, formatUtc } from "@student-union/domain";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Select, Space, Switch, Typography } from "antd";
 import type { ReactElement } from "react";
 import { DataTable } from "../../../lib/data-table";
 import { transferJobsOptions } from "../api/transfer";
+import { useCatalogImportRefresh } from "../hooks/use-catalog-import-refresh";
 import { useTransferJobActions } from "../hooks/use-transfer-job-actions";
 import {
   formatTransferBytes,
@@ -14,9 +15,9 @@ import {
   TRANSFER_STATUS_META,
   type TransferSearch,
   type TransferStatus,
-  transferDatasetLabel,
 } from "../schemas/transfer";
 import { TransferDatasetSummary } from "./transfer-dataset-summary";
+import { TransferImportOutcome } from "./transfer-import-outcome";
 import { TransferJobActionsCell } from "./transfer-job-actions-cell";
 import { TransferProgressSummary } from "./transfer-job-progress";
 import { TransferStatusTag } from "./transfer-job-status";
@@ -63,6 +64,7 @@ export function TransferJobTable({
     ),
     enabled: !missingCreator,
   });
+  useCatalogImportRefresh(jobsQuery.data?.items);
   if (missingCreator) {
     return (
       <Alert
@@ -126,45 +128,13 @@ export function TransferJobTable({
         </Space>
       </div>
 
-      {highlightedJob?.status &&
-        highlightedJob.direction === "IMPORT" &&
-        !isActiveTransferStatus(highlightedJob.status) && (
-          <Alert
-            type={
-              highlightedJob.failedRows > 0 ||
-              highlightedJob.status === "FAILED" ||
-              highlightedJob.status === "CANCELLED"
-                ? "warning"
-                : "success"
-            }
-            showIcon
-            title={`最近导入任务（${transferDatasetLabel(highlightedJob.dataset)}）${TRANSFER_STATUS_META[highlightedJob.status].label}`}
-            description={
-              <Space size="middle" wrap align="center">
-                <span>
-                  已处理 {highlightedJob.processedRows.toLocaleString("zh-CN")} 行 · 成功{" "}
-                  {Math.max(
-                    0,
-                    highlightedJob.processedRows - highlightedJob.failedRows,
-                  ).toLocaleString("zh-CN")}{" "}
-                  行 · 失败 {highlightedJob.failedRows.toLocaleString("zh-CN")} 行
-                </span>
-                {highlightedJob.errorsAvailable && (
-                  <Button
-                    size="small"
-                    type="primary"
-                    autoInsertSpace={false}
-                    icon={<FileExcelOutlined aria-hidden="true" />}
-                    loading={downloadingKey === `${highlightedJob.id}:errors`}
-                    onClick={() => void downloadArtifact(highlightedJob, "errors")}
-                  >
-                    下载错误明细 Excel
-                  </Button>
-                )}
-              </Space>
-            }
-          />
-        )}
+      {highlightedJob && (
+        <TransferImportOutcome
+          job={highlightedJob}
+          downloadingKey={downloadingKey}
+          onDownload={downloadArtifact}
+        />
+      )}
 
       <DataTable
         rows={rows}

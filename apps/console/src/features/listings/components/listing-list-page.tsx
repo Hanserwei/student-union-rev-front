@@ -85,12 +85,6 @@ export function ListingListPage(): ReactElement {
           车库档案
         </Typography.Title>
         <Space size="small" wrap>
-          <Button
-            icon={<UploadOutlined aria-hidden="true" />}
-            onClick={() => openTransfer({ tab: "import", importDataset: "catalog-bundle" })}
-          >
-            导入资料包
-          </Button>
           <CsvExportButton
             request={{
               path: "/api/v1/admin/listings/export",
@@ -105,6 +99,13 @@ export function ListingListPage(): ReactElement {
               fallbackFilename: defaultCsvFilename("admin-listings"),
             }}
           />
+          <Button
+            className="touch-target"
+            icon={<UploadOutlined aria-hidden="true" />}
+            onClick={() => openTransfer({ tab: "import", importDataset: "catalog-bundle" })}
+          >
+            批量导入
+          </Button>
           <Button
             type="primary"
             autoInsertSpace={false}

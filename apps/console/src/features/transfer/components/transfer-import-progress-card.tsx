@@ -1,10 +1,10 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Alert, Card, Col, Row, Skeleton, Space, Statistic, Typography } from "antd";
-import { type ReactElement, useEffect } from "react";
-import { catalogKeys } from "../../../lib/catalog-keys";
+import type { ReactElement } from "react";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { TraceId } from "../../../lib/trace-id";
 import { transferJobDetailOptions } from "../api/transfer";
+import { useCatalogImportRefresh } from "../hooks/use-catalog-import-refresh";
 import { useTransferJobActions } from "../hooks/use-transfer-job-actions";
 import {
   formatTransferDuration,
@@ -26,20 +26,8 @@ export function TransferImportProgressCard({
 }: TransferImportProgressCardProps): ReactElement {
   const query = useQuery(transferJobDetailOptions(jobId, pollIntervalMs));
   const { cancelJob, downloadArtifact, cancellingId, downloadingKey } = useTransferJobActions();
-  const client = useQueryClient();
   const job = query.data;
-  useEffect(() => {
-    // 取消和整体失败也可能保留先前提交的档案或字典。只在写入任务进入终态时更新后台列表。
-    if (
-      job?.dataset !== "catalog-bundle" ||
-      isBundlePreview(job) ||
-      isActiveTransferStatus(job.status)
-    )
-      return;
-    for (const queryKey of Object.values(catalogKeys)) {
-      void client.invalidateQueries({ queryKey });
-    }
-  }, [client, job]);
+  useCatalogImportRefresh(job);
   if (query.error)
     return <ProblemNotice error={query.error} onRetry={() => void query.refetch()} />;
   if (!job) return <Skeleton active />;

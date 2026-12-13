@@ -8,6 +8,7 @@ interface CatalogSelectProps {
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  issue?: string;
   tooltip?: string;
 }
 
@@ -17,6 +18,7 @@ export function CatalogSelect({
   options,
   onChange,
   disabled,
+  issue,
   tooltip,
 }: CatalogSelectProps): ReactElement {
   const id = useId();
@@ -28,6 +30,9 @@ export function CatalogSelect({
       label={label}
       htmlFor={id}
       className="mb-0! min-w-[min(8rem,100%)]"
+      {...(issue
+        ? { validateStatus: "error" as const, help: <span id={`${id}-error`}>{issue}</span> }
+        : {})}
       {...(tooltip
         ? {
             tooltip: {
@@ -40,6 +45,7 @@ export function CatalogSelect({
       <Select<string>
         id={id}
         className="w-full"
+        {...(issue ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {})}
         options={options}
         {...(selectValue !== undefined ? { value: selectValue } : {})}
         disabled={Boolean(disabled)}

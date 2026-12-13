@@ -1,11 +1,27 @@
+import type { paths } from "@student-union/api-client";
 import { z } from "zod";
 import { adminClient } from "../../../lib/clients";
-import type { TransferJob } from "../schemas/transfer";
+import {
+  TRANSFER_IMPORT_DATASET_META,
+  TRANSFER_IMPORT_DATASETS,
+  type TransferJob,
+} from "../schemas/transfer";
 
 /** 异步任务附件类型：`result` 为导出成品，`errors` 为导入逐行错误回执 Excel。 */
 export type TransferArtifactKind = "result" | "errors";
 
 const jobIdSchema = z.guid();
+const importDataset = z.enum(TRANSFER_IMPORT_DATASETS);
+const templatePath = "/api/v1/admin/data-transfer/templates/{dataset}" satisfies keyof paths;
+
+function sameOriginDownloadUrl(pathname: string): string {
+  const origin = globalThis.location.origin;
+  const url = new URL(pathname, origin);
+  if (url.origin !== origin || url.pathname !== pathname) {
+    throw new Error("下载地址超出同源管理 API 安全范围。");
+  }
+  return url.toString();
+}
 
 /**
  * 构造并校验同源异步任务附件下载地址。
@@ -15,13 +31,17 @@ export function buildTransferDownloadUrl(jobId: string, kind: TransferArtifactKi
   if (!jobIdSchema.safeParse(jobId).success) {
     throw new Error("无效的任务编号，无法发起下载。");
   }
-  const origin = globalThis.location.origin;
-  const pathname = `/api/v1/admin/data-transfer/jobs/${jobId}/${kind}`;
-  const url = new URL(pathname, origin);
-  if (url.origin !== origin || url.pathname !== pathname) {
-    throw new Error("下载地址超出同源管理 API 安全范围。");
-  }
-  return url.toString();
+  return sameOriginDownloadUrl(`/api/v1/admin/data-transfer/jobs/${jobId}/${kind}`);
+}
+
+/** 仅允许下载服务端已提供模板的数据集，路径和建议文件名均来自本地白名单。 */
+export function downloadTransferTemplate(dataset: string): void {
+  const parsed = importDataset.safeParse(dataset);
+  if (!parsed.success) throw new Error("不支持的导入数据集。");
+  const { templateFilename } = TRANSFER_IMPORT_DATASET_META[parsed.data];
+  if (!templateFilename) throw new Error("该数据集没有标准模板。");
+  const url = sameOriginDownloadUrl(templatePath.replace("{dataset}", parsed.data));
+  triggerNativeStreamingDownload(url, templateFilename);
 }
 
 function suggestedArtifactFilename(job: TransferJob, kind: TransferArtifactKind): string {

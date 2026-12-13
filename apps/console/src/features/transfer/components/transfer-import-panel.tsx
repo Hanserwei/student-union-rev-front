@@ -1,4 +1,4 @@
-import { UploadOutlined } from "@ant-design/icons";
+import { DownloadOutlined, UploadOutlined } from "@ant-design/icons";
 import { useStore } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, ConfigProvider, Typography } from "antd";
@@ -7,16 +7,18 @@ import { useEditorForm } from "../../../lib/forms/editor-form";
 import { errorText, remoteFieldErrors } from "../../../lib/forms/field-errors";
 import { ProblemNotice } from "../../../lib/problem-notice";
 import { consoleSessionSignal } from "../../../lib/session-requests";
-import { submitTransferImport, transferKeys } from "../api/transfer";
+import { downloadTransferTemplate, submitTransferImport, transferKeys } from "../api/transfer";
+import { bundleOptions, importDefaults } from "../schemas/import-form";
 import {
   TRANSFER_DATASET_LABELS,
+  TRANSFER_IMPORT_DATASET_META,
   TRANSFER_IMPORT_DATASETS,
   TRANSFER_WRITE_STRATEGY_OPTIONS,
   type TransferImportDataset,
   type TransferJob,
-  type TransferWriteStrategy,
   validateImportFile,
 } from "../schemas/transfer";
+import { TransferBundleFields } from "./transfer-bundle-fields";
 import { TransferImportFile } from "./transfer-import-file";
 import { TransferImportProgressCard } from "./transfer-import-progress-card";
 
@@ -26,17 +28,15 @@ export interface TransferImportPanelProps {
   onJobCreated?: (job: TransferJob) => void;
 }
 
-interface ImportFormValues {
-  dataset: TransferImportDataset;
-  writeStrategy: TransferWriteStrategy;
-  file: File | null;
-  dryRun: boolean;
-}
-
 const datasetOptions = TRANSFER_IMPORT_DATASETS.map((value) => ({
   value,
   label: `${TRANSFER_DATASET_LABELS[value]} (${value})`,
 }));
+
+// 仅在新任务挂载时将进度带入视口，轮询更新时保留管理员当前的阅读位置。
+function revealProgress(element: HTMLDivElement | null): void {
+  element?.scrollIntoView?.({ block: "nearest" });
+}
 
 export function TransferImportPanel({
   defaultDataset,
@@ -47,24 +47,17 @@ export function TransferImportPanel({
   const client = useQueryClient();
   const [trackedId, setTrackedId] = useState<string>();
   const [submitError, setSubmitError] = useState<unknown>();
-  const defaults: ImportFormValues = {
-    dataset: defaultDataset ?? "speech-samples",
-    writeStrategy: "JDBC_BATCH",
-    file: null,
-    dryRun: true,
-  };
   const form = useEditorForm({
-    defaultValues: defaults,
+    defaultValues: { ...importDefaults, dataset: defaultDataset ?? importDefaults.dataset },
     onSubmit: async ({ value, formApi }) => {
       if (!value.file) return;
       const signal = consoleSessionSignal(client);
       setSubmitError(undefined);
       try {
         const created = await submitTransferImport({
-          dataset: value.dataset,
           ...(value.dataset === "catalog-bundle"
-            ? { bundleOptions: { dryRun: value.dryRun } }
-            : { writeStrategy: value.writeStrategy }),
+            ? { dataset: value.dataset, bundleOptions: bundleOptions(value) }
+            : { dataset: value.dataset, writeStrategy: value.writeStrategy }),
           file: value.file,
           signal,
         });
@@ -91,115 +84,113 @@ export function TransferImportPanel({
 
   const dataset = useStore(form.store, (state) => state.values.dataset);
   const dryRun = useStore(form.store, (state) => state.values.dryRun);
+  const busy = useStore(form.store, (state) => state.isSubmitting);
   const bundle = dataset === "catalog-bundle";
+  const meta = TRANSFER_IMPORT_DATASET_META[dataset];
 
   return (
-    <div className="grid gap-4">
-      {bundle ? (
-        <Alert
-          type="info"
-          showIcon
-          title="上传 ZIP 资料包或 JSON 清单，单文件上限 512 MB"
-          description={
-            <>
-              ZIP 根目录需包含 manifest.json，媒体放在 assets/
-              下。按清单指定的城市和媒体策略导入，重复编号会跳过。草稿需人工核验后才能发布。{" "}
-              <Typography.Link
-                href="/api/v1/admin/data-transfer/templates/catalog-bundle"
-                download="manifest.json"
-              >
-                下载清单模板
-              </Typography.Link>
-            </>
-          }
-        />
-      ) : (
-        <Alert
-          type="info"
-          showIcon
-          title="上传 CSV 或 Excel（.xlsx），单文件上限 512 MB"
-          description="每张表首行依次为 telegramUserId、statDate、messageCount、sampledAt。CSV 使用 UTF-8 编码，采样时刻使用 ISO-8601。"
-        />
-      )}
+    <div className="grid min-w-0 gap-4">
       <ProblemNotice error={submitError} />
       <form
         aria-label="上传异步导入文件"
-        className="grid gap-4"
+        className="grid min-w-0 gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           void form.handleSubmit();
         }}
       >
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(busy) => (
-            <ConfigProvider componentDisabled={busy}>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <form.AppField
-                  name="dataset"
-                  listeners={{
-                    onChange: () => {
-                      form.resetField("file");
-                      form.resetField("dryRun");
-                      setSubmitError(undefined);
-                    },
-                  }}
-                >
-                  {(field) => <field.SelectControl label="导入数据集" options={datasetOptions} />}
-                </form.AppField>
-                {bundle ? (
-                  <form.AppField name="dryRun">
-                    {(field) => (
-                      <field.ToggleControl fieldLabel="任务模式" label="只预检，不写入数据" />
-                    )}
-                  </form.AppField>
-                ) : (
-                  <form.AppField name="writeStrategy">
-                    {(field) => (
-                      <field.SelectControl
-                        label="批量写入策略"
-                        options={[...TRANSFER_WRITE_STRATEGY_OPTIONS]}
-                      />
-                    )}
-                  </form.AppField>
-                )}
-              </div>
-              <form.Field
-                name="file"
-                validators={{
-                  onChange: ({ value }) => (value ? validateImportFile(value, dataset) : undefined),
-                }}
-              >
+        <ConfigProvider componentDisabled={busy}>
+          <div
+            className={`grid min-w-0 items-end gap-3 ${bundle ? "sm:grid-cols-[1fr_auto]" : "sm:grid-cols-2"}`}
+          >
+            <form.AppField
+              name="dataset"
+              listeners={{
+                onChange: ({ value }) => {
+                  // 避免将上次的正式导入模式、公开策略或字段错误带到下一个数据集。
+                  form.reset({ ...importDefaults, dataset: value }, { keepDefaultValues: true });
+                  setSubmitError(undefined);
+                },
+              }}
+            >
+              {(field) => <field.SelectControl label="导入数据集" options={datasetOptions} />}
+            </form.AppField>
+            {!bundle && (
+              <form.AppField name="writeStrategy">
                 {(field) => (
-                  <TransferImportFile
-                    bundle={bundle}
-                    file={field.state.value}
-                    issue={errorText(field.state.meta.errors)}
-                    onChange={field.handleChange}
+                  <field.SelectControl
+                    label="批量写入策略"
+                    options={[...TRANSFER_WRITE_STRATEGY_OPTIONS]}
                   />
                 )}
-              </form.Field>
-              <form.Subscribe selector={(state) => Boolean(state.values.file) && state.canSubmit}>
-                {(hasFile) => (
-                  <div className="flex justify-end">
-                    <Button
-                      type="primary"
-                      htmlType="submit"
-                      autoInsertSpace={false}
-                      icon={<UploadOutlined aria-hidden="true" />}
-                      loading={busy}
-                      disabled={!hasFile || busy}
-                    >
-                      {bundle ? (dryRun ? "发起预检" : "导入为待核验草稿") : "发起异步导入"}
-                    </Button>
-                  </div>
-                )}
-              </form.Subscribe>
-            </ConfigProvider>
-          )}
-        </form.Subscribe>
+              </form.AppField>
+            )}
+            {meta.templateFilename && (
+              <Button
+                className="touch-target"
+                icon={<DownloadOutlined aria-hidden="true" />}
+                onClick={() => downloadTransferTemplate(dataset)}
+              >
+                下载标准模板
+              </Button>
+            )}
+          </div>
+          <Alert
+            className="px-4 py-3"
+            type="info"
+            showIcon
+            title={meta.description}
+            description={meta.notes.map((note) => <div key={note}>{note}</div>)}
+          />
+          {bundle && <TransferBundleFields form={form} busy={busy} />}
+          <form.Field
+            name="file"
+            validators={{
+              onChange: ({ value }) => (value ? validateImportFile(value, dataset) : undefined),
+            }}
+          >
+            {(field) => (
+              <TransferImportFile
+                key={dataset}
+                dataset={dataset}
+                file={field.state.value}
+                issue={errorText(field.state.meta.errors)}
+                onChange={field.handleChange}
+              />
+            )}
+          </form.Field>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {bundle && (
+              <div className="mr-auto flex flex-wrap items-center gap-2">
+                <form.AppField name="dryRun">
+                  {(field) => <field.ToggleControl label="仅预检（Dry-Run）" />}
+                </form.AppField>
+                <Typography.Text type="secondary">
+                  {dryRun ? "不写入档案、字典或媒体" : "将正式写入待核验草稿"}
+                </Typography.Text>
+              </div>
+            )}
+            <form.Subscribe selector={(state) => Boolean(state.values.file) && state.canSubmit}>
+              {(canUpload) => (
+                <Button
+                  className="touch-target"
+                  type="primary"
+                  htmlType="submit"
+                  icon={<UploadOutlined aria-hidden="true" />}
+                  loading={busy}
+                  disabled={!canUpload || busy}
+                >
+                  {bundle ? (dryRun ? "发起导入预检" : "发起正式导入") : "发起异步导入"}
+                </Button>
+              )}
+            </form.Subscribe>
+          </div>
+        </ConfigProvider>
       </form>
       {trackedId && (
-        <TransferImportProgressCard jobId={trackedId} pollIntervalMs={pollIntervalMs} />
+        <div key={trackedId} ref={revealProgress} className="min-w-0 scroll-mb-4">
+          <TransferImportProgressCard jobId={trackedId} pollIntervalMs={pollIntervalMs} />
+        </div>
       )}
     </div>
   );

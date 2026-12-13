@@ -5,6 +5,7 @@ export {
 } from "./api/native-download";
 export {
   cancelTransferJob,
+  downloadTransferTemplate,
   submitTransferExport,
   submitTransferImport,
   type TransferJobListQuery,
@@ -32,6 +33,7 @@ export {
   TRANSFER_DIRECTION_LABELS,
   TRANSFER_EXPORT_DATASETS,
   TRANSFER_FORMAT_LABELS,
+  TRANSFER_IMPORT_DATASET_META,
   TRANSFER_IMPORT_DATASETS,
   TRANSFER_POLL_INTERVAL_MS,
   TRANSFER_STATUS_META,

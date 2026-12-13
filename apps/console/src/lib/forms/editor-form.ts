@@ -5,7 +5,7 @@ import { SelectControl } from "./select-control";
 import { TextControl } from "./text-control";
 import { ToggleControl } from "./toggle-control";
 
-export const { useAppForm: useEditorForm } = createFormHook({
+export const { useAppForm: useEditorForm, withForm: withEditorForm } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: { DateControl, SelectControl, TextControl, ToggleControl },

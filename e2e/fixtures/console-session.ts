@@ -1,22 +1,20 @@
 import { type BrowserContext, expect } from "@playwright/test";
-
+import type { components } from "../../packages/api-client/src/generated/schema";
 import { dashboardStats } from "./console-statistics";
+
+type Schema = components["schemas"];
 
 export const listingId = "b70f9bf2-8190-4ae2-848e-6a9d26fd9d50";
 export const reportId = "a45fce44-6ef4-4bd9-9658-f70d3a5be9c6";
 const cities = [
   { cityCode: "cd", name: "成都" },
   { cityCode: "cq", name: "重庆" },
-];
+] satisfies Schema["CitySummary"][];
 
 export interface ConsoleSessionOptions {
   /** 覆盖默认测试账号（默认管理员 operator），便于按角色验证权限与引导差异。 */
-  account?: {
-    userId?: string;
-    username: string;
-    displayName: string;
-    roles: string[];
-  };
+  account?: Required<Pick<Schema["MyAccount"], "username" | "displayName" | "roles">> &
+    Pick<Schema["MyAccount"], "userId">;
   /**
    * 控制台新手引导初始态：
    * - `"completed"`（默认）：预置当前版本入门引导已读态，避免遮罩阻塞既有业务回归测试；
@@ -39,7 +37,7 @@ export async function consoleSession(
     roles: options.account?.roles ?? ["ADMIN"],
     favoriteCount: 0,
     ...(options.account?.userId ? { userId: options.account.userId } : {}),
-  };
+  } satisfies Schema["MyAccount"];
   if ((options.onboarding ?? "completed") === "completed") {
     const accountKey = account.userId ?? account.username;
     await context.addInitScript(
@@ -107,7 +105,7 @@ export async function consoleSession(
       complianceStatus: verified ? "VERIFIED" : "PENDING",
       publishStatus: "DRAFT",
       version: verified ? 3 : 2,
-    };
+    } as const satisfies Schema["AdminListingRow"];
     const report = {
       listingId,
       reportId,
@@ -120,7 +118,7 @@ export async function consoleSession(
       guestSubmission: true,
       pinned: false,
       evidenceCount: 0,
-    };
+    } satisfies Schema["ReviewQueueItem"];
     const confirm = { contentLawful: true, publicationAuthorized: true };
     if (path === "/review/listings/stats")
       return route.fulfill({
@@ -182,7 +180,9 @@ export async function consoleSession(
     if (path === "/admin/listings")
       return route.fulfill({ json: { items: [listing], totalElements: 1 } });
     if (path === `/admin/listings/${listingId}` && req.method() === "GET")
-      return route.fulfill({ json: listing });
+      return route.fulfill({
+        json: { ...listing, verifiedBadge: false } satisfies Schema["AdminListingDetail"],
+      });
     for (const [scope, stats] of Object.entries(dashboardStats)) {
       if (path === `/admin/${scope}/stats`) return route.fulfill({ json: stats });
     }
@@ -193,14 +193,17 @@ export async function consoleSession(
             (c) =>
               !url.searchParams.get("cityCode") || c.cityCode === url.searchParams.get("cityCode"),
           )
-          .map((c, i) => ({
-            ...c,
-            code: c.cityCode,
-            districtCount: 0,
-            enabled: true,
-            sortOrder: i,
-            version: 0,
-          })),
+          .map(
+            (c, i) =>
+              ({
+                name: c.name,
+                code: c.cityCode,
+                districtCount: 0,
+                enabled: true,
+                sortOrder: i,
+                version: 0,
+              }) satisfies Schema["AdminCity"],
+          ),
       });
     if (path.endsWith("/districts")) return route.fulfill({ json: [] });
     return route.fulfill({ status: 404 });

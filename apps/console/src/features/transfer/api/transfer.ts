@@ -4,13 +4,15 @@ import { adminClient } from "../../../lib/clients";
 import {
   isActiveTransferStatus,
   TRANSFER_POLL_INTERVAL_MS,
+  type TransferBundleOptions,
   type TransferExportRequest,
-  type TransferImportDataset,
   type TransferJob,
   type TransferJobPage,
   type TransferWriteStrategy,
   validateImportFile,
 } from "../schemas/transfer";
+
+export { downloadTransferTemplate } from "./native-download";
 
 export type TransferJobListQuery = NonNullable<
   paths["/api/v1/admin/data-transfer/jobs"]["get"]["parameters"]["query"]
@@ -97,18 +99,12 @@ export async function submitTransferExport(
  * - 通过 `adminClient.fetch.POST` 发送 `multipart/form-data`，自动完成 SPA CSRF 校验与会话鉴权；
  * - OpenAPI 二进制字段在类型层为 `string`，通过 `bodySerializer` 写入真实 `FormData` 文件流。
  */
-export async function submitTransferImport(params: {
-  dataset: TransferImportDataset;
-  file: File;
-  writeStrategy?: TransferWriteStrategy;
-  bundleOptions?: Omit<
-    NonNullable<
-      paths["/api/v1/admin/data-transfer/jobs/imports/{dataset}"]["post"]["parameters"]["query"]
-    >,
-    "writeStrategy"
-  >;
-  signal?: AbortSignal;
-}): Promise<TransferJob> {
+export async function submitTransferImport(
+  params: { file: File; signal?: AbortSignal } & (
+    | { dataset: "speech-samples"; writeStrategy?: TransferWriteStrategy }
+    | { dataset: "catalog-bundle"; bundleOptions: TransferBundleOptions }
+  ),
+): Promise<TransferJob> {
   const fileError = validateImportFile(params.file, params.dataset);
   if (fileError) throw new Error(fileError);
 
@@ -117,11 +113,10 @@ export async function submitTransferImport(params: {
     {
       params: {
         path: { dataset: params.dataset },
-        ...(params.dataset === "catalog-bundle"
-          ? { query: params.bundleOptions ?? {} }
-          : params.writeStrategy
-            ? { query: { writeStrategy: params.writeStrategy } }
-            : {}),
+        query:
+          params.dataset === "catalog-bundle"
+            ? params.bundleOptions
+            : { writeStrategy: params.writeStrategy ?? null },
       },
       body: { file: params.file.name },
       ...(params.signal ? { signal: params.signal } : {}),
